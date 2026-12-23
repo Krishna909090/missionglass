@@ -1,16 +1,16 @@
 name: CI
 
+# GitHub often has no free Mac, and then marks the commit as failed. So the Mac tests only run when
+# someone starts this by hand, which should happen before each release.
 on:
   push:
     branches: [main]
+    paths-ignore: ['website/**', 'docs/**', '**/*.md']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   check:
@@ -52,14 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: macos-latest
-            app: apps/desktop/release/test/mac-arm64/Missionglass.app/Contents/MacOS/Missionglass
-          - os: windows-latest
-            app: apps/desktop/release/test/win-unpacked/Missionglass.exe
-          - os: ubuntu-latest
-            app: apps/desktop/release/test/linux-unpacked/missionglass
-            run: xvfb-run -a
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -77,9 +70,9 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Test the packaged app
-        run: ${{ matrix.run }} pnpm playwright test
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm playwright test
         env:
-          MISSIONGLASS_APP: ${{ matrix.app }}
+          MISSIONGLASS_APP: apps/desktop/release/test/${{ runner.os == 'macOS' && 'mac-arm64/Missionglass.app/Contents/MacOS/Missionglass' || runner.os == 'Windows' && 'win-unpacked/Missionglass.exe' || 'linux-unpacked/missionglass' }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
