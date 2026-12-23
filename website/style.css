@@ -655,12 +655,14 @@ code {
   max-width: 34rem;
   margin-top: 0.6rem;
 }
-.downloads .actions {
-  margin-block: 1.5rem;
-}
-.downloads .button {
-  padding: 1rem 1.75rem;
+.downloads .soon {
+  width: fit-content;
+  margin-top: 1.5rem;
+  padding: 0.8rem 1.5rem;
+  border: 1.5px solid var(--black);
+  border-radius: 999px;
   font-size: 1.1875rem;
+  font-weight: 700;
 }
 .why {
   margin-top: clamp(2.5rem, 5vw, 4rem);
