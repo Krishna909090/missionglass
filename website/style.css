@@ -154,6 +154,20 @@ button {
   background: color-mix(in oklab, var(--ink), var(--bg) 22%);
 }
 
+.notice {
+  background: var(--alex);
+  color: var(--black);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.notice p {
+  padding-block: 0.6rem;
+}
+.notice a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 header {
   display: flex;
   flex-wrap: wrap;
@@ -623,6 +637,17 @@ code {
 .downloads .button {
   padding: 1rem 1.75rem;
   font-size: 1.1875rem;
+}
+.why {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.why h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.why p {
+  max-width: 46rem;
+  margin-top: 0.75rem;
 }
 
 footer {
