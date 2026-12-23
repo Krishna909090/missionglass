@@ -1,0 +1,216 @@
+import type { AgentRadarEvent, AgentState, StoredEvent } from '@agentradar/event-protocol/core';
+
+export type MissionStatus = 'running' | 'completed' | 'failed';
+
+export interface AgentView {
+  id: string;
+  name: string;
+  role: string | null;
+  responsibility: string | null;
+  provider: string | null;
+  framework: string | null;
+  model: string | null;
+  /** The last state the agent's own events reported, not a guess about what it is doing now. */
+  state: AgentState;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  sent: number;
+  received: number;
+  toolCalls: number;
+  toolFailures: number;
+  retries: number;
+  /** null means the integration never reported it. */
+  inputTokens: number | null;
+  outputTokens: number | null;
+  costUsd: number | null;
+  toolDurationMs: number | null;
+  lastError: string | null;
+}
+
+export interface EdgeView {
+  id: string;
+  from: string;
+  to: string;
+  messages: number;
+  handoffs: number;
+  lastSeq: number;
+  lastAt: string;
+}
+
+export interface MissionView {
+  goal: string | null;
+  status: MissionStatus;
+  startedAt: string | null;
+  endedAt: string | null;
+  firstEventAt: string | null;
+  lastEventAt: string | null;
+  agents: AgentView[];
+  edges: EdgeView[];
+  costSources: string[];
+}
+
+/** The agent state an event is evidence for, or null when it says nothing about state. */
+export function stateFromEvent(event: AgentRadarEvent): AgentState | null {
+  switch (event.eventType) {
+    case 'agent.registered':
+      return 'starting';
+    case 'agent.started':
+    case 'agent.resumed':
+    case 'agent.tool.called':
+    case 'agent.tool.completed':
+      return 'working';
+    case 'agent.message.sent':
+    case 'agent.message.received':
+      return 'communicating';
+    case 'agent.handoff':
+      return 'waiting';
+    case 'agent.status.changed':
+      return (event.payload?.status as AgentState | undefined) ?? null;
+    case 'agent.completed':
+      return 'completed';
+    case 'agent.failed':
+      return 'failed';
+    case 'agent.paused':
+      return 'paused';
+    default:
+      return null;
+  }
+}
+
+export function missionStatusFromEvent(event: AgentRadarEvent): MissionStatus | null {
+  if (event.eventType === 'mission.started') return 'running';
+  if (event.eventType === 'mission.completed') return 'completed';
+  if (event.eventType === 'mission.failed') return 'failed';
+  return null;
+}
+
+/**
+ * `agent.message.received` is the receiving agent's own report, so its sender is the other party.
+ * Everything that draws "who spoke to whom" goes through here.
+ */
+export function messageDirection(event: AgentRadarEvent): { from: string; to: string } | null {
+  if (!event.agentId || !event.receiverAgentId) return null;
+  if (event.eventType === 'agent.message.sent' || event.eventType === 'agent.handoff')
+    return { from: event.agentId, to: event.receiverAgentId };
+  return null;
+}
+
+/** Orders by when things happened, falling back to arrival order for equal timestamps. */
+export function byOccurrence(a: StoredEvent, b: StoredEvent): number {
+  return Date.parse(a.occurredAt) - Date.parse(b.occurredAt) || a.seq - b.seq;
+}
+
+const add = (total: number | null, value: number | undefined) =>
+  value === undefined ? total : (total ?? 0) + value;
+
+/** Rebuilds a mission purely from its events. Replay is this function over a prefix. */
+export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
+  const agents = new Map<string, AgentView>();
+  const edges = new Map<string, EdgeView>();
+  const costSources = new Set<string>();
+  const view: MissionView = {
+    goal: null,
+    status: 'running',
+    startedAt: null,
+    endedAt: null,
+    firstEventAt: ordered[0]?.occurredAt ?? null,
+    lastEventAt: ordered.at(-1)?.occurredAt ?? null,
+    agents: [],
+    edges: [],
+    costSources: [],
+  };
+
+  const agent = (id: string, at: string): AgentView => {
+    let found = agents.get(id);
+    if (!found) {
+      found = {
+        id,
+        name: id,
+        role: null,
+        responsibility: null,
+        provider: null,
+        framework: null,
+        model: null,
+        state: 'unknown',
+        firstSeenAt: at,
+        lastSeenAt: at,
+        sent: 0,
+        received: 0,
+        toolCalls: 0,
+        toolFailures: 0,
+        retries: 0,
+        inputTokens: null,
+        outputTokens: null,
+        costUsd: null,
+        toolDurationMs: null,
+        lastError: null,
+      };
+      agents.set(id, found);
+    }
+    return found;
+  };
+
+  for (const event of ordered) {
+    const { payload } = event;
+    const status = missionStatusFromEvent(event);
+    if (status) {
+      view.status = status;
+      if (status === 'running') {
+        view.startedAt = event.occurredAt;
+        view.goal = payload?.goal ?? view.goal;
+      }
+      view.endedAt = status === 'running' ? null : event.occurredAt;
+    }
+
+    if (event.agentId) {
+      const a = agent(event.agentId, event.occurredAt);
+      a.lastSeenAt = event.occurredAt;
+      a.state = stateFromEvent(event) ?? a.state;
+      a.name = payload?.agentName ?? a.name;
+      a.role = payload?.role ?? a.role;
+      a.responsibility = payload?.responsibility ?? a.responsibility;
+      a.provider = event.provider ?? a.provider;
+      a.framework = event.framework ?? a.framework;
+      a.model = event.model ?? a.model;
+      a.inputTokens = add(a.inputTokens, payload?.usage?.inputTokens);
+      a.outputTokens = add(a.outputTokens, payload?.usage?.outputTokens);
+      a.costUsd = add(a.costUsd, payload?.usage?.costUsd);
+      if (payload?.usage?.costSource) costSources.add(payload.usage.costSource);
+      if (payload?.error) a.lastError = payload.error.message ?? payload.error.code ?? 'Error';
+      if (event.eventType === 'agent.tool.called') {
+        a.toolCalls++;
+        if ((payload?.attempt ?? 1) > 1) a.retries++;
+      }
+      if (event.eventType === 'agent.tool.completed') {
+        if (payload?.error) a.toolFailures++;
+        a.toolDurationMs = add(a.toolDurationMs, payload?.durationMs);
+      }
+    }
+
+    const direction = messageDirection(event);
+    if (direction) {
+      const { from, to } = direction;
+      agent(from, event.occurredAt).sent++;
+      agent(to, event.occurredAt).received++;
+      const id = JSON.stringify([from, to]);
+      const edge = edges.get(id) ?? {
+        id,
+        from,
+        to,
+        messages: 0,
+        handoffs: 0,
+        lastSeq: 0,
+        lastAt: '',
+      };
+      if (event.eventType === 'agent.handoff') edge.handoffs++;
+      else edge.messages++;
+      edge.lastSeq = event.seq;
+      edge.lastAt = event.occurredAt;
+      edges.set(id, edge);
+    }
+  }
+  view.agents = [...agents.values()];
+  view.edges = [...edges.values()];
+  view.costSources = [...costSources];
+  return view;
+}

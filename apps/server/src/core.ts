@@ -1,0 +1,119 @@
+import { randomBytes } from 'node:crypto';
+import { parseEvent, type AgentRadarEvent } from '@agentradar/event-protocol';
+import { byOccurrence } from '@agentradar/mission-model';
+import { evaluateEvents, evaluateTime } from '@agentradar/monitoring-engine';
+import type { AlertCandidate, IngestResult, LiveMessage, Project } from '@agentradar/shared';
+import type { Repository } from '@agentradar/storage';
+import { applyPolicy } from './policy';
+
+/** Rules look at the newest events of a mission, which keeps each check cheap. */
+const RULE_WINDOW = 1000;
+
+/** The path every event takes: validate, apply the capture policy, store, publish, check. */
+export class Core {
+  private readonly salt = randomBytes(32);
+  private readonly listeners = new Set<(message: LiveMessage) => void>();
+  private readonly pending = new Map<string, { projectId: string; missionId: string }>();
+  private flushTimer: NodeJS.Timeout | null = null;
+
+  constructor(readonly repo: Repository) {}
+
+  subscribe(listener: (message: LiveMessage) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  publish(message: LiveMessage) {
+    for (const listener of this.listeners) listener(message);
+  }
+
+  ingest(project: Project, inputs: unknown[]): IngestResult {
+    const valid: AgentRadarEvent[] = [];
+    const rejected: IngestResult['rejected'] = [];
+    inputs.forEach((input, index) => {
+      const parsed = parseEvent(input);
+      if (!parsed.ok) {
+        rejected.push({
+          index,
+          ...(parsed.eventId && { eventId: parsed.eventId }),
+          errors: parsed.errors,
+        });
+      } else if (parsed.event.projectId !== project.id) {
+        rejected.push({
+          index,
+          eventId: parsed.event.eventId,
+          errors: ['projectId: does not match the project this key belongs to'],
+        });
+      } else {
+        valid.push(applyPolicy(parsed.event, project.settings.capture, this.salt));
+      }
+    });
+    const { stored, duplicates } = this.repo.insertEvents(valid);
+    for (const event of stored) {
+      this.publish({ type: 'event', event });
+      this.pending.set(JSON.stringify([event.projectId, event.missionId]), {
+        projectId: event.projectId,
+        missionId: event.missionId,
+      });
+    }
+    // A short pause lets one check cover a burst of small batches.
+    if (this.pending.size > 0) this.flushTimer ??= setTimeout(() => this.runChecks(), 50);
+    return { accepted: stored.length, duplicates, rejected };
+  }
+
+  runChecks() {
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+    this.flushTimer = null;
+    const missions = [...this.pending.values()];
+    this.pending.clear();
+    for (const { projectId, missionId } of missions) {
+      const project = this.repo.getProject(projectId);
+      if (!project) continue;
+      const events = this.repo
+        .queryEvents({ projectId, missionId, limit: RULE_WINDOW, take: 'latest' })
+        .sort(byOccurrence);
+      for (const candidate of evaluateEvents(events, project.settings.monitor))
+        this.raise(project, missionId, candidate);
+      this.publishMission(projectId, missionId);
+    }
+  }
+
+  /** Runs on a timer, because a stall is the absence of events. */
+  runTimeChecks(now = Date.now()) {
+    for (const mission of this.repo.listRunningMissions()) {
+      const project = this.repo.getProject(mission.projectId);
+      if (!project || project.isDemo) continue;
+      const agents = this.repo.listMissionAgents(mission.projectId, mission.id);
+      let raised = false;
+      for (const candidate of evaluateTime({ ...mission, agents }, project.settings.monitor, now))
+        raised = this.raise(project, mission.id, candidate) || raised;
+      if (raised) this.publishMission(mission.projectId, mission.id);
+    }
+  }
+
+  raise(project: Project, missionId: string, candidate: AlertCandidate): boolean {
+    const alert = this.repo.recordAlert(
+      project.id,
+      missionId,
+      candidate,
+      project.settings.monitor.cooldownSeconds,
+    );
+    if (alert) this.publish({ type: 'alert', alert });
+    return alert !== null;
+  }
+
+  publishMission(projectId: string, missionId: string) {
+    const mission = this.repo.getMission(projectId, missionId);
+    if (mission) this.publish({ type: 'mission', mission });
+  }
+
+  purge(now = new Date()) {
+    for (const projectId of this.repo.purgeExpired(now))
+      this.publish({ type: 'cleared', projectId });
+  }
+
+  stop() {
+    if (this.flushTimer) clearTimeout(this.flushTimer);
+    this.listeners.clear();
+  }
+}

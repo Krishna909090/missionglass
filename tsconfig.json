@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": { "@agentradar/sdk": ["./packages/sdk-node/src/index.ts"] }
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "packages/*/*.ts",
+    "apps/server/src",
+    "apps/server/test",
+    "apps/desktop/electron",
+    "apps/desktop/*.ts",
+    "examples/*/*.ts",
+    "examples/*/test",
+    "tests",
+    "*.ts"
+  ]
+}

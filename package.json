@@ -1,0 +1,43 @@
+{
+  "name": "agentradar",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "description": "Local-first Agent Experience Platform: see, understand and debug AI-agent systems.",
+  "type": "module",
+  "packageManager": "pnpm@10.20.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @agentradar/sdk build && pnpm --filter @agentradar/desktop dev",
+    "start": "pnpm build && pnpm --filter @agentradar/desktop start",
+    "build": "pnpm --filter @agentradar/sdk build && pnpm --filter @agentradar/desktop build",
+    "package": "pnpm build && pnpm --filter @agentradar/desktop package",
+    "example": "pnpm --filter @agentradar/sdk build && node --env-file=examples/node-multi-agent/.env examples/node-multi-agent/main.ts",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/renderer/tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@agentradar/event-protocol": "workspace:*",
+    "@agentradar/mission-model": "workspace:*",
+    "@agentradar/monitoring-engine": "workspace:*",
+    "@agentradar/server": "workspace:*",
+    "@agentradar/shared": "workspace:*",
+    "@agentradar/storage": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/ws": "8.18.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2",
+    "ws": "8.23.4"
+  }
+}

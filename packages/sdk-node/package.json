@@ -1,0 +1,32 @@
+{
+  "name": "@agentradar/sdk",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "description": "Send events from Node.js AI agents to a local AgentRadar.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "agentradar-check": "./dist/check.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup && pnpm pack --pack-destination dist-pack"
+  },
+  "devDependencies": {
+    "@agentradar/event-protocol": "workspace:*",
+    "tsup": "9.0.0"
+  }
+}

@@ -1,0 +1,10 @@
+packages:
+  - packages/*
+  - apps/*
+  - examples/*
+onlyBuiltDependencies:
+  - electron
+  - esbuild
+overrides:
+  # app-builder-lib pins a version with a known advisory. Same major version, so this is safe.
+  app-builder-lib>semver: 7.8.6

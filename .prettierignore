@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-pack
+release
+test-results
+playwright-report
+pnpm-lock.yaml

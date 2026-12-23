@@ -1,0 +1,82 @@
+# AgentRadar
+
+See what your AI agents say to each other, which tools they use, and where a mission goes wrong.
+AgentRadar is a desktop app that records events from your own agents and shows them live, on your
+computer, without an account.
+
+![A mission with four agents. The reviewer sends the developer the same message three times, and an alert lists those messages as evidence.](docs/images/mission.png)
+
+**Status: 0.1.0, early.** Built and tested on macOS with Apple Silicon. On Windows and Linux only the
+automated tests have run. No build is signed by a registered developer.
+See [known limits](#known-limits).
+
+## What you can do
+
+- **Watch agents live.** The graph shows who talks to whom. A line only animates when a message arrives.
+- **Read the conversation**, by pair of agents or as one thread, with search.
+- **Step through a mission.** Replay rebuilds every state from the recorded events. It runs nothing again.
+- **Get alerts with evidence** for repeated messages and tool calls, circular handoffs, repeated
+  failures, excessive retries, silence and timeouts. Each is an exact rule and links to its events.
+- **Decide what is kept.** Projects store metadata only until you turn on message text.
+
+## Try it
+
+1. Open the app and choose **Explore demo**. It plays a simulated mission in its own workspace.
+2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
+
+There is no public download yet. To build the app from source you need Node.js 22.18 or later and pnpm 10:
+
+```sh
+pnpm install
+pnpm start      # build and open the app
+pnpm package    # make an installer in apps/desktop/release
+```
+
+## Connect an agent
+
+```ts
+import { AgentRadar } from '@agentradar/sdk';
+
+const radar = new AgentRadar({ capture: { messageContent: true } });
+
+await radar.startMission({ goal: 'Build an e-commerce application' });
+await radar.registerAgent({ id: 'architect', name: 'Architect', role: 'Plans the work' });
+await radar.message({ from: 'architect', to: 'developer', message: 'Please build the cart.' });
+await radar.completeMission();
+await radar.close();
+```
+
+The SDK comes with the app and is not on npm yet. See
+[Connect a Node.js agent](docs/user-guides/connect-node-agent.md), or send events
+[over HTTP](docs/architecture/event-protocol.md) from any language.
+
+## What it cannot do
+
+- See agents you have not connected, a provider's internals, or a model's hidden reasoning.
+- Pause, stop or change an agent.
+- Judge whether an agent drifts from its goal. The drift alert in the demo is a written example.
+
+## Known limits
+
+- Missions with more than 5,000 events show only the newest 1,000. An export has all of them.
+- Alert rules look at the newest 1,000 events of a mission.
+- A stall is measured from the last event received. A program that exits without ending its mission looks
+  the same as a stall.
+- Search inside a mission works on loaded events. There is no search across missions yet.
+
+## Privacy
+
+Everything stays on your computer. The app has no telemetry, update check or crash upload, and its
+window is blocked from the internet. The database is not encrypted.
+[Data and privacy](docs/security/data-privacy.md) has the details.
+
+## Documentation
+
+- [Install the desktop app](docs/user-guides/desktop-installation.md)
+- [Architecture](docs/architecture/overview.md) and [decisions](docs/architecture/decisions/)
+- [Threat model](docs/security/threat-model.md)
+
+## Licence
+
+[Apache License 2.0](LICENSE), copyright 2026 Krishna909090 ([NOTICE](NOTICE)). The app also contains open-source libraries under their own licences, which
+are listed in `THIRD_PARTY_LICENSES.txt` inside each build.

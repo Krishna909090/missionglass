@@ -1,0 +1,21 @@
+{
+  "name": "@agentradar/server",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agentradar/event-protocol": "workspace:*",
+    "@agentradar/mission-model": "workspace:*",
+    "@agentradar/monitoring-engine": "workspace:*",
+    "@agentradar/shared": "workspace:*",
+    "@agentradar/storage": "workspace:*",
+    "@fastify/rate-limit": "11.3.1",
+    "fastify": "5.12.10",
+    "ws": "8.23.4",
+    "zod": "4.6.7"
+  }
+}

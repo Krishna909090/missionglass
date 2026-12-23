@@ -1,0 +1,154 @@
+import { useState } from 'react';
+import { api } from './api';
+import { DataProvider, useAppData, useData, type Page } from './data';
+import { startDemo } from './actions';
+import { Alerts } from './Alerts';
+import { Connect } from './Connect';
+import { Missions } from './Missions';
+import { Overview } from './Overview';
+import { ProjectDialog } from './ProjectDialog';
+import { Settings } from './Settings';
+import { Welcome } from './Welcome';
+import { Workspace } from './mission/Workspace';
+import { useAction } from './ui';
+
+export function App() {
+  const data = useAppData();
+  return (
+    <DataProvider value={data}>
+      <Shell />
+    </DataProvider>
+  );
+}
+
+function Shell() {
+  const { connection, projects, project, route } = useData();
+  if (connection === 'failed') return <ServerFailed />;
+  if (!projects)
+    return (
+      <main className="splash" aria-busy>
+        <p>Starting the local server…</p>
+      </main>
+    );
+  if (!project) return <Welcome />;
+
+  return (
+    <div className="shell">
+      <Sidebar />
+      <main>
+        {project.isDemo && <DemoBanner />}
+        {route.page === 'overview' && <Overview />}
+        {route.page === 'missions' && <Missions key={project.id} />}
+        {route.page === 'mission' && route.missionId && (
+          <Workspace
+            key={`${project.id}/${route.missionId}/${route.alertId ?? ''}`}
+            missionId={route.missionId}
+          />
+        )}
+        {route.page === 'alerts' && <Alerts key={project.id} />}
+        {route.page === 'connect' && <Connect key={project.id} />}
+        {route.page === 'settings' && <Settings key={project.id} />}
+      </main>
+    </div>
+  );
+}
+
+const NAV: [Page, string][] = [
+  ['overview', 'Overview'],
+  ['missions', 'Missions'],
+  ['alerts', 'Alerts'],
+  ['connect', 'Connect agents'],
+  ['settings', 'Settings'],
+];
+
+function Sidebar() {
+  const { projects, project, route, go, connection } = useData();
+  const [creating, setCreating] = useState(false);
+  const current = route.page === 'mission' ? 'missions' : route.page;
+  return (
+    <aside>
+      <div className="brand">AgentRadar</div>
+      <label className="project-picker">
+        <span>Project</span>
+        <select
+          value={project?.id}
+          onChange={(event) => go({ page: 'overview', projectId: event.target.value })}
+        >
+          {projects?.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.isDemo ? `${p.name} (simulated)` : p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" className="small" onClick={() => setCreating(true)}>
+        New project
+      </button>
+      <nav>
+        {NAV.map(([page, label]) => (
+          <button
+            key={page}
+            type="button"
+            aria-current={current === page ? 'page' : undefined}
+            onClick={() => go({ page })}
+          >
+            {label}
+            {page === 'alerts' && !!project?.openAlertCount && (
+              <span className="count" aria-label={`${project.openAlertCount} open`}>
+                {project.openAlertCount}
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
+      <p className="health" data-connection={connection} role="status">
+        <i aria-hidden />
+        {connection === 'live' ? 'Local server running' : 'Reconnecting to the local server…'}
+      </p>
+      {creating && <ProjectDialog onClose={() => setCreating(false)} />}
+    </aside>
+  );
+}
+
+function DemoBanner() {
+  const { go } = useData();
+  const { run, busy, error } = useAction();
+  return (
+    <div className="demo-banner">
+      <strong>Simulated data</strong>
+      <span>
+        {error ?? 'A script plays this mission. No agent is running and no model is called.'}
+      </span>
+      <button
+        type="button"
+        className="small"
+        disabled={busy}
+        onClick={() => void run(() => startDemo(go))}
+      >
+        Play again
+      </button>
+    </div>
+  );
+}
+
+function ServerFailed() {
+  return (
+    <main className="splash">
+      <h1>The local server did not start</h1>
+      <p>{api.failure}</p>
+      <p>Your data is still on this computer.</p>
+      <div className="actions">
+        <button type="button" onClick={() => void window.agentRadar.showDataFolder()}>
+          Show data folder
+        </button>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => void window.agentRadar.restartBackend()}
+        >
+          Try again
+        </button>
+      </div>
+    </main>
+  );
+}

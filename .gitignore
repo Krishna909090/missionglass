@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-pack/
+release/
+test-results/
+playwright-report/
+*.db
+*.db-shm
+*.db-wal
+*.tgz
+.env
+.env.*
+!.env.example
+.DS_Store

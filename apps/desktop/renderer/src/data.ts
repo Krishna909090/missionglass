@@ -1,0 +1,249 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import type { StoredEvent } from '@agentradar/event-protocol/core';
+import { byOccurrence } from '@agentradar/mission-model';
+import type { Alert, MissionSummary, Project } from '@agentradar/shared';
+import { api, paths, type Connection } from './api';
+
+export type Page = 'overview' | 'missions' | 'mission' | 'alerts' | 'connect' | 'settings';
+export interface Route {
+  page: Page;
+  projectId: string | null;
+  missionId?: string;
+  alertId?: string;
+}
+
+export interface AppData {
+  connection: Connection;
+  projects: Project[] | null;
+  project: Project | null;
+  missions: MissionSummary[] | null;
+  alerts: Alert[];
+  route: Route;
+  go: (route: Partial<Route> & { page: Page }) => void;
+  refresh: () => Promise<void>;
+  /** Keys are shown once, so they only live here until the window closes. */
+  freshKeys: Record<string, string>;
+  keepKey: (projectId: string, key: string) => void;
+}
+
+const Context = createContext<AppData | null>(null);
+export const DataProvider = Context.Provider;
+export function useData(): AppData {
+  const data = useContext(Context);
+  if (!data) throw new Error('DataProvider is missing');
+  return data;
+}
+
+export function useConnection(): Connection {
+  return useSyncExternalStore(api.onState, () => api.connection);
+}
+function useGeneration(): number {
+  return useSyncExternalStore(api.onState, () => api.generation);
+}
+
+/** Loads projects, missions and alerts, and keeps them current from the live connection. */
+export function useAppData(): AppData {
+  const connection = useConnection();
+  const generation = useGeneration();
+  const [projects, setProjects] = useState<Project[] | null>(null);
+  const [missions, setMissions] = useState<{ projectId: string; list: MissionSummary[] } | null>(
+    null,
+  );
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [route, setRoute] = useState<Route>({ page: 'overview', projectId: null });
+  const [freshKeys, setFreshKeys] = useState<Record<string, string>>({});
+
+  const project =
+    projects?.find((p) => p.id === route.projectId) ??
+    projects?.find((p) => !p.isDemo) ??
+    projects?.[0] ??
+    null;
+  const projectId = project?.id ?? null;
+
+  const refresh = useCallback(async () => {
+    try {
+      const [nextProjects, nextAlerts] = await Promise.all([
+        api.get<Project[]>('/api/projects'),
+        api.get<Alert[]>('/api/alerts'),
+      ]);
+      setProjects(nextProjects);
+      setAlerts(nextAlerts);
+    } catch {
+      // The connection indicator already says so, and reconnecting loads everything again.
+    }
+  }, []);
+
+  const loadMissions = useCallback(async () => {
+    if (!projectId) return;
+    try {
+      const list = await api.get<MissionSummary[]>(`${paths.project(projectId)}/missions`);
+      setMissions({ projectId, list });
+    } catch {
+      // Same as above.
+    }
+  }, [projectId]);
+
+  useEffect(() => {
+    if (generation > 0) void refresh();
+  }, [generation, refresh]);
+  useEffect(() => {
+    if (generation > 0) void loadMissions();
+  }, [generation, loadMissions]);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Counts per project change with every event. Reloading them twice a second is plenty.
+    const refreshSoon = () => {
+      timer ??= setTimeout(() => {
+        timer = undefined;
+        void refresh();
+      }, 500);
+    };
+    const stop = api.onMessage((message) => {
+      if (message.type === 'mission') {
+        const { mission } = message;
+        setMissions((current) => {
+          if (!current || current.projectId !== mission.projectId) return current;
+          const list = [mission, ...current.list.filter((m) => m.id !== mission.id)];
+          list.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+          return { ...current, list };
+        });
+        refreshSoon();
+      } else if (message.type === 'alert') {
+        const { alert } = message;
+        setAlerts((current) => [alert, ...current.filter((a) => a.id !== alert.id)]);
+        refreshSoon();
+      } else if (message.type === 'projects') {
+        refreshSoon();
+      } else if (message.type === 'cleared') {
+        void refresh();
+        void loadMissions();
+      }
+    });
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+  }, [refresh, loadMissions]);
+
+  const go = useCallback(
+    (next: Partial<Route> & { page: Page }) =>
+      setRoute((current) => ({ projectId: current.projectId, ...next })),
+    [],
+  );
+  const keepKey = useCallback(
+    (id: string, key: string) => setFreshKeys((current) => ({ ...current, [id]: key })),
+    [],
+  );
+
+  return {
+    connection,
+    projects,
+    project,
+    missions: missions?.projectId === projectId ? missions.list : null,
+    alerts,
+    route,
+    go,
+    refresh,
+    freshKeys,
+    keepKey,
+  };
+}
+
+export const MAX_EVENTS = 5000;
+const PAGE = 1000;
+
+export interface MissionEvents {
+  /** In the order things happened. null while loading. */
+  events: StoredEvent[] | null;
+  /** True when the mission is too long to show whole and only its newest part is here. */
+  partial: boolean;
+  error: string | null;
+}
+
+/** All events of one mission: loaded once, then extended live. */
+export function useMissionEvents(
+  projectId: string,
+  missionId: string,
+  eventCount: number,
+): MissionEvents {
+  const generation = useGeneration();
+  const [bySeq, setBySeq] = useState<ReadonlyMap<number, StoredEvent> | null>(null);
+  const [partial, setPartial] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resets, setResets] = useState(0);
+  const count = useRef(eventCount);
+  useEffect(() => {
+    count.current = eventCount;
+  });
+
+  useEffect(() => {
+    if (generation === 0) return;
+    let cancelled = false;
+    const add = (events: StoredEvent[]) =>
+      setBySeq((current) => {
+        const next = new Map(current);
+        for (const event of events) next.set(event.seq, event);
+        return next;
+      });
+    // Subscribing before loading means nothing falls between the two. Doubles share a seq.
+    const stop = api.onMessage((message) => {
+      if (message.type === 'event') {
+        const { event } = message;
+        if (event.projectId === projectId && event.missionId === missionId) add([event]);
+      } else if (message.type === 'cleared' && message.projectId === projectId) {
+        setBySeq(null);
+        setResets((n) => n + 1);
+      }
+    });
+    const load = async () => {
+      const base = `${paths.project(projectId)}/events?missionId=${encodeURIComponent(missionId)}&limit=${PAGE}`;
+      try {
+        if (count.current > MAX_EVENTS) {
+          const latest = await api.get<StoredEvent[]>(`${base}&take=latest`);
+          if (cancelled) return;
+          setPartial(true);
+          add(latest);
+          return;
+        }
+        for (let after = 0; ;) {
+          const page = await api.get<StoredEvent[]>(`${base}&after=${after}`);
+          if (cancelled) return;
+          add(page);
+          if (page.length < PAGE) break;
+          after = page.at(-1)!.seq;
+        }
+        setError(null);
+      } catch (problem) {
+        if (!cancelled) setError(problem instanceof Error ? problem.message : String(problem));
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, [projectId, missionId, generation, resets]);
+
+  const events = useMemo(() => (bySeq ? [...bySeq.values()].sort(byOccurrence) : null), [bySeq]);
+  return { events, partial, error };
+}
+
+/** Re-renders on a timer, for text such as "3 minutes ago". */
+export function useNow(intervalMs: number): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(timer);
+  }, [intervalMs]);
+  return now;
+}

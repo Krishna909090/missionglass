@@ -1,0 +1,47 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test';
+
+/** Set to an installed or packaged executable to test that instead of the source build. */
+const packaged = process.env.AGENTRADAR_APP;
+
+export interface Desktop {
+  app: ElectronApplication;
+  page: Page;
+  /** Quits and opens the app again with the same data. */
+  reopen(): Promise<Page>;
+}
+
+/** Every test gets its own app with an empty data folder and its own port. */
+export const test = base.extend<{ desktop: Desktop }>({
+  desktop: async ({}, use, info) => {
+    const userData = mkdtempSync(join(tmpdir(), 'agentradar-e2e-'));
+    const launch = () =>
+      _electron.launch({
+        ...(packaged && { executablePath: resolve(packaged) }),
+        args: [
+          ...(packaged ? [] : [resolve('apps/desktop')]),
+          `--user-data-dir=${userData}`,
+          `--agentradar-port=${48_100 + info.parallelIndex * 20}`,
+          '--agentradar-demo-speed=6',
+        ],
+      });
+    const app = await launch();
+    const desktop: Desktop = {
+      app,
+      page: await app.firstWindow(),
+      async reopen() {
+        await desktop.app.close();
+        desktop.app = await launch();
+        desktop.page = await desktop.app.firstWindow();
+        return desktop.page;
+      },
+    };
+    await use(desktop);
+    await desktop.app.close();
+    // Windows releases file locks a moment after the process ends.
+    rmSync(userData, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  },
+});
+export { expect } from '@playwright/test';
