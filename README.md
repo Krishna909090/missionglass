@@ -74,7 +74,8 @@ with Missionglass(capture_messages=True) as glass:
     glass.complete_mission()
 ```
 
-Install them with `npm install missionglass` or `pip install missionglass`. See
+Install them with `npm install missionglass` or `pip install missionglass`. The
+[developer documentation](https://missionglass.in/docs/) explains every function and option. See also
 [Connect a Node.js agent](docs/user-guides/connect-node-agent.md) and
 [Connect a Python agent](docs/user-guides/connect-python-agent.md), or send events
 [over HTTP](docs/architecture/event-protocol.md) from any other language.

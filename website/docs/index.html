@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Developer documentation: Missionglass</title>
+    <meta
+      name="description"
+      content="Connect your AI agents to Missionglass from Node.js, Python or over HTTP: setup, every function, options, alerts and troubleshooting."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://missionglass.in/docs/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://missionglass.in/docs/" />
+    <meta property="og:title" content="Missionglass for developers" />
+    <meta
+      property="og:description"
+      content="Connect your AI agents from Node.js, Python or over HTTP."
+    />
+    <meta property="og:image" content="https://missionglass.in/media/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="../media/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="../fonts/schibsted-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script src="../theme.js"></script>
+    <script src="docs.js"></script>
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="../"
+        ><img src="../media/icon.svg" alt="" width="36" height="36" />Missionglass</a
+      >
+      <nav aria-label="Main">
+        <a href="./" aria-current="page">Docs</a><a href="../#privacy">Privacy</a
+        ><a href="https://github.com/Krishna909090/missionglass">GitHub</a
+        ><a href="../#get">Download</a>
+      </nav>
+      <button type="button" id="theme" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      </button>
+    </header>
+    <main id="main">
+      <div class="title nova">
+        <div class="wrap">
+          <div>
+            <h1>Developer documentation</h1>
+            <p>
+              Record what your AI agents do from Node.js, Python or any language that can send a web
+              request.
+            </p>
+          </div>
+          <img src="../media/nova.svg" alt="" width="64" height="58" />
+        </div>
+      </div>
+      <div class="wrap docs">
+        <div class="side">
+          <div class="choice" id="language" role="group" aria-label="Language" hidden>
+            <button type="button" data-language="node">Node.js</button
+            ><button type="button" data-language="python">Python</button>
+          </div>
+          <nav aria-label="On this page">
+            <ul>
+              <li><a href="#start">Quick start</a></li>
+              <li><a href="#own">Your own agents</a></li>
+              <li>
+                <a href="#calls">Functions</a>
+                <ul>
+                  <li>
+                    <a href="#start-mission"
+                      ><code data-for="node">startMission</code
+                      ><code data-for="python">start_mission</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#register-agent"
+                      ><code data-for="node">registerAgent</code
+                      ><code data-for="python">register_agent</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#message"
+                      ><code data-for="node">message</code><code data-for="python">message</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#handoff"
+                      ><code data-for="node">handoff</code><code data-for="python">handoff</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#tool"
+                      ><code data-for="node">tool</code><code data-for="python">tool</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#set-status"
+                      ><code data-for="node">setStatus</code
+                      ><code data-for="python">set_status</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#finish-agent"
+                      ><code data-for="node">completeAgent</code
+                      ><code data-for="python">complete_agent</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#finish-mission"
+                      ><code data-for="node">completeMission</code
+                      ><code data-for="python">complete_mission</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#track"
+                      ><code data-for="node">track</code><code data-for="python">track</code></a
+                    >
+                  </li>
+                  <li>
+                    <a href="#close"
+                      ><code data-for="node">close</code><code data-for="python">close</code></a
+                    >
+                  </li>
+                </ul>
+              </li>
+              <li><a href="#several">Several missions</a></li>
+              <li><a href="#options">Options</a></li>
+              <li><a href="#alerts">Alerts</a></li>
+              <li><a href="#privacy">What is sent</a></li>
+              <li><a href="#http">HTTP API</a></li>
+              <li><a href="#problems">If something is missing</a></li>
+              <li><a href="#more">Source and examples</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="text">
+          <section id="start">
+            <h2>Quick start</h2>
+            <p>
+              You need the app and one package. No account and no model is needed for this first
+              run.
+            </p>
+            <h3>1. Create a project in the app</h3>
+            <p>
+              <a href="../#get">Install Missionglass</a>, open it and choose
+              <b>Connect existing agents</b>. The app shows three lines. Save them in a file called
+              <code>.env</code>, next to your code:
+            </p>
+            <div class="snippet">
+              <pre
+                tabindex="0"
+                aria-label="The .env file"
+              ><code>MISSIONGLASS_ENDPOINT=http://127.0.0.1:47318
+MISSIONGLASS_PROJECT_ID=your-project-id
+MISSIONGLASS_API_KEY=your-project-key</code></pre>
+            </div>
+            <p>The key is shown only until you close the app. Do not commit this file.</p>
+            <h3>2. Install the package</h3>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Install command"
+              ><code>npm install missionglass</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Install command"
+              ><code>pip install missionglass</code></pre>
+            </div>
+            <p data-for="node">
+              It needs Node.js 20.12 or later, has no dependencies and includes types for
+              TypeScript.
+            </p>
+            <p data-for="python">
+              It needs Python 3.10 or later, has no dependencies and includes type hints.
+            </p>
+            <h3>3. Check the connection</h3>
+            <p>
+              Keep the app open. This sends no event. It prints the name of your project and what
+              the project keeps.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Check command"><code>npx missionglass-check</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Check command"><code>missionglass-check</code></pre>
+            </div>
+            <h3>4. Record a mission</h3>
+            <p data-for="node">
+              Save this as <code>agent.mjs</code> and run it with
+              <code>node --env-file=.env agent.mjs</code>.
+            </p>
+            <p data-for="python">
+              Save this as <code>agent.py</code> and run it with <code>python agent.py</code>.
+            </p>
+            <div class="snippet" data-for="node" data-file="agent.mjs">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>import { Missionglass } from 'missionglass';
+
+const glass = new Missionglass({ capture: { messageContent: true } });
+
+await glass.startMission({ goal: 'Summarise the weekly report' });
+await glass.registerAgent({ id: 'reader', name: 'Reader', role: 'Reads the report' });
+await glass.registerAgent({ id: 'writer', name: 'Writer', role: 'Writes the summary' });
+
+await glass.handoff({ from: 'reader', to: 'writer', message: 'Sales grew in May.' });
+
+const words = await glass.tool(
+  { agentId: 'writer', toolName: 'count_words' },
+  () =&gt; 'Sales grew in May.'.split(' ').length,
+);
+await glass.message({ from: 'writer', to: 'reader', message: `Done, in ${words} words.` });
+
+await glass.completeMission();
+await glass.close();</code></pre>
+            </div>
+            <div class="snippet" data-for="python" data-file="agent.py">
+              <pre tabindex="0" aria-label="Python code"><code>from missionglass import Missionglass
+
+with Missionglass(env_file=".env", capture_messages=True) as glass:
+    glass.start_mission("Summarise the weekly report")
+    glass.register_agent("reader", name="Reader", role="Reads the report")
+    glass.register_agent("writer", name="Writer", role="Writes the summary")
+
+    glass.handoff("reader", "writer", "Sales grew in May.")
+
+    with glass.tool("writer", "count_words") as call:
+        call.output = len("Sales grew in May.".split())
+    glass.message("writer", "reader", f"Done, in {call.output} words.")
+
+    glass.complete_mission()</code></pre>
+            </div>
+            <p>
+              Open <b>Missions</b> in the app to see it. If the messages say “Text not captured”,
+              turn on message text in the project’s <b>Settings</b> and run it again.
+            </p>
+          </section>
+          <section id="own">
+            <h2>Add it to your own agents</h2>
+            <p>
+              Missionglass has no plug-ins for frameworks, and needs none. Put a call at each place
+              where your code does one of these things:
+            </p>
+            <div class="scroll" tabindex="0" role="group" aria-label="Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">When your code</th>
+                    <th scope="col">Call</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>begins a job for the agents</td>
+                    <td>
+                      <code data-for="node">startMission</code
+                      ><code data-for="python">start_mission</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>creates an agent</td>
+                    <td>
+                      <code data-for="node">registerAgent</code
+                      ><code data-for="python">register_agent</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>passes a message from one agent to another</td>
+                    <td>
+                      <code data-for="node">message</code><code data-for="python">message</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>gives the work to another agent</td>
+                    <td>
+                      <code data-for="node">handoff</code><code data-for="python">handoff</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>runs a tool</td>
+                    <td><code data-for="node">tool</code><code data-for="python">tool</code></td>
+                  </tr>
+                  <tr>
+                    <td>waits for a model</td>
+                    <td>
+                      <code data-for="node">setStatus(id, &#x27;thinking&#x27;)</code
+                      ><code data-for="python">set_status(id, &quot;thinking&quot;)</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>finishes, or gives up</td>
+                    <td>
+                      <code data-for="node">completeMission</code
+                      ><code data-for="python">complete_mission</code> or
+                      <code data-for="node">failMission</code
+                      ><code data-for="python">fail_mission</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p data-for="node">
+              Every recording call returns at once, so you can leave out <code>await</code> on all
+              of them except <code>tool</code>, which gives you the result of your function.
+            </p>
+            <p data-for="python">
+              The same calls work in <code>async</code> functions, without <code>await</code>. Use
+              <code>async with Missionglass(…)</code> there. You can also call it from several
+              threads.
+            </p>
+          </section>
+          <section id="calls">
+            <h2>Functions</h2>
+            <p>
+              These examples continue from the quick start, where <code>glass</code> is the
+              connection.
+            </p>
+          </section>
+          <section class="call" id="start-mission">
+            <h3>
+              <code data-for="node">startMission</code><code data-for="python">start_mission</code>
+            </h3>
+            <p>
+              Starts a mission and returns its id. Later events belong to this mission until you
+              start another.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>const missionId = await glass.startMission({
+  goal: 'Add a password reset',
+  name: 'Password reset',
+  attributes: { ticket: 'SHOP-12' },
+});</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>mission_id = glass.start_mission(
+    "Add a password reset",
+    name="Password reset",
+    attributes={"ticket": "SHOP-12"},
+)</code></pre>
+            </div>
+            <p>
+              Only the goal is needed. Pass <code data-for="node">missionId</code
+              ><code data-for="python">mission_id</code> to use an id of your own.
+              <code>attributes</code> holds up to 32 names with text, numbers, true or false.
+            </p>
+          </section>
+          <section class="call" id="register-agent">
+            <h3>
+              <code data-for="node">registerAgent</code
+              ><code data-for="python">register_agent</code>
+            </h3>
+            <p>Introduces an agent, once in each mission. Only the id is needed.</p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>await glass.registerAgent({
+  id: 'reviewer',
+  name: 'Sherlock',
+  role: 'Code reviewer',
+  responsibility: 'Approves a change or says what is missing',
+  provider: 'anthropic',
+  model: 'the-model-you-use',
+});</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>glass.register_agent(
+    "reviewer",
+    name="Sherlock",
+    role="Code reviewer",
+    responsibility="Approves a change or says what is missing",
+    provider="anthropic",
+    model="the-model-you-use",
+)</code></pre>
+            </div>
+            <p>
+              Also takes <code>framework</code> and <code>attributes</code>. Keep the id the same in
+              every run, so the app can show the agent’s history.
+            </p>
+          </section>
+          <section class="call" id="message">
+            <h3><code data-for="node">message</code><code data-for="python">message</code></h3>
+            <p>Records that one agent sent another a message. Token use is optional.</p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>await glass.message({
+  from: 'reviewer',
+  to: 'developer',
+  message: 'The reset link has no expiry.',
+  usage: { inputTokens: 812, outputTokens: 64 },
+});</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>glass.message(
+    "reviewer",
+    "developer",
+    "The reset link has no expiry.",
+    input_tokens=812,
+    output_tokens=64,
+)</code></pre>
+            </div>
+            <p>
+              You can add a cost with <code data-for="node">costUsd</code
+              ><code data-for="python">cost_usd</code>, together with
+              <code data-for="node">costSource</code><code data-for="python">cost_source</code>,
+              which says where the price came from. Missionglass never works out a price itself.
+            </p>
+          </section>
+          <section class="call" id="handoff">
+            <h3><code data-for="node">handoff</code><code data-for="python">handoff</code></h3>
+            <p>
+              Records that one agent passed its work on. The app begins a new stage at each handoff.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>await glass.handoff({ from: 'developer', to: 'reviewer', message: 'Ready for review.' });</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code>glass.handoff("developer", "reviewer", "Ready for review.")</code></pre>
+            </div>
+          </section>
+          <section class="call" id="tool">
+            <h3><code data-for="node">tool</code><code data-for="python">tool</code></h3>
+            <p>
+              Records a tool call, how long it took, and whether it failed. An error from the tool
+              is recorded and then reaches your code as usual.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>const result = await glass.tool(
+  { agentId: 'developer', toolName: 'run_tests', input: { path: 'test' }, attempt: 1 },
+  () =&gt; runTests('test'),
+);</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code>with glass.tool("developer", "run_tests", input={"path": "test"}, attempt=1) as call:
+    call.output = run_tests("test")</code></pre>
+            </div>
+            <p>
+              Use <code data-for="node">attempt: 2</code
+              ><code data-for="python">attempt=2</code> for the first retry, 3 for the second, and
+              so on.
+            </p>
+          </section>
+          <section class="call" id="set-status">
+            <h3><code data-for="node">setStatus</code><code data-for="python">set_status</code></h3>
+            <p>
+              Reports what an agent is doing now. Send <code>thinking</code> just before a call to a
+              model.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>await glass.setStatus('developer', 'thinking');</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code>glass.set_status("developer", "thinking")</code></pre>
+            </div>
+            <p>
+              The states are <code>starting</code>, <code>working</code>, <code>thinking</code>,
+              <code>communicating</code>, <code>waiting</code>, <code>idle</code>,
+              <code>completed</code>, <code>failed</code>, <code>paused</code> and
+              <code>unknown</code>.
+            </p>
+          </section>
+          <section class="call" id="finish-agent">
+            <h3>
+              <code data-for="node">completeAgent, failAgent</code
+              ><code data-for="python">complete_agent, fail_agent</code>
+            </h3>
+            <p>
+              Records that one agent is done, or could not go on.
+              <code data-for="node">startAgent</code
+              ><code data-for="python">start_agent</code> records that it began to work.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>await glass.completeAgent('developer');
+await glass.failAgent('reviewer', new Error('The model did not answer'));</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>glass.complete_agent("developer")
+glass.fail_agent("reviewer", RuntimeError("The model did not answer"))</code></pre>
+            </div>
+            <p>The error can be an error object or a text.</p>
+          </section>
+          <section class="call" id="finish-mission">
+            <h3>
+              <code data-for="node">completeMission, failMission</code
+              ><code data-for="python">complete_mission, fail_mission</code>
+            </h3>
+            <p>
+              Ends the mission. Without one of these, the app shows it as running and later warns
+              that it has gone quiet.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>try {
+  await runMyAgents();
+  await glass.completeMission();
+} catch (error) {
+  await glass.failMission(error);
+  throw error;
+} finally {
+  await glass.close();
+}</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>try:
+    run_my_agents()
+    glass.complete_mission()
+except Exception as error:
+    glass.fail_mission(error)
+    raise
+finally:
+    glass.close()</code></pre>
+            </div>
+          </section>
+          <section class="call" id="track">
+            <h3><code data-for="node">track</code><code data-for="python">track</code></h3>
+            <p>
+              Records any event of the <a href="#http">protocol</a>, for anything the other
+              functions do not cover.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>await glass.track({
+  eventType: 'agent.paused',
+  agentId: 'developer',
+  attributes: { reason: 'waiting for approval' },
+});</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>glass.track(
+    "agent.paused",
+    agent_id="developer",
+    attributes={"reason": "waiting for approval"},
+)</code></pre>
+            </div>
+            <p>
+              Returns the id of the event, or <code data-for="node">null</code
+              ><code data-for="python">None</code> if it was dropped.
+            </p>
+          </section>
+          <section class="call" id="close">
+            <h3>
+              <code data-for="node">close, flush, ping</code
+              ><code data-for="python">close, flush, ping</code>
+            </h3>
+            <p>
+              Events are sent in the background. Always close at the end, or the last ones are lost.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>await glass.ping(); // Checks the address and the key
+await glass.flush(); // Waits until everything so far is sent
+await glass.close(); // Sends the rest and stops</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code>glass.ping()  # Checks the address and the key
+glass.flush()  # Waits until everything so far is sent
+glass.close()  # Sends the rest and stops</code></pre>
+            </div>
+            <p data-for="python">
+              <code>with</code> closes for you. <code>flush</code> blocks, so in async code use
+              <code>await asyncio.to_thread(glass.flush)</code>.
+            </p>
+            <p>
+              Of all the functions, only <code>ping</code> raises an error when the app cannot be
+              reached.
+            </p>
+          </section>
+          <section id="several">
+            <h2>Several missions at once</h2>
+            <p>
+              An event belongs to the mission that started last. If your program runs several at the
+              same time, keep each id and pass it on.
+            </p>
+            <div class="snippet" data-for="node">
+              <pre
+                tabindex="0"
+                aria-label="Node.js code"
+              ><code>const first = await glass.startMission({ goal: 'Write the report' });
+const second = await glass.startMission({ goal: 'Check the figures' });
+
+await glass.message({ missionId: first, from: 'reader', to: 'writer', message: 'Start.' });
+await glass.completeMission(first);
+await glass.completeMission(second);</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre
+                tabindex="0"
+                aria-label="Python code"
+              ><code>first = glass.start_mission("Write the report")
+second = glass.start_mission("Check the figures")
+
+glass.message("reader", "writer", "Start.", mission_id=first)
+glass.complete_mission(mission_id=first)
+glass.complete_mission(mission_id=second)</code></pre>
+            </div>
+            <p data-for="node">
+              <code>registerAgent</code>, <code>handoff</code>, <code>tool</code> and
+              <code>track</code> take <code>missionId</code> too, and <code>failMission</code> takes
+              it after the error. For the state of an agent, use <code>track</code>:
+              <code>setStatus</code>, <code>startAgent</code>, <code>completeAgent</code> and
+              <code>failAgent</code> always use the mission that started last.
+            </p>
+            <p data-for="python">Every recording function takes <code>mission_id</code>.</p>
+          </section>
+          <section id="options">
+            <h2>Options</h2>
+            <p>All of them are optional if your <code>.env</code> file is loaded.</p>
+            <div class="snippet" data-for="node">
+              <pre tabindex="0" aria-label="Node.js code"><code>const glass = new Missionglass({
+  capture: { messageContent: true, toolInputs: true, toolOutputs: false },
+  onError: (error) =&gt; console.error(error.message, error.droppedEvents),
+});</code></pre>
+            </div>
+            <div class="snippet" data-for="python">
+              <pre tabindex="0" aria-label="Python code"><code>glass = Missionglass(
+    env_file=".env",
+    capture_messages=True,
+    capture_tool_inputs=True,
+    on_error=lambda error: print(error, error.dropped_events),
+)</code></pre>
+            </div>
+            <div class="scroll" tabindex="0" role="group" aria-label="Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Option</th>
+                    <th scope="col">Default</th>
+                    <th scope="col">What it does</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-for="node">
+                    <td><code>endpoint</code></td>
+                    <td><code>MISSIONGLASS_ENDPOINT</code></td>
+                    <td>
+                      Address of the app. Without the setting, <code>http://127.0.0.1:47318</code>.
+                    </td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>endpoint</code></td>
+                    <td><code>MISSIONGLASS_ENDPOINT</code></td>
+                    <td>
+                      Address of the app. Without the setting, <code>http://127.0.0.1:47318</code>.
+                    </td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>projectId</code></td>
+                    <td><code>MISSIONGLASS_PROJECT_ID</code></td>
+                    <td>The project that receives the events.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>project_id</code></td>
+                    <td><code>MISSIONGLASS_PROJECT_ID</code></td>
+                    <td>The project that receives the events.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>apiKey</code></td>
+                    <td><code>MISSIONGLASS_API_KEY</code></td>
+                    <td>The project’s key. Keep it out of your source code.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>api_key</code></td>
+                    <td><code>MISSIONGLASS_API_KEY</code></td>
+                    <td>The project’s key. Keep it out of your source code.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>env_file</code></td>
+                    <td>None</td>
+                    <td>A file to read these three settings from, such as <code>.env</code>.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>capture.messageContent</code></td>
+                    <td>false</td>
+                    <td>Send the text of messages.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>capture_messages</code></td>
+                    <td>False</td>
+                    <td>Send the text of messages.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>capture.toolInputs</code></td>
+                    <td>false</td>
+                    <td>Send what goes into a tool.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>capture_tool_inputs</code></td>
+                    <td>False</td>
+                    <td>Send what goes into a tool.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>capture.toolOutputs</code></td>
+                    <td>false</td>
+                    <td>Send what comes out of a tool.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>capture_tool_outputs</code></td>
+                    <td>False</td>
+                    <td>Send what comes out of a tool.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>redactSecrets</code></td>
+                    <td>true</td>
+                    <td>Replace keys and passwords that are recognised.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>redact_secrets</code></td>
+                    <td>True</td>
+                    <td>Replace keys and passwords that are recognised.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>bufferSize</code></td>
+                    <td>2000</td>
+                    <td>Events held while the app cannot be reached.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>buffer_size</code></td>
+                    <td>2000</td>
+                    <td>Events held while the app cannot be reached.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>flushIntervalMs</code></td>
+                    <td>250 ms</td>
+                    <td>How long events are collected before they are sent.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>flush_interval</code></td>
+                    <td>0.25 s</td>
+                    <td>How long events are collected before they are sent.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>timeoutMs</code></td>
+                    <td>3000 ms</td>
+                    <td>Time limit for one request.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>timeout</code></td>
+                    <td>3 s</td>
+                    <td>Time limit for one request.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>maxRetries</code></td>
+                    <td>4</td>
+                    <td>Further tries before a group of events is dropped.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>max_retries</code></td>
+                    <td>4</td>
+                    <td>Further tries before a group of events is dropped.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>closeTimeoutMs</code></td>
+                    <td>5000 ms</td>
+                    <td>The longest <code>close</code> waits.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>close_timeout</code></td>
+                    <td>5 s</td>
+                    <td>The longest <code>close</code> waits.</td>
+                  </tr>
+                  <tr data-for="node">
+                    <td><code>onError</code></td>
+                    <td>a console warning</td>
+                    <td>Your function, called when events are lost or refused.</td>
+                  </tr>
+                  <tr data-for="python">
+                    <td><code>on_error</code></td>
+                    <td>a log warning</td>
+                    <td>Your function, called when events are lost or refused.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section id="alerts">
+            <h2>Alerts</h2>
+            <p>
+              The app raises these by itself from what you record. You can change the numbers in the
+              project’s <b>Settings</b>.
+            </p>
+            <div class="scroll" tabindex="0" role="group" aria-label="Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Alert</th>
+                    <th scope="col">Raised when</th>
+                    <th scope="col">Your code must record</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Same message again</td>
+                    <td>one agent sends another the same message 3 times in 10 minutes</td>
+                    <td>
+                      <code data-for="node">message</code><code data-for="python">message</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Same tool call again</td>
+                    <td>an agent calls a tool with the same input 3 times in 10 minutes</td>
+                    <td>
+                      <code data-for="node">tool</code><code data-for="python">tool</code> with
+                      <code>input</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Tool keeps failing</td>
+                    <td>a tool fails 3 times in a row for one agent</td>
+                    <td><code data-for="node">tool</code><code data-for="python">tool</code></td>
+                  </tr>
+                  <tr>
+                    <td>Too many retries</td>
+                    <td>a tool call reaches attempt 4</td>
+                    <td>
+                      <code data-for="node">tool</code><code data-for="python">tool</code> with
+                      <code>attempt</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Work goes in circles</td>
+                    <td>the same round of handoffs happens twice in a row</td>
+                    <td>
+                      <code data-for="node">handoff</code><code data-for="python">handoff</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Failure</td>
+                    <td>an agent or a mission reports that it failed</td>
+                    <td>
+                      <code data-for="node">failAgent</code
+                      ><code data-for="python">fail_agent</code> or
+                      <code data-for="node">failMission</code
+                      ><code data-for="python">fail_mission</code>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Gone quiet</td>
+                    <td>a running mission sends nothing for 2 minutes</td>
+                    <td>any event</td>
+                  </tr>
+                  <tr>
+                    <td>Taking too long</td>
+                    <td>a mission runs for more than 1 hour</td>
+                    <td>
+                      <code data-for="node">startMission</code
+                      ><code data-for="python">start_mission</code>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Repeats are found even if you do not send the text. The package then sends a
+              fingerprint, which shows that two messages were equal but not what they said.
+              Fingerprints can only be compared within one run of your program.
+            </p>
+          </section>
+          <section id="privacy">
+            <h2>What is sent</h2>
+            <p>Events go to the app on your own computer, not to a server on the internet.</p>
+            <ul>
+              <li>
+                <b>Always sent:</b> goals, agent names, roles, tool names, attributes, times and
+                error messages. Keep private data out of them.
+              </li>
+              <li>
+                <b>Sent only if you ask:</b> message text, tool inputs and tool outputs. Turn each
+                one on both in your code and in the project’s <b>Settings</b>.
+              </li>
+              <li>
+                <b>Replaced before sending:</b> keys and passwords that are recognised. Some can
+                slip through.
+              </li>
+              <li>
+                <b>Cut:</b> messages after 16,000 characters. A tool input or output above 16 KiB is
+                left out. The app shows where this happened.
+              </li>
+            </ul>
+          </section>
+          <section id="http">
+            <h2>HTTP API</h2>
+            <p>
+              Any language that can send a web request can record events. These commands are for a
+              Mac or Linux terminal. Load your settings first:
+            </p>
+            <div class="snippet">
+              <pre
+                tabindex="0"
+                aria-label="Load settings"
+              ><code>set -a; . ./.env; set +a</code></pre>
+            </div>
+            <h3>Check the connection</h3>
+            <div class="snippet">
+              <pre
+                tabindex="0"
+                aria-label="Ping request"
+              ><code>curl "$MISSIONGLASS_ENDPOINT/v1/ping" -H "Authorization: Bearer $MISSIONGLASS_API_KEY"</code></pre>
+            </div>
+            <h3>Send events</h3>
+            <p>
+              Send 1 to 100 events in one request. Each needs its own <code>eventId</code>, and
+              sending the same id twice is safe.
+            </p>
+            <div class="snippet">
+              <pre
+                tabindex="0"
+                aria-label="Events request"
+              ><code>curl "$MISSIONGLASS_ENDPOINT/v1/events" \
+  -H "Authorization: Bearer $MISSIONGLASS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "events": [{
+      "schemaVersion": "1.0",
+      "eventId": "'$(uuidgen)'",
+      "eventType": "mission.started",
+      "occurredAt": "'$(date -u +%Y-%m-%dT%H:%M:%SZ)'",
+      "projectId": "'$MISSIONGLASS_PROJECT_ID'",
+      "missionId": "my-first-mission",
+      "payload": { "goal": "Summarise the weekly report" }
+    }]
+  }'</code></pre>
+            </div>
+            <div class="scroll" tabindex="0" role="group" aria-label="Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Status</th>
+                    <th scope="col">Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>202</td>
+                    <td>
+                      At least one event was accepted or already known. Look at
+                      <code>rejected</code> for the others.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>400</td>
+                    <td>The request is malformed.</td>
+                  </tr>
+                  <tr>
+                    <td>401</td>
+                    <td>The key is missing or unknown.</td>
+                  </tr>
+                  <tr>
+                    <td>413</td>
+                    <td>The request is larger than 2 MiB.</td>
+                  </tr>
+                  <tr>
+                    <td>422</td>
+                    <td>Every event was rejected.</td>
+                  </tr>
+                  <tr>
+                    <td>429</td>
+                    <td>Too many requests. Wait for the seconds in <code>Retry-After</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Event types</h3>
+            <div class="scroll" tabindex="0" role="group" aria-label="Table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Type</th>
+                    <th scope="col">Needs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>mission.started</code></td>
+                    <td><code>payload.goal</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>mission.completed</code>, <code>mission.failed</code></td>
+                    <td>nothing more</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>agent.registered</code>, <code>agent.started</code>,
+                      <code>agent.resumed</code>, <code>agent.paused</code>,
+                      <code>agent.completed</code>, <code>agent.failed</code>
+                    </td>
+                    <td><code>agentId</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>agent.status.changed</code></td>
+                    <td><code>agentId</code>, <code>payload.status</code></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <code>agent.message.sent</code>, <code>agent.message.received</code>,
+                      <code>agent.handoff</code>
+                    </td>
+                    <td><code>agentId</code>, <code>receiverAgentId</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>agent.tool.called</code>, <code>agent.tool.completed</code></td>
+                    <td><code>agentId</code>, <code>payload.toolName</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Unknown fields are refused. The
+              <a
+                href="https://github.com/Krishna909090/missionglass/blob/main/docs/architecture/event-protocol.md"
+                >full protocol</a
+              >
+              lists every field and its limits.
+            </p>
+          </section>
+          <section id="problems">
+            <h2>If something is missing</h2>
+            <p>
+              Recording never raises an error in your agent and never waits for the network. If the
+              app is closed, events are held and tried again, then dropped. So look here first:
+            </p>
+            <dl>
+              <div>
+                <dt>No events arrive</dt>
+                <dd>
+                  Open the app and run <code data-for="node">npx missionglass-check</code
+                  ><code data-for="python">missionglass-check</code>. Then look in your output for
+                  lines that <span data-for="node">start with <code>[missionglass]</code></span
+                  ><span data-for="python">come from the <code>missionglass</code> logger</span>.
+                </dd>
+              </div>
+              <div>
+                <dt>“Text not captured”</dt>
+                <dd>
+                  Turn on message text in the project’s <b>Settings</b> and
+                  <code data-for="node">messageContent</code
+                  ><code data-for="python">capture_messages</code> in your code. Older messages
+                  cannot be recovered.
+                </dd>
+              </div>
+              <div>
+                <dt>The last events are missing</dt>
+                <dd>Make sure <code>close</code> runs, also when your agent fails.</dd>
+              </div>
+              <div>
+                <dt>A finished mission is still “Running”</dt>
+                <dd>
+                  Call <code data-for="node">completeMission</code
+                  ><code data-for="python">complete_mission</code> or
+                  <code data-for="node">failMission</code
+                  ><code data-for="python">fail_mission</code>.
+                </dd>
+              </div>
+              <div>
+                <dt>The key is unknown</dt>
+                <dd>
+                  Choose <b>Make a new key</b> under <b>Connect agents</b> in the app, and put it in
+                  your <code>.env</code> file.
+                </dd>
+              </div>
+            </dl>
+            <p>
+              Still stuck?
+              <a href="https://github.com/Krishna909090/missionglass/issues">Report it on GitHub</a
+              >.
+            </p>
+          </section>
+          <section id="more">
+            <h2>Source and examples</h2>
+            <ul>
+              <li>
+                Packages: <a href="https://www.npmjs.com/package/missionglass">npm</a> and
+                <a href="https://pypi.org/project/missionglass/">PyPI</a>, both version 0.1.0
+              </li>
+              <li>
+                Source:
+                <a href="https://github.com/Krishna909090/missionglass/tree/main/packages/sdk-node"
+                  >Node.js</a
+                >
+                and
+                <a
+                  href="https://github.com/Krishna909090/missionglass/tree/main/packages/sdk-python"
+                  >Python</a
+                >
+              </li>
+              <li>
+                Three agents that write and test a function, without a model:
+                <a
+                  href="https://github.com/Krishna909090/missionglass/tree/main/examples/node-multi-agent"
+                  >Node.js</a
+                >
+                and
+                <a
+                  href="https://github.com/Krishna909090/missionglass/tree/main/examples/python-multi-agent"
+                  >Python</a
+                >
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <p>
+        Open source under
+        <a href="https://github.com/Krishna909090/missionglass/blob/main/LICENSE">Apache 2.0</a>.
+        Copyright 2026 Krishna909090.
+      </p>
+      <p>This page sets no cookies and loads nothing from other sites.</p>
+    </footer>
+  </body>
+</html>

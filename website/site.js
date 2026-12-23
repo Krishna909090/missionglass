@@ -1,28 +1,5 @@
 const byId = (id) => document.getElementById(id);
 
-// --- White or dark -------------------------------------------------------------------------------
-
-const root = document.documentElement;
-const themeButton = byId('theme');
-const system = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : system.matches);
-const nameTheme = () => {
-  themeButton.title = isDark() ? 'Use the white theme' : 'Use the dark theme';
-  themeButton.setAttribute('aria-label', themeButton.title);
-};
-themeButton.addEventListener('click', () => {
-  root.dataset.theme = isDark() ? 'light' : 'dark';
-  nameTheme();
-  try {
-    localStorage.setItem('theme', root.dataset.theme);
-  } catch {
-    // Without storage the choice lasts until the page is closed.
-  }
-});
-system.addEventListener('change', nameTheme);
-themeButton.hidden = false;
-nameTheme();
-
 // --- The recording -------------------------------------------------------------------------------
 
 const video = byId('demo');
