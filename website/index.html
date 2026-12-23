@@ -6,7 +6,7 @@
     <title>Missionglass: see what your AI agents say to each other</title>
     <meta
       name="description"
-      content="A free, open-source desktop app that records what your AI agents say, hand over and run, shows it live, and tells you when they get stuck. It stays on your computer."
+      content="A free, open-source desktop app that records what your AI agents say, hand over and run, shows it live, and tells you when they get stuck. It runs completely on your computer."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -68,6 +68,7 @@
             Missionglass is a free desktop app for people who build AI agents. It records the
             messages, handoffs and tool calls your agents report, shows them live, and tells you
             when they get stuck.
+            <b>It runs completely on your own computer, and we never see your data.</b>
           </p>
           <p class="actions">
             <a class="button" href="#get">Download for Mac or Windows</a
@@ -296,8 +297,10 @@ with Missionglass(capture_messages=True) as glass:
           <div class="pair">
             <h2 id="privacy-title">It stays on your computer</h2>
             <p>
-              There is no account, no cloud and no telemetry. The app’s window is blocked from the
-              internet. Message text is kept only if you turn it on, in your code and in the app.
+              We never receive or store your data. There is no account, no cloud and no telemetry,
+              and the app contacts nothing on the internet. What it records is saved only on your
+              computer, and you can delete it at any time. Message text is kept only if you turn it
+              on, in your code and in the app.
             </p>
           </div>
           <dl>
@@ -315,6 +318,7 @@ with Missionglass(capture_messages=True) as glass:
             </div>
             <div>
               <dt>Good to know</dt>
+              <dd>Your own agents may still use a model online. Missionglass does not.</dd>
               <dd>
                 Keys and passwords are replaced when they are recognised. Some can slip through.
               </dd>
