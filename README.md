@@ -29,10 +29,13 @@ See [known limits](#known-limits).
 
 ## Try it
 
+[**Download for Mac**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg) (Apple Silicon, macOS 13 or later). macOS blocks
+the app the first time: see [how to open it](docs/user-guides/desktop-installation.md#macos).
+
 1. Open the app and choose **Explore demo**. It plays a simulated mission in its own workspace.
 2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
 
-There is no public download yet. To build the app from source you need Node.js 22.18 or later and pnpm 10:
+On Windows, Linux or an Intel Mac, build the app from source with Node.js 22.18 or later and pnpm 10:
 
 ```sh
 pnpm install

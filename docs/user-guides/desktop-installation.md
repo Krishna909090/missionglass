@@ -1,6 +1,8 @@
 # Install the desktop app
 
-There is no public download yet. `pnpm package` in the source makes these files in `apps/desktop/release`.
+The [latest release](https://github.com/Krishna909090/missionglass/releases/latest) has the download for Macs with Apple
+Silicon and macOS 13 or later. For other systems, `pnpm package` in the source makes these files in
+`apps/desktop/release`.
 
 | System                 | File                               | Tested          |
 | ---------------------- | ---------------------------------- | --------------- |

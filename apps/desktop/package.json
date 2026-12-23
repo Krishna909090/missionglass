@@ -6,7 +6,8 @@
   "type": "module",
   "main": "dist/main.cjs",
   "description": "Missionglass desktop app",
-  "author": "Missionglass contributors",
+  "homepage": "https://missionglass.in",
+  "author": "Krishna909090",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs --dev",

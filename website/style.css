@@ -37,6 +37,7 @@ body {
 }
 h1,
 h2,
+h3,
 p,
 ul,
 ol,
@@ -150,13 +151,18 @@ nav a:hover {
   color: var(--ink-2);
   font-size: 1.1875rem;
 }
-.lede .actions {
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem 1.5rem;
+}
+.lede .actions {
   margin-top: 1.75rem;
   font-size: 1.0625rem;
+}
+.actions span {
+  color: var(--ink-2);
 }
 .button {
   padding: 0.75rem 1.25rem;
@@ -363,6 +369,17 @@ figcaption {
 .limits p {
   max-width: 34rem;
   margin-top: 1.25rem;
+}
+.get {
+  align-items: start;
+}
+.get h3 {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.get pre {
+  margin-top: 1.5rem;
 }
 .feature img {
   width: min(100%, 26rem);

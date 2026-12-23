@@ -35,6 +35,6 @@ export default {
     executableName: 'missionglass',
     target: ['AppImage', 'deb'],
     category: 'Development',
-    maintainer: 'Missionglass contributors',
+    maintainer: 'Krishna909090',
   },
 };
