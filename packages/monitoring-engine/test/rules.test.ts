@@ -21,7 +21,8 @@ const timeline = (inputs: Input[]): StoredEvent[] =>
       ...input,
     };
   });
-const rules = (inputs: Input[]) => evaluateEvents(timeline(inputs), config);
+const rules = (inputs: Input[], agents: { id: string; name: string }[] = []) =>
+  evaluateEvents(timeline(inputs), config, agents);
 
 const message = (fingerprint: string, second?: number): Input => ({
   eventType: 'agent.message.sent',
@@ -91,6 +92,35 @@ describe('event rules', () => {
       rule: 'agent_failed',
       evidence: ['e0'],
     }));
+
+  it('names agents the way the app shows them', () => {
+    const agents = [
+      { id: 'a', name: 'Ana' },
+      { id: 'b', name: 'Bo' },
+    ];
+    const text = (inputs: Input[], known = agents) =>
+      rules(inputs, known).map((a) => `${a.title}. ${a.explanation}`)[0];
+    const same = [message('x'), message('x'), message('x')];
+    expect(text(same)).toContain('Ana keeps sending Bo the same message');
+    expect(text([call(1), call(1), call(1)])).toContain('Ana keeps calling t');
+    expect(text([result(false), result(false), result(false)])).toContain('in a row for Ana');
+    expect(text([call(1), call(2), call(3), call(4)])).toContain('Ana reached attempt 4');
+    expect(text(handoffs('ababa'))).toMatch(/between Ana, Bo\..* Ana → Bo → Ana /);
+    expect(text([{ eventType: 'agent.failed', agentId: 'a' }])).toContain('Ana reported a failure');
+    // The same alert must be found again after an agent is renamed.
+    expect(rules(same, agents)[0]!.dedupeKey).toBe(rules(same)[0]!.dedupeKey);
+  });
+  it('adds the id when agents share a name, and uses it alone when there is no name', () => {
+    const same = [message('x'), message('x'), message('x')];
+    const twins = [
+      { id: 'a', name: 'Worker' },
+      { id: 'b', name: 'Worker' },
+    ];
+    expect(rules(same, twins)[0]!.title).toBe(
+      'Worker (a) keeps sending Worker (b) the same message',
+    );
+    expect(rules(same)[0]!.title).toBe('a keeps sending b the same message');
+  });
 });
 
 describe('time rules', () => {
@@ -113,7 +143,9 @@ describe('time rules', () => {
   it('reports a stall after the limit', () => {
     expect(after(119)).toEqual([]);
     expect(after(120)).toEqual(['stalled']);
-    expect(evaluateTime(mission, config, START + 130_000)[0]!.evidence).toEqual(['e9']);
+    const [stall] = evaluateTime(mission, config, START + 130_000);
+    expect(stall!.evidence).toEqual(['e9']);
+    expect(stall!.explanation).toContain('came from A, whose');
   });
   it('does not call a paused mission stalled', () =>
     expect(

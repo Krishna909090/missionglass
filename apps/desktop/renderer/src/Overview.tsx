@@ -1,5 +1,5 @@
 import { useData } from './data';
-import { formatCount, formatDuration, missionTitle, plural } from './format';
+import { formatCount, formatDuration, median, missionTitle, plural } from './format';
 import { MissionTable } from './Missions';
 import { Ago, Empty, SeverityMark, StateBadge } from './ui';
 
@@ -9,10 +9,7 @@ export function Overview() {
   const running = missions?.filter((m) => m.status === 'running') ?? [];
   const failed = missions?.filter((m) => m.status === 'failed') ?? [];
   const finished = missions?.filter((m) => m.endedAt) ?? [];
-  const durations = finished
-    .map((m) => Date.parse(m.endedAt!) - Date.parse(m.startedAt))
-    .sort((a, b) => a - b);
-  const median = durations[Math.floor((durations.length - 1) / 2)];
+  const typical = median(finished.map((m) => Date.parse(m.endedAt!) - Date.parse(m.startedAt)));
   const open = alerts.filter((a) => a.projectId === project.id && a.status === 'open').slice(0, 5);
 
   return (
@@ -54,7 +51,7 @@ export function Overview() {
             </div>
             <div>
               <dt>Median duration</dt>
-              <dd>{median === undefined ? '–' : formatDuration(median)}</dd>
+              <dd>{typical === undefined ? '–' : formatDuration(typical)}</dd>
             </div>
             <div>
               <dt>Events stored</dt>

@@ -174,6 +174,29 @@ describe('monitoring', () => {
     expect(await response.json()).toMatchObject({ status: 'acknowledged', note: 'Seen' });
   });
 
+  it('names agents in alerts, even when they were registered long before', async () => {
+    const { id, key } = await h.project();
+    const register = (agentId: string, agentName: string) =>
+      event(id, { eventType: 'agent.registered', agentId, payload: { agentName } });
+    await h.send(key, [register('dev-1', 'Developer'), register('rev-1', 'Reviewer')]);
+    h.server.core.runChecks();
+    // Rules see the newest 1,000 events only, so the registrations are out of their sight here.
+    for (let sent = 0; sent < 1000; sent += 100)
+      h.server.core.ingest(
+        h.server.core.repo.getProject(id)!,
+        Array.from({ length: 100 }, (_, i) =>
+          event(id, {
+            agentId: 'dev-1',
+            receiverAgentId: 'rev-1',
+            payload: { message: i < 3 ? 'Ready for review' : `Update ${sent + i}` },
+          }),
+        ),
+      );
+    h.server.core.runChecks();
+    const titles = (await h.get<Alert[]>('/api/alerts')).map((a) => a.title);
+    expect(titles).toEqual(['Developer keeps sending Reviewer the same message']);
+  });
+
   it('raises one stall alert, and none once the mission has ended', async () => {
     const { id, key } = await h.project();
     await h.send(key, [event(id)]);

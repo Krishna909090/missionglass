@@ -257,7 +257,7 @@ export class Demo {
       this.core.raise(project, MISSION, {
         rule: 'potential_goal_drift',
         severity: 'info',
-        title: 'Potential goal drift: researcher is comparing newsletter tools',
+        title: 'Potential goal drift: Researcher is comparing newsletter tools',
         explanation:
           'The mission is about password resets, and this message is about marketing campaigns. This alert is written into the demo to show what drift could look like. This version of AgentRadar does not detect drift.',
         suggestion: 'Read the message and decide whether the detour is useful.',

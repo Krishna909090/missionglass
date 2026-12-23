@@ -72,7 +72,8 @@ export class Core {
       const events = this.repo
         .queryEvents({ projectId, missionId, limit: RULE_WINDOW, take: 'latest' })
         .sort(byOccurrence);
-      for (const candidate of evaluateEvents(events, project.settings.monitor))
+      const agents = this.repo.listMissionAgents(projectId, missionId);
+      for (const candidate of evaluateEvents(events, project.settings.monitor, agents))
         this.raise(project, missionId, candidate);
       this.publishMission(projectId, missionId);
     }

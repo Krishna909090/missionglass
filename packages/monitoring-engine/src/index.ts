@@ -31,9 +31,26 @@ function burst(events: StoredEvent[], threshold: number, windowMs: number): Stor
   return best;
 }
 
-type Rule = (events: readonly StoredEvent[], config: MonitorConfig) => AlertCandidate[];
+type NamedAgent = Pick<MissionAgent, 'id' | 'name'>;
+type NameOf = (id: string | undefined) => string;
 
-const repeatedMessages: Rule = (events, config) => {
+/** Alerts use the names people see in the app. Agents that share a name also show their id. */
+function namesOf(agents: readonly NamedAgent[]): NameOf {
+  const names = new Map(agents.map((a) => [a.id, a.name]));
+  const uses = groupBy(agents, (a) => a.name);
+  return (id = 'An agent') => {
+    const name = names.get(id) ?? id;
+    return (uses.get(name)?.length ?? 0) > 1 ? `${name} (${id})` : name;
+  };
+}
+
+type Rule = (
+  events: readonly StoredEvent[],
+  config: MonitorConfig,
+  nameOf: NameOf,
+) => AlertCandidate[];
+
+const repeatedMessages: Rule = (events, config, nameOf) => {
   const groups = groupBy(events, (e) =>
     e.eventType === 'agent.message.sent' && e.payload?.fingerprint
       ? JSON.stringify([e.agentId, e.receiverAgentId, e.payload.fingerprint])
@@ -46,7 +63,7 @@ const repeatedMessages: Rule = (events, config) => {
     return {
       rule: 'repeated_message',
       severity: 'warning',
-      title: `${agentId} keeps sending ${receiverAgentId} the same message`,
+      title: `${nameOf(agentId)} keeps sending ${nameOf(receiverAgentId)} the same message`,
       explanation: `${run.length} messages with identical content were sent within ${config.repeatWindowSeconds} seconds. The threshold is ${config.repeatThreshold}.`,
       suggestion: 'Check whether the receiver ever answers, and what would let the sender move on.',
       agentId: agentId ?? null,
@@ -57,7 +74,7 @@ const repeatedMessages: Rule = (events, config) => {
   });
 };
 
-const repeatedToolCalls: Rule = (events, config) => {
+const repeatedToolCalls: Rule = (events, config, nameOf) => {
   // A declared retry (attempt > 1) belongs to the retry rule, not this one.
   const groups = groupBy(events, (e) =>
     e.eventType === 'agent.tool.called' && e.payload?.fingerprint && (e.payload.attempt ?? 1) === 1
@@ -71,7 +88,7 @@ const repeatedToolCalls: Rule = (events, config) => {
     return {
       rule: 'repeated_tool_call',
       severity: 'warning',
-      title: `${agentId} keeps calling ${payload?.toolName} with the same input`,
+      title: `${nameOf(agentId)} keeps calling ${payload?.toolName} with the same input`,
       explanation: `${run.length} calls with equivalent input were made within ${config.repeatWindowSeconds} seconds. The threshold is ${config.repeatThreshold}.`,
       suggestion:
         'Compare the results of these calls. If they do not change, the agent may be looping.',
@@ -83,7 +100,7 @@ const repeatedToolCalls: Rule = (events, config) => {
   });
 };
 
-const repeatedToolFailures: Rule = (events, config) => {
+const repeatedToolFailures: Rule = (events, config, nameOf) => {
   const groups = groupBy(events, (e) =>
     e.eventType === 'agent.tool.completed'
       ? JSON.stringify([e.agentId, e.payload?.toolName])
@@ -101,7 +118,7 @@ const repeatedToolFailures: Rule = (events, config) => {
     return {
       rule: 'repeated_tool_failure',
       severity: 'critical',
-      title: `${payload?.toolName} failed ${worst.length} times in a row for ${agentId}`,
+      title: `${payload?.toolName} failed ${worst.length} times in a row for ${nameOf(agentId)}`,
       explanation: `No successful call came between these failures. Last error: ${payload?.error?.message ?? payload?.error?.code ?? 'not reported'}.`,
       suggestion: 'Open the last failure and check the tool, its credentials and its input.',
       agentId: agentId ?? null,
@@ -112,7 +129,7 @@ const repeatedToolFailures: Rule = (events, config) => {
   });
 };
 
-const excessiveRetries: Rule = (events, config) => {
+const excessiveRetries: Rule = (events, config, nameOf) => {
   const groups = groupBy(events, (e) =>
     e.eventType === 'agent.tool.called' && (e.payload?.attempt ?? 1) > 1
       ? JSON.stringify([e.agentId, e.payload?.toolName])
@@ -125,7 +142,7 @@ const excessiveRetries: Rule = (events, config) => {
     return {
       rule: 'excessive_retries',
       severity: 'warning',
-      title: `${agentId} reached attempt ${highest} of ${payload?.toolName}`,
+      title: `${nameOf(agentId)} reached attempt ${highest} of ${payload?.toolName}`,
       explanation: `The agent reported attempt number ${highest}. The threshold is ${config.retryThreshold}.`,
       suggestion:
         'Check whether retrying can succeed at all, and whether the runtime has a retry limit.',
@@ -137,7 +154,7 @@ const excessiveRetries: Rule = (events, config) => {
   });
 };
 
-const circularHandoffs: Rule = (events, config) => {
+const circularHandoffs: Rule = (events, config, nameOf) => {
   const handoffs = events.filter((e) => e.eventType === 'agent.handoff');
   const found = new Map<string, AlertCandidate>();
   // Look for a chain A→B→…→A that repeats back to back.
@@ -157,8 +174,8 @@ const circularHandoffs: Rule = (events, config) => {
       found.set(key, {
         rule: 'circular_handoff',
         severity: 'warning',
-        title: `Work is going in circles between ${members.join(', ')}`,
-        explanation: `The handoff ${[...members, members[0]].join(' → ')} happened at least ${config.handoffCycleThreshold} times in a row.`,
+        title: `Work is going in circles between ${members.map(nameOf).join(', ')}`,
+        explanation: `The handoff ${[...members, members[0]].map(nameOf).join(' → ')} happened at least ${config.handoffCycleThreshold} times in a row.`,
         suggestion:
           'Check what each agent expects before it accepts the work, and who decides it is done.',
         agentId: members[0]!,
@@ -171,7 +188,7 @@ const circularHandoffs: Rule = (events, config) => {
   return [...found.values()];
 };
 
-const failures: Rule = (events) =>
+const failures: Rule = (events, _config, nameOf) =>
   events.flatMap((e): AlertCandidate[] => {
     if (e.eventType !== 'agent.failed' && e.eventType !== 'mission.failed') return [];
     const isAgent = e.eventType === 'agent.failed';
@@ -180,7 +197,9 @@ const failures: Rule = (events) =>
       {
         rule: isAgent ? 'agent_failed' : 'mission_failed',
         severity: 'critical',
-        title: isAgent ? `${e.agentId} reported a failure` : 'The mission reported a failure',
+        title: isAgent
+          ? `${nameOf(e.agentId)} reported a failure`
+          : 'The mission reported a failure',
         explanation: reason ? `Reported error: ${reason}` : 'No error details were reported.',
         suggestion: 'Look at the events just before the failure in the timeline.',
         agentId: e.agentId ?? null,
@@ -204,8 +223,10 @@ const RULES: Rule[] = [
 export function evaluateEvents(
   events: readonly StoredEvent[],
   config: MonitorConfig,
+  agents: readonly NamedAgent[],
 ): AlertCandidate[] {
-  return RULES.flatMap((rule) => rule(events, config));
+  const nameOf = namesOf(agents);
+  return RULES.flatMap((rule) => rule(events, config, nameOf));
 }
 
 export interface TimeCheckInput {
@@ -234,7 +255,7 @@ export function evaluateTime(
       rule: 'stalled',
       severity: 'warning',
       title: 'The mission has gone quiet',
-      explanation: `No event has arrived for ${config.stallSeconds} seconds or more, and the mission has not reported that it ended. The last event came from ${latest.id}, whose last reported state was "${latest.state}".`,
+      explanation: `No event has arrived for ${config.stallSeconds} seconds or more, and the mission has not reported that it ended. The last event came from ${namesOf(mission.agents)(latest.id)}, whose last reported state was "${latest.state}".`,
       suggestion:
         'Check whether the process is still running. A program that exits without ending its mission looks the same as a stall.',
       agentId: latest.id,

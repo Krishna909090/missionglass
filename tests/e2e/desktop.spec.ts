@@ -20,7 +20,7 @@ test('first launch, demo, alert evidence and replay', async ({ desktop }, info) 
   await expect(page.locator('.talk')).toHaveCount(6);
   await shot('2-network');
 
-  await page.getByRole('button', { name: /reviewer keeps sending developer/ }).click();
+  await page.getByRole('button', { name: /Reviewer keeps sending Developer/ }).click();
   await expect(page.getByRole('heading', { name: 'Evidence' })).toBeVisible();
   await shot('3-alert');
   await page.locator('.inspector .rows button').first().click();
