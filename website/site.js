@@ -1,10 +1,28 @@
 const byId = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// --- The film ------------------------------------------------------------------------------------
+
+// It starts by itself and rests while nobody can see it. Once a visitor pauses it, it stays paused.
+const film = byId('film');
+let filmMayPlay = !calm;
+new IntersectionObserver(
+  ([entry]) => {
+    if (entry.isIntersecting) {
+      if (filmMayPlay) film.play().catch(() => {});
+      filmMayPlay = false;
+    } else if (!film.paused) {
+      film.pause();
+      filmMayPlay = true;
+    }
+  },
+  { threshold: 0.4 },
+).observe(film);
 
 // --- The recording -------------------------------------------------------------------------------
 
 const video = byId('demo');
 const toggle = byId('demo-toggle');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stoppedByVisitor = calm;
 
 const label = () => (toggle.textContent = video.paused ? 'Play' : 'Pause');

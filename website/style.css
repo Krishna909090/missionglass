@@ -214,13 +214,23 @@ nav a:hover {
 
 .hero {
   display: grid;
-  grid-template-columns: 1.7fr 1fr;
-  gap: 1.5rem clamp(2rem, 4vw, 4rem);
-  align-items: end;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 2rem clamp(2rem, 3.5vw, 3.5rem);
+  align-items: center;
   padding-block: clamp(1rem, 2vw, 1.5rem) clamp(2rem, 3vw, 2.5rem);
+}
+.hero h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.75rem, 4.1vw, 4rem);
 }
 .hero .actions {
   margin-top: 1.5rem;
+}
+.hero video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  background: var(--black);
 }
 
 /* The four agents. Every panel is one agent's colour from edge to edge. */
@@ -668,6 +678,10 @@ footer {
   .source,
   .desk > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* On a small screen the film comes first, so nobody has to scroll to find it. */
+  .hero > :last-child {
+    order: -1;
   }
 }
 @media (max-width: 48rem) {
