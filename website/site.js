@@ -19,6 +19,24 @@ new IntersectionObserver(
   { threshold: 0.4 },
 ).observe(film);
 
+// Browsers only start a film without sound, so the voice waits for a click.
+const sound = byId('film-sound');
+const silent = () => film.muted || film.volume === 0;
+const labelSound = () =>
+  (sound.textContent = silent() || film.paused ? 'Play with sound' : 'Turn sound off');
+for (const event of ['play', 'pause', 'volumechange']) film.addEventListener(event, labelSound);
+sound.hidden = false;
+sound.addEventListener('click', () => {
+  if (!silent() && !film.paused) {
+    film.muted = true;
+    return;
+  }
+  if (silent()) film.currentTime = 0;
+  film.muted = false;
+  if (film.volume === 0) film.volume = 1;
+  film.play().catch(labelSound);
+});
+
 // --- The recording -------------------------------------------------------------------------------
 
 const video = byId('demo');

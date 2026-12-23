@@ -232,6 +232,20 @@ nav a:hover {
   border-radius: 20px;
   background: var(--black);
 }
+#film-sound {
+  min-width: 11rem;
+  min-height: 2.75rem;
+  margin-top: 0.9rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+#film-sound:hover {
+  background: light-dark(#e8ecee, #263038);
+}
 
 /* The four agents. Every panel is one agent's colour from edge to edge. */
 .stage {
