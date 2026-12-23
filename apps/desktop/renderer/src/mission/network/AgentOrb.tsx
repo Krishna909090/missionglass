@@ -1,5 +1,5 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
-import { AnimatePresence, m } from 'motion/react';
+import { m } from 'motion/react';
 import { memo } from 'react';
 import type { AgentState } from '@agentradar/event-protocol/core';
 import { STATE_LABELS } from '../../ui';
@@ -71,19 +71,17 @@ export const AgentOrb = memo(function AgentOrb({ data, selected }: NodeProps<Orb
       <div className="plate">
         <strong title={name}>{name}</strong>
         <span className="role">{role ?? (state === 'absent' ? '' : 'Role not reported')}</span>
-        <AnimatePresence mode="wait" initial={false}>
-          <m.span
-            key={state}
-            className="line"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.14 }}
-          >
-            {state === 'absent' ? 'Not seen yet' : STATE_LABELS[state]}
-            {tool && <code>{tool}</code>}
-          </m.span>
-        </AnimatePresence>
+        {/* The old state leaves at once. It must never be read as the current one. */}
+        <m.span
+          key={state}
+          className="line"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.14 }}
+        >
+          {state === 'absent' ? 'Not seen yet' : STATE_LABELS[state]}
+          {tool && <code>{tool}</code>}
+        </m.span>
       </div>
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
     </m.div>

@@ -211,6 +211,22 @@ describe('flow', () => {
     expect(land(flow, 'e1').flights.map((f) => f.id)).toEqual(['e3']);
     expect(advance(flow, next.slice(0, 1), 'still', NOW).flights).toEqual([]);
   });
+  it('drops messages that were under way when another position is chosen', () => {
+    const under = advance(
+      startFlow(events.slice(0, 10), 'playing'),
+      events.slice(0, 11),
+      'playing',
+      NOW,
+    );
+    expect(under.flights).toHaveLength(1);
+    const to = (length: number, mode: 'live' | 'still') =>
+      advance(under, events.slice(0, length), mode, NOW).flights.length;
+    expect(to(5, 'still')).toBe(0);
+    expect(to(30, 'still')).toBe(0);
+    expect(to(30, 'live')).toBe(0);
+    // Pausing is not a jump: the message still arrives.
+    expect(to(11, 'still')).toBe(1);
+  });
   it('celebrates an ending only when it is seen', () => {
     const done = event(5, { eventType: 'mission.completed' });
     const seen = advance(startFlow([events[0]!], 'live'), [events[0]!, done], 'live', NOW);

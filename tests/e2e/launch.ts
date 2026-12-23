@@ -13,6 +13,18 @@ export interface Desktop {
   reopen(): Promise<Page>;
 }
 
+/** Set to a size such as "1024x700" to run the tests in a window of that size, as on a small screen. */
+const windowSize = process.env.AGENTRADAR_TEST_WINDOW?.split('x').map(Number);
+const resize = async (app: ElectronApplication) => {
+  if (!windowSize) return;
+  await app.firstWindow();
+  await app.evaluate(
+    ({ BrowserWindow }, [width, height]) =>
+      BrowserWindow.getAllWindows()[0]?.setSize(width!, height!),
+    windowSize,
+  );
+};
+
 /** Every test gets its own app with an empty data folder and its own port. */
 export const test = base.extend<{ desktop: Desktop }>({
   desktop: async ({}, use, info) => {
@@ -33,12 +45,14 @@ export const test = base.extend<{ desktop: Desktop }>({
         ],
       });
     const app = await launch();
+    await resize(app);
     const desktop: Desktop = {
       app,
       page: await app.firstWindow(),
       async reopen() {
         await desktop.app.close();
         desktop.app = await launch();
+        await resize(desktop.app);
         desktop.page = await desktop.app.firstWindow();
         return desktop.page;
       },

@@ -68,8 +68,9 @@ test('the network shows states, messages and stages from recorded events', async
     );
   const position = page.getByLabel('Position in the mission');
   const title = page.locator('.inspector h2').first();
-  // A text that is fading out is still there for a moment, so this one is found by its heading.
-  const question = page.locator('.preview', { hasText: 'Alex to Athena' });
+  // The text of a message stands beside its line, or in the corner when the window is small. One
+  // that is fading out is still there for a moment, so this one is found by its heading.
+  const question = page.locator('.preview, .caption', { hasText: 'Alex to Athena' });
 
   await page.getByRole('button', { name: 'Explore demo' }).click();
   await expect(page.locator('.core')).toContainText('Add a password reset flow');
@@ -97,22 +98,32 @@ test('the network shows states, messages and stages from recorded events', async
   await expect(page.locator('.talk[data-active="message"]')).toHaveCount(1);
   await expect(question).toContainText('How long should a reset link stay valid');
   await page.getByRole('button', { name: 'Pause' }).click();
+  // The text goes away again by itself.
+  await expect(page.locator('.preview, .caption')).toHaveCount(0);
 
   // A stage begins with a handoff. Choosing one goes to its start.
   await page.getByRole('button', { name: 'Show all' }).click();
-  await page.locator('.rail button[aria-label^="Stage 2,"]').click();
+  // A small window shows the newest stages only, so the test uses the last one.
+  await page.locator('.rail button[aria-label^="Stage 3,"]').click();
   await expect(page.getByText('Nothing is run again')).toBeVisible();
-  await expect(page.locator('.rail button[data-stage="current"]')).toContainText('Nova');
-  await expect(page.locator('.rail button[aria-label^="Stage 3,"]')).toHaveCount(0);
-  await expect(page.locator('.core')).toContainText('Stage 2');
+  await expect(page.locator('.rail button[data-stage="current"]')).toContainText('Sherlock');
+  await expect(page.locator('.rail button[data-stage="current"]')).toContainText('Not started');
+  await expect(page.locator('.core')).toContainText('Stage 3');
   await page.getByRole('button', { name: 'Show all' }).click();
 
   // Details: on hover, by selecting an agent or a line, and with the keyboard.
-  await page.locator('.agent-node', { hasText: 'Sherlock' }).locator('.orb').hover();
-  await expect(page.locator('.hover-card')).toContainText('Approve the change or ask for fixes');
+  // On a developer's own screen the real pointer can move across the window, so this may need a retry.
+  await expect(async () => {
+    await page.mouse.move(2, 2);
+    await page.locator('.agent-node', { hasText: 'Sherlock' }).locator('.orb').hover();
+    await expect(page.locator('.hover-card')).toContainText('Approve the change or ask for fixes', {
+      timeout: 1000,
+    });
+  }).toPass({ timeout: 10_000 });
   await page.locator('.agent-node', { hasText: 'Nova' }).locator('.orb').click();
   await expect(title).toHaveText('Nova');
-  await page.locator('.talk .chip').first().click();
+  await page.locator('.react-flow__edge').first().focus();
+  await page.keyboard.press('Enter');
   await expect(title).toHaveText('Alex to Athena');
   await page.locator('.react-flow__node').first().focus();
   await page.keyboard.press('Enter');
@@ -223,6 +234,36 @@ test('an agent gets an identity, a profile and a team', async ({ desktop }) => {
   await nav('Teams').click();
   await expect(page.locator('.team-card .members')).toContainText('No agents yet');
   expect(problems).toEqual([]);
+});
+
+test('a slow answer does not overwrite newer data', async ({ desktop }) => {
+  const { page } = desktop;
+  await page.getByRole('button', { name: 'Connect existing agents' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Busy computer');
+  await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
+  const environment = await page.locator('.code pre').first().innerText();
+  const env = {
+    ...process.env,
+    ...Object.fromEntries(
+      environment.split('\n').map((line) => line.split('=') as [string, string]),
+    ),
+  };
+  await page.locator('nav').getByRole('button', { name: 'Agents', exact: true }).click();
+  await expect(page.getByText('No agents yet')).toBeVisible();
+  // Of the first refresh, one part arrives long after the refreshes that follow it.
+  let held = false;
+  await page.route('**/api/alerts', async (route) => {
+    const response = await route.fetch();
+    if (!held) {
+      held = true;
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+    await route.fulfill({ response });
+  });
+  await run(process.execPath, ['examples/node-multi-agent/main.ts', '--fast'], { env });
+  await expect(page.locator('.agent-card .badge[data-state="completed"]')).toHaveCount(3);
+  await page.waitForTimeout(5000);
+  await expect(page.locator('.agent-card .badge[data-state="completed"]')).toHaveCount(3);
 });
 
 test('real agent, live view, restart and deletion', async ({ desktop }, info) => {

@@ -70,6 +70,23 @@ function useGeneration(): number {
   return useSyncExternalStore(api.onState, () => api.generation);
 }
 
+/**
+ * Several loads can be under way at once, and a slow one may finish after a newer one. This tells
+ * a load whether its answer is still the newest, so that old data never replaces new data.
+ */
+function inOrder() {
+  let started = 0;
+  let applied = 0;
+  return () => {
+    const mine = ++started;
+    return () => {
+      if (mine < applied) return false;
+      applied = mine;
+      return true;
+    };
+  };
+}
+
 /** Loads projects, missions and alerts, and keeps them current from the live connection. */
 export function useAppData(): AppData {
   const connection = useConnection();
@@ -92,44 +109,55 @@ export function useAppData(): AppData {
     null;
   const projectId = project?.id ?? null;
 
+  const [order] = useState(() => ({
+    refresh: inOrder(),
+    workforce: inOrder(),
+    missions: inOrder(),
+  }));
+
   const refresh = useCallback(async () => {
+    const isNewest = order.refresh();
     try {
       const [nextProjects, nextAlerts, nextSeen] = await Promise.all([
         api.get<Project[]>('/api/projects'),
         api.get<Alert[]>('/api/alerts'),
         api.get<SeenAgent[]>('/api/agents/seen'),
       ]);
+      if (!isNewest()) return;
       setProjects(nextProjects);
       setAlerts(nextAlerts);
       setSeen(nextSeen);
     } catch {
       // The connection indicator already says so, and reconnecting loads everything again.
     }
-  }, []);
+  }, [order]);
 
   // Identities carry pictures, so they are only loaded again when one of them changed.
   const loadWorkforce = useCallback(async () => {
+    const isNewest = order.workforce();
     try {
       const [nextListings, nextTeams] = await Promise.all([
         api.get<AgentListing[]>('/api/agents'),
         api.get<Team[]>('/api/teams'),
       ]);
+      if (!isNewest()) return;
       setListings(nextListings);
       setTeams(nextTeams);
     } catch {
       // Same as above.
     }
-  }, []);
+  }, [order]);
 
   const loadMissions = useCallback(async () => {
     if (!projectId) return;
+    const isNewest = order.missions();
     try {
       const list = await api.get<MissionSummary[]>(`${paths.project(projectId)}/missions`);
-      setMissions({ projectId, list });
+      if (isNewest()) setMissions({ projectId, list });
     } catch {
       // Same as above.
     }
-  }, [projectId]);
+  }, [projectId, order]);
 
   useEffect(() => {
     if (generation > 0) void refresh();

@@ -63,10 +63,15 @@ export function freshEvents(
 }
 
 export function advance(flow: Flow, events: readonly StoredEvent[], mode: Mode, now: number): Flow {
-  const wentBack = events.length < flow.events.length;
-  let flights = wentBack ? [] : flow.flights;
-  let finale = wentBack ? null : flow.finale;
-  for (const event of freshEvents(flow, events, mode, now)) {
+  const fresh = freshEvents(flow, events, mode, now);
+  // After a jump, messages that were under way belong to another moment.
+  const jumped =
+    events.length < flow.events.length ||
+    (mode !== 'live' && fresh.length === 0 && events.length !== flow.events.length) ||
+    (mode === 'live' && flow.mode !== 'live');
+  let flights = jumped ? [] : flow.flights;
+  let finale = jumped ? null : flow.finale;
+  for (const event of fresh) {
     const direction = messageDirection(event);
     if (direction) {
       const flight: Flight = {

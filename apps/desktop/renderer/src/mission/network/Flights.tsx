@@ -1,5 +1,5 @@
 import { useViewportStore } from '@xyflow/react';
-import { AnimatePresence, m } from 'motion/react';
+import { m } from 'motion/react';
 import { memo, useEffect, useRef, useState } from 'react';
 import type { Flight } from './flow';
 import { covered, normalAt, pointAt, type Curve, type Point, type Spot } from './geometry';
@@ -113,11 +113,9 @@ export function Flights({
       {flights.map((flight) => (
         <Courier key={flight.id} flight={flight} pace={pace} still={still} onLand={onLand} />
       ))}
-      <AnimatePresence>
-        {boxes.map(({ flight, x: boxX, y: boxY }) => (
-          <Preview key={flight.id} flight={flight} centre={{ x: boxX, y: boxY }} scale={scale} />
-        ))}
-      </AnimatePresence>
+      {boxes.map(({ flight, x: boxX, y: boxY }) => (
+        <Preview key={flight.id} flight={flight} centre={{ x: boxX, y: boxY }} scale={scale} />
+      ))}
     </div>
   );
 }
@@ -129,9 +127,8 @@ function Preview({ flight, centre, scale }: { flight: Airborne; centre: Point; s
       className="preview"
       style={{ left: centre.x, top: centre.y, width: TEXT.width, scale, x: '-50%', y: '-50%' }}
       initial={{ opacity: 0 }}
-      // A text that takes the place of another waits until that one is gone.
-      animate={{ opacity: 1, transition: { duration: 0.2, delay: 0.14 } }}
-      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
     >
       <m.div
         initial={{ scale: 0.92, y: 8 }}
@@ -169,9 +166,13 @@ export type Named = Flight & { fromName: string; toName: string };
  */
 export function Caption({ latest }: { latest: Named | undefined }) {
   const [shown, setShown] = useState(latest);
+  // Nothing is under way any more, so there is nothing to read either.
+  if (!latest && shown) setShown(undefined);
   const since = useRef(0);
   useEffect(() => {
-    if (latest?.id === shown?.id) return;
+    // The first text after a pause or a jump does not have to wait for an earlier one.
+    if (!latest) since.current = 0;
+    if (!latest || latest.id === shown?.id) return;
     const timer = setTimeout(
       () => {
         since.current = performance.now();
@@ -182,21 +183,18 @@ export function Caption({ latest }: { latest: Named | undefined }) {
     return () => clearTimeout(timer);
   }, [latest, shown]);
   return (
-    <AnimatePresence mode="wait">
-      {shown && (
-        <m.div
-          key={shown.id}
-          className="caption"
-          aria-hidden
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-        >
-          <Words flight={shown} />
-        </m.div>
-      )}
-    </AnimatePresence>
+    shown && (
+      <m.div
+        key={shown.id}
+        className="caption"
+        aria-hidden
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16 }}
+      >
+        <Words flight={shown} />
+      </m.div>
+    )
   );
 }
 

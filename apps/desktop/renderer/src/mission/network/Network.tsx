@@ -13,7 +13,7 @@ import {
   type EdgeProps,
   type NodeHandle,
 } from '@xyflow/react';
-import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from 'motion/react';
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { StoredEvent } from '@agentradar/event-protocol/core';
 import { messageDirection, type AgentView, type MissionView } from '@agentradar/mission-model';
@@ -354,15 +354,13 @@ function Scene(props: Props) {
               still={still}
               onLand={onLand}
             />
-            <AnimatePresence>
-              {hoveredAgent && (
-                <HoverCard
-                  key={hoveredAgent.id}
-                  agent={hoveredAgent}
-                  place={placeOf(hoveredAgent.id)}
-                />
-              )}
-            </AnimatePresence>
+            {hoveredAgent && (
+              <HoverCard
+                key={hoveredAgent.id}
+                agent={hoveredAgent}
+                place={placeOf(hoveredAgent.id)}
+              />
+            )}
           </ViewportPortal>
         </ReactFlow>
         <Caption latest={caption} />

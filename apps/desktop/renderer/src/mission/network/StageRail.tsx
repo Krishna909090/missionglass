@@ -1,4 +1,4 @@
-import { AnimatePresence, m } from 'motion/react';
+import { m } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { MissionStage, MissionView } from '@agentradar/mission-model';
 import { formatDuration, plural } from '../../format';
@@ -54,34 +54,33 @@ export function StageRail({
           </li>
         )}
         {stages.length === 0 && <li className="earlier">Waiting for the first agent to act</li>}
-        <AnimatePresence initial={false}>
-          {stages.slice(earlier).map((stage, i) => {
-            const index = earlier + i;
-            return (
-              <m.li
-                key={index}
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 240, damping: 28 }}
-              >
-                <Stage
-                  stage={stage}
-                  number={index + 1}
-                  current={index === stages.length - 1}
-                  status={status}
-                  turnsShown={turns}
-                  timed={width >= STAGE.withTime}
-                  marks={marks}
-                  nameOf={nameOf}
-                  onSpot={() => onSpot(index)}
-                  onLeave={() => onSpot(null)}
-                  onSeek={() => onSeek(stage.position)}
-                />
-              </m.li>
-            );
-          })}
-        </AnimatePresence>
+        {stages.slice(earlier).map((stage, i) => {
+          const index = earlier + i;
+          return (
+            <m.li
+              key={index}
+              // A stage that is no longer shown leaves at once: the bar must never show a stage
+              // that the mission does not have at this position.
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ type: 'spring', stiffness: 240, damping: 28 }}
+            >
+              <Stage
+                stage={stage}
+                number={index + 1}
+                current={index === stages.length - 1}
+                status={status}
+                turnsShown={turns}
+                timed={width >= STAGE.withTime}
+                marks={marks}
+                nameOf={nameOf}
+                onSpot={() => onSpot(index)}
+                onLeave={() => onSpot(null)}
+                onSeek={() => onSeek(stage.position)}
+              />
+            </m.li>
+          );
+        })}
       </ol>
       <div className="rail-side">
         {simulated && <span className="tag">Simulated data</span>}

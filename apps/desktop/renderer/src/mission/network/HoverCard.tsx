@@ -31,7 +31,6 @@ export function HoverCard({ agent, place }: { agent: AgentView; place: Place }) 
       style={{ left: place.x + (left ? -1 : 1) * (ORB + 26), top: place.y }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
       transition={{ duration: 0.16, delay: 0.12 }}
       aria-hidden
     >
