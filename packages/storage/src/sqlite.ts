@@ -9,16 +9,22 @@ import {
   type MissionStatus,
 } from '@agentradar/mission-model';
 import type {
+  AgentDetails,
+  AgentIdentity,
   Alert,
   AlertCandidate,
   AlertStatus,
   AuditEntry,
+  CollaborationPair,
   MissionAgent,
   MissionSummary,
   Project,
   ProjectSettings,
+  SeenAgent,
+  Team,
+  TeamMember,
 } from '@agentradar/shared';
-import type { EventQuery, NewProject, Repository } from './repository';
+import type { EventQuery, NewAgent, NewProject, Repository, TeamContent } from './repository';
 
 type Row = Record<string, SQLInputValue>;
 
@@ -102,6 +108,55 @@ const MIGRATIONS = [
     detail TEXT NOT NULL
   ) STRICT;
   `,
+  `
+  CREATE TABLE agent_identities (
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    agent_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    is_sample INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (project_id, agent_id)
+  ) STRICT;
+
+  CREATE TABLE teams (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    is_sample INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    body TEXT NOT NULL
+  ) STRICT;
+
+  CREATE TABLE team_projects (
+    team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    PRIMARY KEY (team_id, project_id)
+  ) STRICT;
+
+  CREATE TABLE team_members (
+    team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    PRIMARY KEY (team_id, project_id, agent_id),
+    FOREIGN KEY (project_id, agent_id) REFERENCES agent_identities(project_id, agent_id)
+      ON DELETE CASCADE ON UPDATE CASCADE
+  ) STRICT;
+  CREATE INDEX team_members_by_agent ON team_members (project_id, agent_id);
+
+  CREATE TABLE mission_teams (
+    project_id TEXT NOT NULL,
+    mission_id TEXT NOT NULL,
+    team_id TEXT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    PRIMARY KEY (project_id, mission_id),
+    FOREIGN KEY (project_id, mission_id) REFERENCES missions(project_id, id) ON DELETE CASCADE
+  ) STRICT;
+  CREATE INDEX mission_teams_by_team ON mission_teams (team_id);
+
+  CREATE INDEX events_by_agent ON events (project_id, agent_id, seq);
+  CREATE INDEX events_by_receiver ON events (project_id, receiver_agent_id, seq);
+  `,
 ];
 
 const PROJECT_SELECT = `
@@ -116,7 +171,8 @@ const MISSION_SELECT = `
   SELECT m.*,
     (SELECT COUNT(*) FROM events e WHERE e.project_id = m.project_id AND e.mission_id = m.id) AS event_count,
     (SELECT COUNT(*) FROM agents g WHERE g.project_id = m.project_id AND g.mission_id = m.id) AS agent_count,
-    (SELECT COUNT(*) FROM alerts a WHERE a.project_id = m.project_id AND a.mission_id = m.id AND a.status = 'open') AS alert_count
+    (SELECT COUNT(*) FROM alerts a WHERE a.project_id = m.project_id AND a.mission_id = m.id AND a.status = 'open') AS alert_count,
+    (SELECT team_id FROM mission_teams t WHERE t.project_id = m.project_id AND t.mission_id = m.id) AS team_id
   FROM missions m`;
 
 function searchText(event: AgentRadarEvent): string {
@@ -211,6 +267,7 @@ export class SqliteRepository implements Repository {
     id: String(row.id),
     name: row.name as string | null,
     goal: row.goal as string | null,
+    teamId: row.team_id as string | null,
     status: row.status as MissionStatus,
     startedAt: String(row.started_at),
     endedAt: row.ended_at as string | null,
@@ -457,13 +514,14 @@ export class SqliteRepository implements Repository {
 
   listMissionAgents(projectId: string, missionId: string): MissionAgent[] {
     return (
-      this.sql('SELECT * FROM agents WHERE project_id = ? AND mission_id = ?').all(
-        projectId,
-        missionId,
-      ) as Row[]
+      this.sql(
+        `SELECT g.*, i.name AS identity_name FROM agents g
+         LEFT JOIN agent_identities i ON i.project_id = g.project_id AND i.agent_id = g.id
+         WHERE g.project_id = ? AND g.mission_id = ?`,
+      ).all(projectId, missionId) as Row[]
     ).map((row) => ({
       id: String(row.id),
-      name: String(row.name),
+      name: String(row.identity_name ?? row.name),
       state: row.state as AgentState,
       lastEventAt: String(row.last_event_at),
       lastEventId: String(row.last_event_id),
@@ -477,6 +535,266 @@ export class SqliteRepository implements Repository {
     );
     this.checkpoint();
     return changes > 0;
+  }
+
+  private toAgent = (row: Row): AgentIdentity => ({
+    ...(JSON.parse(String(row.body)) as AgentDetails),
+    projectId: String(row.project_id),
+    agentId: String(row.agent_id),
+    name: String(row.name),
+    isSample: row.is_sample === 1,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  });
+
+  createAgent(agent: NewAgent): AgentIdentity | null {
+    const now = new Date().toISOString();
+    const { changes } = this.sql(
+      `INSERT OR IGNORE INTO agent_identities
+         (project_id, agent_id, name, is_sample, created_at, updated_at, body)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      agent.projectId,
+      agent.agentId,
+      agent.name,
+      agent.isSample ? 1 : 0,
+      now,
+      now,
+      JSON.stringify(agent.details),
+    );
+    return changes > 0 ? this.getAgent(agent.projectId, agent.agentId) : null;
+  }
+
+  listAgents(projectId?: string): AgentIdentity[] {
+    return (
+      this.sql(
+        `SELECT * FROM agent_identities WHERE (:project IS NULL OR project_id = :project)
+         ORDER BY name COLLATE NOCASE, agent_id`,
+      ).all({ project: projectId ?? null }) as Row[]
+    ).map(this.toAgent);
+  }
+
+  getAgent(projectId: string, agentId: string): AgentIdentity | null {
+    const row = this.sql(
+      'SELECT * FROM agent_identities WHERE project_id = ? AND agent_id = ?',
+    ).get(projectId, agentId) as Row | undefined;
+    return row ? this.toAgent(row) : null;
+  }
+
+  updateAgent(
+    projectId: string,
+    agentId: string,
+    changes: { agentId?: string; name?: string; details?: AgentDetails },
+  ): AgentIdentity | null | 'taken' {
+    const nextId = changes.agentId ?? agentId;
+    return this.transaction(() => {
+      if (!this.getAgent(projectId, agentId)) return null;
+      if (nextId !== agentId && this.getAgent(projectId, nextId)) return 'taken';
+      // Team memberships follow the new id, because their foreign key cascades on update.
+      this.sql(
+        `UPDATE agent_identities SET agent_id = :next, name = COALESCE(:name, name),
+           body = COALESCE(:body, body), updated_at = :now
+         WHERE project_id = :project AND agent_id = :agent`,
+      ).run({
+        project: projectId,
+        agent: agentId,
+        next: nextId,
+        name: changes.name ?? null,
+        body: changes.details ? JSON.stringify(changes.details) : null,
+        now: new Date().toISOString(),
+      });
+      return this.getAgent(projectId, nextId);
+    });
+  }
+
+  deleteAgent(projectId: string, agentId: string): boolean {
+    const { changes } = this.sql(
+      'DELETE FROM agent_identities WHERE project_id = ? AND agent_id = ?',
+    ).run(projectId, agentId);
+    this.checkpoint();
+    return changes > 0;
+  }
+
+  listSeenAgents(projectId?: string): SeenAgent[] {
+    return (
+      this.sql(
+        `SELECT g.project_id, g.id, g.name, g.state, g.last_event_at, g.mission_id,
+           m.name AS mission_name, m.status AS mission_status,
+           (SELECT COUNT(*) FROM agents c WHERE c.project_id = g.project_id AND c.id = g.id)
+             AS mission_count
+         FROM agents g
+         JOIN missions m ON m.project_id = g.project_id AND m.id = g.mission_id
+         WHERE (:project IS NULL OR g.project_id = :project)
+           AND NOT EXISTS (
+             SELECT 1 FROM agents x WHERE x.project_id = g.project_id AND x.id = g.id
+               AND (x.last_event_at > g.last_event_at
+                 OR (x.last_event_at = g.last_event_at AND x.mission_id > g.mission_id)))
+         ORDER BY g.last_event_at DESC`,
+      ).all({ project: projectId ?? null }) as Row[]
+    ).map((row) => ({
+      projectId: String(row.project_id),
+      agentId: String(row.id),
+      reportedName: String(row.name),
+      state: row.state as AgentState,
+      lastEventAt: String(row.last_event_at),
+      missionId: String(row.mission_id),
+      missionName: row.mission_name as string | null,
+      missionStatus: row.mission_status as MissionStatus,
+      missionCount: Number(row.mission_count),
+    }));
+  }
+
+  listCollaboration(projectId: string): CollaborationPair[] {
+    return (
+      this.sql(
+        `SELECT agent_id, receiver_agent_id,
+           SUM(type = 'agent.message.sent') AS messages, SUM(type = 'agent.handoff') AS handoffs,
+           COUNT(DISTINCT mission_id) AS missions, MAX(occurred_ms) AS last_ms
+         FROM events
+         WHERE project_id = ? AND type IN ('agent.message.sent', 'agent.handoff')
+           AND agent_id IS NOT NULL AND receiver_agent_id IS NOT NULL
+         GROUP BY agent_id, receiver_agent_id`,
+      ).all(projectId) as Row[]
+    ).map((row) => ({
+      from: String(row.agent_id),
+      to: String(row.receiver_agent_id),
+      messages: Number(row.messages),
+      handoffs: Number(row.handoffs),
+      missions: Number(row.missions),
+      lastAt: new Date(Number(row.last_ms)).toISOString(),
+    }));
+  }
+
+  private toTeam = (row: Row): Team => {
+    const id = String(row.id);
+    const members = this.sql(
+      'SELECT project_id, agent_id FROM team_members WHERE team_id = ? ORDER BY project_id, agent_id',
+    ).all(id) as Row[];
+    const projects = this.sql(
+      'SELECT project_id FROM team_projects WHERE team_id = ? ORDER BY project_id',
+    ).all(id) as Row[];
+    const missions = this.sql(
+      'SELECT project_id, mission_id FROM mission_teams WHERE team_id = ? ORDER BY project_id, mission_id',
+    ).all(id) as Row[];
+    return {
+      ...(JSON.parse(String(row.body)) as Omit<TeamContent, 'name' | 'projectIds' | 'members'>),
+      id,
+      name: String(row.name),
+      isSample: row.is_sample === 1,
+      createdAt: String(row.created_at),
+      updatedAt: String(row.updated_at),
+      projectIds: projects.map((p) => String(p.project_id)),
+      members: members.map((m) => ({
+        projectId: String(m.project_id),
+        agentId: String(m.agent_id),
+      })),
+      missions: missions.map((m) => ({
+        projectId: String(m.project_id),
+        missionId: String(m.mission_id),
+      })),
+    };
+  };
+
+  private linkTeam(id: string, projectIds?: string[], members?: TeamMember[]) {
+    if (projectIds) {
+      this.sql('DELETE FROM team_projects WHERE team_id = ?').run(id);
+      for (const projectId of projectIds)
+        this.sql('INSERT INTO team_projects (team_id, project_id) VALUES (?, ?)').run(
+          id,
+          projectId,
+        );
+    }
+    if (members) {
+      this.sql('DELETE FROM team_members WHERE team_id = ?').run(id);
+      for (const member of members)
+        this.sql('INSERT INTO team_members (team_id, project_id, agent_id) VALUES (?, ?, ?)').run(
+          id,
+          member.projectId,
+          member.agentId,
+        );
+    }
+  }
+
+  createTeam(team: TeamContent, isSample: boolean): Team {
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    const { name, projectIds, members, ...body } = team;
+    this.transaction(() => {
+      this.sql(
+        `INSERT INTO teams (id, name, is_sample, created_at, updated_at, body)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      ).run(id, name, isSample ? 1 : 0, now, now, JSON.stringify(body));
+      this.linkTeam(id, projectIds, members);
+    });
+    return this.getTeam(id)!;
+  }
+
+  listTeams(): Team[] {
+    return (this.sql('SELECT * FROM teams ORDER BY name COLLATE NOCASE, id').all() as Row[]).map(
+      this.toTeam,
+    );
+  }
+
+  getTeam(id: string): Team | null {
+    const row = this.sql('SELECT * FROM teams WHERE id = ?').get(id) as Row | undefined;
+    return row ? this.toTeam(row) : null;
+  }
+
+  updateTeam(id: string, changes: Partial<TeamContent>): Team | null {
+    return this.transaction(() => {
+      const current = this.getTeam(id);
+      if (!current) return null;
+      const { name, projectIds, members, ...rest } = changes;
+      const body = {
+        department: current.department,
+        description: current.description,
+        responsibilities: current.responsibilities,
+        missionTypes: current.missionTypes,
+        color: current.color,
+      };
+      this.sql('UPDATE teams SET name = ?, body = ?, updated_at = ? WHERE id = ?').run(
+        name ?? current.name,
+        JSON.stringify({ ...body, ...rest }),
+        new Date().toISOString(),
+        id,
+      );
+      this.linkTeam(id, projectIds, members);
+      return this.getTeam(id);
+    });
+  }
+
+  deleteTeam(id: string): boolean {
+    const { changes } = this.sql('DELETE FROM teams WHERE id = ?').run(id);
+    this.checkpoint();
+    return changes > 0;
+  }
+
+  deleteSampleTeams(): void {
+    this.sql('DELETE FROM teams WHERE is_sample = 1').run();
+  }
+
+  assignMission(projectId: string, missionId: string, teamId: string | null): boolean {
+    if (!this.getMission(projectId, missionId)) return false;
+    if (teamId === null)
+      this.sql('DELETE FROM mission_teams WHERE project_id = ? AND mission_id = ?').run(
+        projectId,
+        missionId,
+      );
+    else
+      this.sql(
+        `INSERT INTO mission_teams (project_id, mission_id, team_id) VALUES (:project, :mission, :team)
+         ON CONFLICT (project_id, mission_id) DO UPDATE SET team_id = :team`,
+      ).run({ project: projectId, mission: missionId, team: teamId });
+    return true;
+  }
+
+  listMembersOf(projectId: string, agentId: string): string[] {
+    return (
+      this.sql('SELECT team_id FROM team_members WHERE project_id = ? AND agent_id = ?').all(
+        projectId,
+        agentId,
+      ) as Row[]
+    ).map((row) => String(row.team_id));
   }
 
   recordAlert(
@@ -579,7 +897,9 @@ export class SqliteRepository implements Repository {
   }
 
   deleteEverything(): void {
-    this.transaction(() => this.db.exec('DELETE FROM projects; DELETE FROM audit_log;'));
+    this.transaction(() =>
+      this.db.exec('DELETE FROM projects; DELETE FROM teams; DELETE FROM audit_log;'),
+    );
     this.checkpoint();
     this.db.exec('VACUUM');
     this.checkpoint();

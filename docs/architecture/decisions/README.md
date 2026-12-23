@@ -10,3 +10,5 @@ Each record says what was decided, why, and what it costs.
 6. [A strict event protocol](0006-event-protocol.md)
 7. [Plain CSS and few libraries in the UI](0007-ui-dependencies.md)
 8. [electron-builder and pinned versions](0008-packaging-and-versions.md)
+9. [An animated network that only shows what was recorded](0009-animated-network.md)
+10. [Identities describe agents and enforce nothing](0010-agent-identities.md)

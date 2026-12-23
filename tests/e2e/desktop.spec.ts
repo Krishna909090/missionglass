@@ -14,13 +14,15 @@ test('first launch, demo, alert evidence and replay', async ({ desktop }, info) 
   await expect(page.getByRole('heading', { name: 'Welcome to AgentRadar' })).toBeVisible();
   await shot('1-welcome');
   await page.getByRole('button', { name: 'Explore demo' }).click();
-  await expect(page.getByText('Simulated data')).toBeVisible();
+  await expect(page.locator('.demo-banner')).toContainText('Simulated data');
   await expect(page.locator('.agent-node')).toHaveCount(4);
-  await expect(page.locator('header .badge')).toHaveText('Completed', { timeout: 20_000 });
+  await expect(page.locator('.workspace > header .badge')).toHaveText('Completed', {
+    timeout: 20_000,
+  });
   await expect(page.locator('.talk')).toHaveCount(6);
   await shot('2-network');
 
-  await page.getByRole('button', { name: /Reviewer keeps sending Developer/ }).click();
+  await page.getByRole('button', { name: /Sherlock keeps sending Nova/ }).click();
   await expect(page.getByRole('heading', { name: 'Evidence' })).toBeVisible();
   await shot('3-alert');
   await page.locator('.inspector .rows button').first().click();
@@ -51,6 +53,175 @@ test('first launch, demo, alert evidence and replay', async ({ desktop }, info) 
   await shot('7-alerts');
   await page.getByRole('button', { name: 'Overview' }).click();
   await shot('8-overview');
+  expect(problems).toEqual([]);
+});
+
+test('the network shows states, messages and stages from recorded events', async ({ desktop }) => {
+  const { page } = desktop;
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  /** Animations that would run for ever. Hover effects and transitions end by themselves. */
+  const endless = () =>
+    page.evaluate<number>(
+      'document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length',
+    );
+  const position = page.getByLabel('Position in the mission');
+  const title = page.locator('.inspector h2').first();
+  // A text that is fading out is still there for a moment, so this one is found by its heading.
+  const question = page.locator('.preview', { hasText: 'Alex to Athena' });
+
+  await page.getByRole('button', { name: 'Explore demo' }).click();
+  await expect(page.locator('.core')).toContainText('Add a password reset flow');
+  await expect(page.locator('.rail')).toContainText('Simulated data');
+  // Something moves while the mission runs, and nothing keeps moving once it has ended.
+  await expect.poll(endless).toBeGreaterThan(0);
+  await expect(page.locator('.workspace > header .badge')).toHaveText('Completed', {
+    timeout: 20_000,
+  });
+  await expect(page.locator('.core')).toHaveAttribute('data-status', 'completed');
+  await expect(page.locator('.core')).toContainText(/Completed in/);
+  await expect(page.locator('.rail')).toContainText('4 of 4 finished');
+  await expect.poll(endless).toBe(0);
+
+  // A state shows only where the events report it: here the architect waits for its model.
+  await position.fill('7');
+  await expect(page.locator('.agent-node[data-state="thinking"]')).toContainText('Alex');
+  await expect(page.locator('.agent-node[data-state="thinking"]')).toHaveCount(1);
+  await expect(page.locator('.talk')).toHaveCount(0);
+  await expect(page.locator('.courier')).toHaveCount(0);
+
+  // Replay sends the recorded message along its line, from sender to receiver, with its text.
+  await page.getByRole('button', { name: 'Replay' }).click();
+  await expect(page.locator('.courier')).not.toHaveCount(0);
+  await expect(page.locator('.talk[data-active="message"]')).toHaveCount(1);
+  await expect(question).toContainText('How long should a reset link stay valid');
+  await page.getByRole('button', { name: 'Pause' }).click();
+
+  // A stage begins with a handoff. Choosing one goes to its start.
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await page.locator('.rail button[aria-label^="Stage 2,"]').click();
+  await expect(page.getByText('Nothing is run again')).toBeVisible();
+  await expect(page.locator('.rail button[data-stage="current"]')).toContainText('Nova');
+  await expect(page.locator('.rail button[aria-label^="Stage 3,"]')).toHaveCount(0);
+  await expect(page.locator('.core')).toContainText('Stage 2');
+  await page.getByRole('button', { name: 'Show all' }).click();
+
+  // Details: on hover, by selecting an agent or a line, and with the keyboard.
+  await page.locator('.agent-node', { hasText: 'Sherlock' }).locator('.orb').hover();
+  await expect(page.locator('.hover-card')).toContainText('Approve the change or ask for fixes');
+  await page.locator('.agent-node', { hasText: 'Nova' }).locator('.orb').click();
+  await expect(title).toHaveText('Nova');
+  await page.locator('.talk .chip').first().click();
+  await expect(title).toHaveText('Alex to Athena');
+  await page.locator('.react-flow__node').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(title).toHaveText('Alex');
+
+  // With less motion asked for, the same replay shows the text and moves nothing.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await position.fill('7');
+  await page.getByRole('button', { name: 'Replay' }).click();
+  await expect(question).toContainText('How long should a reset link stay valid');
+  await expect(page.locator('.courier i')).toHaveCount(0);
+  expect(await endless()).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test('an agent gets an identity, a profile and a team', async ({ desktop }) => {
+  const { page } = desktop;
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  const nav = (name: string) => page.locator('nav').getByRole('button', { name, exact: true });
+
+  await page.getByRole('button', { name: 'Connect existing agents' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('My agents');
+  await page.getByText('Metadata and message text').click();
+  await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
+  const environment = await page.locator('.code pre').first().innerText();
+  const env = {
+    ...process.env,
+    ...Object.fromEntries(
+      environment.split('\n').map((line) => line.split('=') as [string, string]),
+    ),
+  };
+
+  // An identity can be written before the agent has ever run.
+  await nav('Agents').click();
+  await expect(page.getByText('No agents yet')).toBeVisible();
+  await page.getByRole('button', { name: 'Create agent' }).click();
+  const studio = page.locator('dialog');
+  await studio.getByRole('button', { name: 'Create agent' }).click();
+  await expect(studio.getByText('Some fields need attention.')).toBeVisible();
+  await studio.getByLabel('Name', { exact: true }).fill('Nova');
+  await expect(studio.getByLabel('Agent ID')).toHaveValue('nova');
+  await studio.getByLabel('Agent ID').fill('developer');
+  await studio.getByLabel('Role').fill('Backend Developer');
+  await studio.getByRole('button', { name: 'Personas' }).click();
+  await studio.getByRole('button', { name: 'violet' }).click();
+  await studio.getByLabel('Tools it may use').fill('search_docs');
+  await studio.getByLabel('Tools it may use').press('Enter');
+  await studio.getByLabel('Model').fill('declared-model');
+  await studio.getByRole('button', { name: 'Create agent' }).click();
+  await expect(page.getByRole('heading', { name: 'Nova', level: 1 })).toBeVisible();
+  await expect(page.locator('.profile-head .avatar img')).toBeVisible();
+  await expect(page.locator('.panel', { hasText: 'Activity' })).toContainText('Not seen yet');
+
+  // Then the real agents run. The one with an identity is shown under its name and picture.
+  await run(process.execPath, ['examples/node-multi-agent/main.ts', '--fast'], { env });
+  const activity = page.locator('.panel', { hasText: 'Activity' });
+  await expect(activity).toContainText('Completed');
+  const configuration = page.locator('.panel', { hasText: 'Configuration' });
+  await expect(configuration).toContainText('declared-model');
+  await expect(configuration).toContainText('Developer');
+  await expect(configuration.locator('tr', { hasText: 'write_code' })).toContainText(
+    'Not on the declared list',
+  );
+  await expect(page.locator('.panel', { hasText: 'Collaboration' })).toContainText('Reviewer');
+  await expect(page.locator('.panel', { hasText: 'Performance' })).toContainText('Not reported');
+
+  await nav('Agents').click();
+  await expect(page.locator('.agent-card')).toHaveCount(3);
+  await expect(page.locator('.agent-card', { hasText: 'No identity yet' })).toHaveCount(2);
+  await page.getByLabel('Search agents').fill('backend');
+  await expect(page.locator('.agent-card')).toHaveCount(1);
+  await page.getByLabel('Search agents').fill('');
+  await page.getByLabel('Group by').selectOption('role');
+  await expect(page.locator('.group-title', { hasText: 'Backend Developer' })).toBeVisible();
+
+  await nav('Missions').click();
+  await page.getByRole('button', { name: 'Slugify' }).click();
+  await expect(page.locator('.agent-node')).toHaveCount(3);
+  await expect(page.locator('.agent-node', { hasText: 'Nova' }).locator('img')).toHaveCount(1);
+  await expect(page.locator('.agent-node img')).toHaveCount(1);
+  await page.locator('.agent-node', { hasText: 'Nova' }).locator('.orb').click();
+  await page.getByRole('button', { name: 'Open profile' }).click();
+  await expect(page.getByRole('heading', { name: 'Nova', level: 1 })).toBeVisible();
+
+  // A team, and a mission labelled with it.
+  await nav('Teams').click();
+  await page.getByRole('button', { name: 'Create team' }).click();
+  const team = page.locator('dialog');
+  await team.getByLabel('Name', { exact: true }).fill('Builders');
+  await team.locator('.member-picker').getByText('Nova').click();
+  await team.getByRole('button', { name: 'Create team' }).click();
+  await expect(page.locator('.team-card')).toContainText('Builders');
+  await expect(page.locator('.team-card .members')).toContainText('Nova');
+  await nav('Missions').click();
+  await page.getByRole('button', { name: 'Slugify' }).click();
+  await page.getByLabel('Team responsible for this mission').selectOption({ label: 'Builders' });
+  await nav('Teams').click();
+  await expect(page.locator('.team-card .facts .link')).toHaveCount(1);
+
+  // Deleting the identity leaves the recorded agent, without a name of its own.
+  await nav('Agents').click();
+  await page.locator('.agent-card', { hasText: 'Nova' }).click();
+  await page.getByRole('button', { name: 'Delete identity' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Delete identity' }).click();
+  await expect(page.locator('.agent-card', { hasText: 'No identity yet' })).toHaveCount(3);
+  await nav('Teams').click();
+  await expect(page.locator('.team-card .members')).toContainText('No agents yet');
   expect(problems).toEqual([]);
 });
 
@@ -86,7 +257,7 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await page.getByRole('button', { name: 'Slugify' }).click();
   await expect(page.locator('.agent-node')).toHaveCount(3);
   await agent;
-  await expect(page.locator('header .badge')).toHaveText('Failed');
+  await expect(page.locator('.workspace > header .badge')).toHaveText('Failed');
   await expect(
     page
       .locator('.inspector')

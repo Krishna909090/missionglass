@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildMissionView } from '@agentradar/mission-model';
+import { buildMissionView, type AgentView } from '@agentradar/mission-model';
+import type { CollaborationPair } from '@agentradar/shared';
 import { paths, api } from '../api';
-import { MAX_EVENTS, useData, useMissionEvents, useNow } from '../data';
+import { MAX_EVENTS, useData, useMissionEvents, useNow, useProjectAgents } from '../data';
 import { formatCount, formatDuration, missionTitle, plural } from '../format';
 import { DangerButton, Empty, ErrorText, Segments, StateBadge } from '../ui';
+import { avatarUrl } from '../workforce/avatars';
 import { Conversation } from './Conversation';
 import { Inspector } from './Inspector';
 import { Lanes } from './Lanes';
 import { Metrics } from './Metrics';
-import { Network } from './Network';
+import { Network } from './network/Network';
 import type { Selection } from './selection';
 import { Timeline } from './Timeline';
 
@@ -17,7 +19,8 @@ type Tab = 'network' | 'conversation' | 'timeline' | 'metrics';
 const LONGEST_REPLAY_GAP = 1500;
 
 export function Workspace({ missionId }: { missionId: string }) {
-  const { project, missions, alerts, route, go } = useData();
+  const { project, missions, alerts, teams, route, go } = useData();
+  const identities = useProjectAgents(project!.id);
   const summary = missions?.find((m) => m.id === missionId);
   const { events, partial, error } = useMissionEvents(
     project!.id,
@@ -37,8 +40,34 @@ export function Workspace({ missionId }: { missionId: string }) {
   const total = events?.length ?? 0;
   const position = Math.min(cursor ?? total, total);
   const shown = useMemo(() => events?.slice(0, position) ?? [], [events, position]);
-  const view = useMemo(() => buildMissionView(shown), [shown]);
-  const everyone = useMemo(() => buildMissionView(events ?? []).agents, [events]);
+  // An identity supplies the name and role that are shown. The events keep what was reported.
+  const named = useCallback(
+    (agent: AgentView): AgentView => {
+      const identity = identities.get(agent.id)?.identity;
+      return identity
+        ? { ...agent, name: identity.name, role: identity.role || agent.role }
+        : agent;
+    },
+    [identities],
+  );
+  const view = useMemo(() => {
+    const built = buildMissionView(shown);
+    return { ...built, agents: built.agents.map(named) };
+  }, [shown, named]);
+  const everyone = useMemo(() => buildMissionView(events ?? []).agents.map(named), [events, named]);
+  const avatars = useMemo(() => {
+    const urls = new Map<string, string>();
+    for (const [id, agent] of identities)
+      if (agent.identity) urls.set(id, avatarUrl(agent.identity.avatar));
+    return urls;
+  }, [identities]);
+  const [past, setPast] = useState<CollaborationPair[] | null>(null);
+  const togglePast = () => {
+    if (past) return setPast(null);
+    api
+      .get<CollaborationPair[]>(`${paths.project(project!.id)}/collaboration`)
+      .then(setPast, () => setPast([]));
+  };
   const names = useMemo(() => new Map(everyone.map((a) => [a.id, a.name])), [everyone]);
   const nameOf = useCallback((id: string) => names.get(id) ?? id, [names]);
   const missionAlerts = useMemo(
@@ -94,6 +123,16 @@ export function Workspace({ missionId }: { missionId: string }) {
       ? Date.parse(view.lastEventAt ?? events[0]!.occurredAt)
       : now;
   const shared = { selection, onSelect: setSelection, nameOf };
+  const seek = (next: number) => {
+    setPlaying(false);
+    setCursor(next);
+  };
+  // "Working" must not keep pulsing for a program that went silent, for example because it crashed.
+  const silentFor = now - Date.parse(summary?.lastEventAt ?? events.at(-1)!.receivedAt);
+  const quiet =
+    !replaying &&
+    view.status === 'running' &&
+    silentFor >= project!.settings.monitor.stallSeconds * 1000;
 
   return (
     <div className="workspace">
@@ -108,6 +147,25 @@ export function Workspace({ missionId }: { missionId: string }) {
           </p>
         </div>
         <div className="figures">
+          {teams.length > 0 && summary && (
+            <select
+              aria-label="Team responsible for this mission"
+              title="A label for people. It does not route work."
+              value={summary.teamId ?? ''}
+              onChange={(event) =>
+                void api.request('PATCH', paths.mission(project!.id, missionId), {
+                  teamId: event.target.value || null,
+                })
+              }
+            >
+              <option value="">No team</option>
+              {teams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </select>
+          )}
           <StateBadge state={view.status} />
           <span>{formatDuration(end - start)}</span>
           <span>{plural(view.agents.length, 'agent')}</span>
@@ -140,7 +198,26 @@ export function Workspace({ missionId }: { missionId: string }) {
       </div>
 
       <div className="stage">
-        {tab === 'network' && <Network view={view} everyone={everyone} {...shared} />}
+        {tab === 'network' && (
+          <Network
+            events={shown}
+            view={view}
+            everyone={everyone}
+            alerts={missionAlerts}
+            goal={view.goal ?? summary?.goal ?? null}
+            mode={!replaying ? 'live' : playing ? 'playing' : 'still'}
+            now={now}
+            pace={playing ? speed : 1}
+            quiet={quiet}
+            simulated={project!.isDemo}
+            onSeek={seek}
+            avatars={avatars}
+            past={past}
+            onTogglePast={togglePast}
+            onOpenProfile={(agentId) => go({ page: 'agent', agentId })}
+            {...shared}
+          />
+        )}
         {tab === 'conversation' && <Conversation events={shown} agents={everyone} {...shared} />}
         {tab === 'timeline' && (
           <Timeline events={shown} agents={everyone} alerts={missionAlerts} {...shared} />
@@ -148,7 +225,13 @@ export function Workspace({ missionId }: { missionId: string }) {
         {tab === 'metrics' && <Metrics view={view} />}
       </div>
 
-      <Inspector events={shown} view={view} alerts={missionAlerts} {...shared}>
+      <Inspector
+        events={shown}
+        view={view}
+        alerts={missionAlerts}
+        onOpenProfile={(agentId) => go({ page: 'agent', agentId })}
+        {...shared}
+      >
         <DangerButton
           label="Delete mission"
           title="Delete this mission?"
@@ -170,10 +253,7 @@ export function Workspace({ missionId }: { missionId: string }) {
         playing={playing}
         speed={speed}
         onSpeed={setSpeed}
-        onSeek={(next) => {
-          setPlaying(false);
-          setCursor(next);
-        }}
+        onSeek={seek}
         onPlay={() => {
           if (playing) return setPlaying(false);
           if (position >= total) setCursor(0);

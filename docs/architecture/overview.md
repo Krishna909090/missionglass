@@ -29,12 +29,23 @@ Nothing before step 3 is written to disk or logged.
 Every screen of a mission is computed from its events by one function, `buildMissionView`. Replay calls the
 same function with only the first events, so replay and the live view cannot disagree.
 
+The network screen animates the events that have just been shown: new ones while it follows a mission, and
+the next one during replay. Loading a mission or jumping to a position animates nothing, because nothing
+happened at that moment. [Decision 9](decisions/0009-animated-network.md) has the details.
+
+## Identities
+
+An identity is what a person writes about an agent: name, avatar, role, team, and the model and tools they
+expect. It is stored per project under the agent id that the events carry, and it enforces nothing. A profile
+puts it next to what `buildAgentHistory` reads from the events of that agent over all stored missions.
+[Decision 10](decisions/0010-agent-identities.md) explains the model.
+
 ## Where things are
 
 | Folder                       | What it does                                                            |
 | ---------------------------- | ----------------------------------------------------------------------- |
 | `packages/event-protocol`    | Types, limits, validation and redaction. `core.ts` has no dependencies. |
-| `packages/mission-model`     | Turns a list of events into agents, lines and totals                    |
+| `packages/mission-model`     | Turns events into agents, lines, stages, totals and agent histories     |
 | `packages/monitoring-engine` | The alert rules, as pure functions                                      |
 | `packages/storage`           | The `Repository` interface and its SQLite version                       |
 | `packages/shared`            | Settings and API types used by the backend and the window               |

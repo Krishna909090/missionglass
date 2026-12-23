@@ -10,15 +10,32 @@ import {
 } from 'react';
 import type { StoredEvent } from '@agentradar/event-protocol/core';
 import { byOccurrence } from '@agentradar/mission-model';
-import type { Alert, MissionSummary, Project } from '@agentradar/shared';
+import type {
+  AgentListing,
+  Alert,
+  MissionSummary,
+  Project,
+  SeenAgent,
+  Team,
+} from '@agentradar/shared';
 import { api, paths, type Connection } from './api';
 
-export type Page = 'overview' | 'missions' | 'mission' | 'alerts' | 'connect' | 'settings';
+export type Page =
+  | 'overview'
+  | 'missions'
+  | 'mission'
+  | 'agents'
+  | 'agent'
+  | 'teams'
+  | 'alerts'
+  | 'connect'
+  | 'settings';
 export interface Route {
   page: Page;
   projectId: string | null;
   missionId?: string;
   alertId?: string;
+  agentId?: string;
 }
 
 export interface AppData {
@@ -27,6 +44,9 @@ export interface AppData {
   project: Project | null;
   missions: MissionSummary[] | null;
   alerts: Alert[];
+  /** Every agent of every project: identities, agents seen in events, or both. */
+  agents: AgentListing[];
+  teams: Team[];
   route: Route;
   go: (route: Partial<Route> & { page: Page }) => void;
   refresh: () => Promise<void>;
@@ -59,6 +79,9 @@ export function useAppData(): AppData {
     null,
   );
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [listings, setListings] = useState<AgentListing[]>([]);
+  const [seen, setSeen] = useState<SeenAgent[]>([]);
+  const [teams, setTeams] = useState<Team[]>([]);
   const [route, setRoute] = useState<Route>({ page: 'overview', projectId: null });
   const [freshKeys, setFreshKeys] = useState<Record<string, string>>({});
 
@@ -71,14 +94,30 @@ export function useAppData(): AppData {
 
   const refresh = useCallback(async () => {
     try {
-      const [nextProjects, nextAlerts] = await Promise.all([
+      const [nextProjects, nextAlerts, nextSeen] = await Promise.all([
         api.get<Project[]>('/api/projects'),
         api.get<Alert[]>('/api/alerts'),
+        api.get<SeenAgent[]>('/api/agents/seen'),
       ]);
       setProjects(nextProjects);
       setAlerts(nextAlerts);
+      setSeen(nextSeen);
     } catch {
       // The connection indicator already says so, and reconnecting loads everything again.
+    }
+  }, []);
+
+  // Identities carry pictures, so they are only loaded again when one of them changed.
+  const loadWorkforce = useCallback(async () => {
+    try {
+      const [nextListings, nextTeams] = await Promise.all([
+        api.get<AgentListing[]>('/api/agents'),
+        api.get<Team[]>('/api/teams'),
+      ]);
+      setListings(nextListings);
+      setTeams(nextTeams);
+    } catch {
+      // Same as above.
     }
   }, []);
 
@@ -95,6 +134,9 @@ export function useAppData(): AppData {
   useEffect(() => {
     if (generation > 0) void refresh();
   }, [generation, refresh]);
+  useEffect(() => {
+    if (generation > 0) void loadWorkforce();
+  }, [generation, loadWorkforce]);
   useEffect(() => {
     if (generation > 0) void loadMissions();
   }, [generation, loadMissions]);
@@ -124,8 +166,12 @@ export function useAppData(): AppData {
         refreshSoon();
       } else if (message.type === 'projects') {
         refreshSoon();
+      } else if (message.type === 'workforce') {
+        void loadWorkforce();
+        void loadMissions();
       } else if (message.type === 'cleared') {
         void refresh();
+        void loadWorkforce();
         void loadMissions();
       }
     });
@@ -133,7 +179,26 @@ export function useAppData(): AppData {
       stop();
       clearTimeout(timer);
     };
-  }, [refresh, loadMissions]);
+  }, [refresh, loadWorkforce, loadMissions]);
+
+  // What was seen changes with every event, so it is laid over the identities here.
+  const agents = useMemo(() => {
+    const key = (a: { projectId: string; agentId: string }) => `${a.projectId}\n${a.agentId}`;
+    const latest = new Map(seen.map((s) => [key(s), s]));
+    const known = new Set(listings.map(key));
+    return [
+      ...listings.map((listing) => ({ ...listing, seen: latest.get(key(listing)) ?? null })),
+      ...seen
+        .filter((s) => !known.has(key(s)))
+        .map((s) => ({
+          projectId: s.projectId,
+          agentId: s.agentId,
+          identity: null,
+          seen: s,
+          teamIds: [],
+        })),
+    ];
+  }, [listings, seen]);
 
   const go = useCallback(
     (next: Partial<Route> & { page: Page }) =>
@@ -151,6 +216,8 @@ export function useAppData(): AppData {
     project,
     missions: missions?.projectId === projectId ? missions.list : null,
     alerts,
+    agents,
+    teams,
     route,
     go,
     refresh,
@@ -246,4 +313,13 @@ export function useNow(intervalMs: number): number {
     return () => clearInterval(timer);
   }, [intervalMs]);
   return now;
+}
+
+/** The agents of one project by id, for showing names and avatars wherever an agent appears. */
+export function useProjectAgents(projectId: string | undefined): ReadonlyMap<string, AgentListing> {
+  const { agents } = useData();
+  return useMemo(
+    () => new Map(agents.filter((a) => a.projectId === projectId).map((a) => [a.agentId, a])),
+    [agents, projectId],
+  );
 }

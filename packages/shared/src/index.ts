@@ -106,6 +106,8 @@ export interface MissionSummary {
   id: string;
   name: string | null;
   goal: string | null;
+  /** The team someone assigned this mission to. */
+  teamId: string | null;
   status: MissionStatus;
   startedAt: string;
   endedAt: string | null;
@@ -184,6 +186,8 @@ export type LiveMessage =
   | { type: 'mission'; mission: MissionSummary }
   | { type: 'alert'; alert: Alert }
   | { type: 'projects' }
+  /** Identities, teams or mission assignments changed. Clients load them again. */
+  | { type: 'workforce' }
   | { type: 'cleared'; projectId: string; missionId?: string };
 
 export interface IngestResult {
@@ -199,3 +203,5 @@ export interface PingResult {
   projectName: string;
   capture: Pick<CapturePolicy, 'messageContent' | 'toolInputs' | 'toolOutputs'>;
 }
+
+export * from './workforce';

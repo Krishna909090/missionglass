@@ -123,4 +123,8 @@ export const paths = {
   project: (id: string) => `/api/projects/${encodeURIComponent(id)}`,
   mission: (id: string, missionId: string) =>
     `/api/projects/${encodeURIComponent(id)}/missions/${encodeURIComponent(missionId)}`,
+  agents: (id: string) => `/api/projects/${encodeURIComponent(id)}/agents`,
+  agent: (id: string, agentId: string) =>
+    `/api/projects/${encodeURIComponent(id)}/agents/${encodeURIComponent(agentId)}`,
+  team: (teamId: string) => `/api/teams/${encodeURIComponent(teamId)}`,
 };

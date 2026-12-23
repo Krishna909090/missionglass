@@ -25,6 +25,11 @@ export const test = base.extend<{ desktop: Desktop }>({
           `--user-data-dir=${userData}`,
           `--agentradar-port=${48_100 + info.parallelIndex * 20}`,
           '--agentradar-demo-speed=6',
+          // Several windows open at once and cover each other. Chromium would pause the covered
+          // ones, and then nothing that waits for an animation to end would ever finish.
+          '--disable-backgrounding-occluded-windows',
+          '--disable-renderer-backgrounding',
+          '--disable-background-timer-throttling',
         ],
       });
     const app = await launch();

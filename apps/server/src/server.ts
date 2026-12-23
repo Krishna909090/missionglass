@@ -19,7 +19,9 @@ import {
 import { SqliteRepository } from '@agentradar/storage';
 import { Core } from './core';
 import { Demo } from './demo';
+import { HttpError, parse } from './http';
 import { bearer, hashKey, newProjectKey, secretsMatch } from './keys';
+import { registerWorkforce } from './workforce';
 
 export interface ServerOptions {
   databasePath: string;
@@ -47,15 +49,6 @@ export interface RunningServer {
 const HOST = '127.0.0.1';
 const MAX_SOCKET_BACKLOG = 4 * 1024 * 1024;
 
-class HttpError extends Error {
-  constructor(
-    readonly statusCode: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
 const eventQuerySchema = z.strictObject({
   missionId: idSchema.optional(),
   agentId: idSchema.optional(),
@@ -71,13 +64,6 @@ const eventQuerySchema = z.strictObject({
   take: z.enum(['earliest', 'latest']).default('earliest'),
   limit: z.coerce.number().int().min(1).max(1000).default(500),
 });
-
-function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
-  const result = schema.safeParse(input);
-  if (result.success) return result.data;
-  const issue = result.error.issues[0];
-  throw new HttpError(400, `${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'invalid'}`);
-}
 
 export async function startServer(options: ServerOptions): Promise<RunningServer> {
   if (options.adminToken.length < 32)
@@ -256,10 +242,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
 
       api.delete('/projects/:id', async (request, reply) => {
         const project = projectOf(request);
-        if (project.isDemo) demo.stop();
+        if (project.isDemo) {
+          demo.stop();
+          repo.deleteSampleTeams();
+        }
         repo.deleteProject(project.id);
         repo.audit('project.deleted', project.id);
         core.publish({ type: 'cleared', projectId: project.id });
+        core.publish({ type: 'workforce' });
         return reply.code(204).send();
       });
 
@@ -323,6 +313,8 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         return alert;
       });
 
+      registerWorkforce(api, repo, core);
+
       api.post('/demo', async () => demo.start());
       api.get('/audit', async () => repo.listAudit(100));
       api.delete('/data', async (_request, reply: FastifyReply) => {
@@ -332,6 +324,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         repo.audit('data.deleted', 'all projects');
         for (const projectId of ids) core.publish({ type: 'cleared', projectId });
         core.publish({ type: 'projects' });
+        core.publish({ type: 'workforce' });
         return reply.code(204).send();
       });
     },
@@ -429,6 +422,7 @@ function* exportLines(repo: SqliteRepository, project: Project): Generator<strin
   yield line('project', project);
   for (const mission of repo.listMissions(project.id, 1_000_000)) yield line('mission', mission);
   for (const alert of repo.listAlerts(project.id)) yield line('alert', alert);
+  for (const agent of repo.listAgents(project.id)) yield line('agent', agent);
   let afterSeq = 0;
   for (;;) {
     const page = repo.queryEvents({ projectId: project.id, afterSeq, limit: 500 });

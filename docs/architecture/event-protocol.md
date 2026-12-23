@@ -61,7 +61,9 @@ event ids make that safe.
 - In `agent.message.received`, `agentId` is the agent that received the message and `receiverAgentId` is the
   other party. It is a receipt: it does not count as another message.
 - A failed tool call is `agent.tool.completed` with `payload.error`.
-- States are starting, working, communicating, waiting, idle, completed, failed, paused and unknown.
+- States are starting, working, thinking, communicating, waiting, idle, completed, failed, paused and unknown.
+- `thinking` means that the agent waits for its model. Send it with `agent.status.changed`. It carries no
+  content, and AgentRadar never shows it unless it was sent.
 - `monitor.alert.created` is reserved. Clients cannot send it, so they cannot forge alerts.
 
 ## Payload fields

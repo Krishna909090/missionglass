@@ -19,6 +19,7 @@ type Props = {
   events: StoredEvent[];
   view: MissionView;
   alerts: Alert[];
+  onOpenProfile: (agentId: string) => void;
   children: ReactNode;
 } & Selectable;
 
@@ -36,7 +37,8 @@ export function Inspector(props: Props) {
   );
 }
 
-function Body({ events, view, alerts, selection, onSelect, nameOf, children }: Props) {
+function Body(props: Props) {
+  const { events, view, alerts, selection, onSelect, nameOf, onOpenProfile, children } = props;
   const list = (items: StoredEvent[]) => (
     <EventList events={items} onSelect={onSelect} nameOf={nameOf} />
   );
@@ -89,6 +91,9 @@ function Body({ events, view, alerts, selection, onSelect, nameOf, children }: P
       <>
         <h2>{agent.name}</h2>
         <StateBadge state={agent.state} />
+        <button type="button" onClick={() => onOpenProfile(agent.id)}>
+          Open profile
+        </button>
         <p className="hint">
           Last reported state, from an event <Ago at={agent.lastSeenAt} />.
         </p>

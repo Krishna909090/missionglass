@@ -30,6 +30,8 @@ export const RESERVED_EVENT_TYPES = ['monitor.alert.created'] as const;
 export const AGENT_STATES = [
   'starting',
   'working',
+  /** Waiting for its model to answer. It says nothing about what the model reasons. */
+  'thinking',
   'communicating',
   'waiting',
   'idle',

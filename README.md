@@ -4,7 +4,7 @@ See what your AI agents say to each other, which tools they use, and where a mis
 AgentRadar is a desktop app that records events from your own agents and shows them live, on your
 computer, without an account.
 
-![A mission with four agents. The reviewer sends the developer the same message three times, and an alert lists those messages as evidence.](docs/images/mission.png)
+![Four agents with names and avatars around the goal of their mission. A message travels from Sherlock, the code reviewer, to Nova, the developer, with its text shown beside the line. An alert reports that Sherlock keeps sending the same message.](docs/images/mission.png)
 
 **Status: 0.1.0, early.** Built and tested on macOS with Apple Silicon. On Windows and Linux only the
 automated tests have run. No build is signed by a registered developer.
@@ -12,7 +12,15 @@ See [known limits](#known-limits).
 
 ## What you can do
 
-- **Watch agents live.** The graph shows who talks to whom. A line only animates when a message arrives.
+- **Watch agents live.** Agents stand around the goal of their mission. Each shows the state it last
+  reported: working, thinking, waiting, completed or failed. A message travels along its line from sender to
+  receiver, with its text beside it. Nothing moves unless an event says so.
+- **Follow the work.** A new stage begins each time work is handed over. The bar above the network shows
+  who worked in each stage and in which order.
+- **Give agents an identity.** A name, an avatar, a role, responsibilities and the model and tools you
+  expect. The profile of an agent shows this next to what its runtime really reported, and its history over
+  all missions: who it works with, which tools it used, where it failed.
+- **Organise teams.** Group agents, link teams to projects and label a mission with the team responsible.
 - **Read the conversation**, by pair of agents or as one thread, with search.
 - **Step through a mission.** Replay rebuilds every state from the recorded events. It runs nothing again.
 - **Get alerts with evidence** for repeated messages and tool calls, circular handoffs, repeated
@@ -53,7 +61,8 @@ The SDK comes with the app and is not on npm yet. See
 ## What it cannot do
 
 - See agents you have not connected, a provider's internals, or a model's hidden reasoning.
-- Pause, stop or change an agent.
+- Pause, stop or change an agent. An identity describes an agent: it does not set its model, tools or
+  instructions.
 - Judge whether an agent drifts from its goal. The drift alert in the demo is a written example.
 
 ## Known limits
@@ -73,6 +82,7 @@ window is blocked from the internet. The database is not encrypted.
 ## Documentation
 
 - [Install the desktop app](docs/user-guides/desktop-installation.md)
+- [Agents and teams](docs/user-guides/agents-and-teams.md)
 - [Architecture](docs/architecture/overview.md) and [decisions](docs/architecture/decisions/)
 - [Threat model](docs/security/threat-model.md)
 

@@ -1,3 +1,4 @@
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useState } from 'react';
 import { api } from './api';
 import { DataProvider, useAppData, useData, type Page } from './data';
@@ -11,12 +12,20 @@ import { Settings } from './Settings';
 import { Welcome } from './Welcome';
 import { Workspace } from './mission/Workspace';
 import { useAction } from './ui';
+import { Directory } from './workforce/Directory';
+import { Profile } from './workforce/Profile';
+import { Teams } from './workforce/Teams';
+import './workforce/workforce.css';
 
 export function App() {
   const data = useAppData();
   return (
     <DataProvider value={data}>
-      <Shell />
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <Shell />
+        </MotionConfig>
+      </LazyMotion>
     </DataProvider>
   );
 }
@@ -45,6 +54,15 @@ function Shell() {
             missionId={route.missionId}
           />
         )}
+        {route.page === 'agents' && <Directory key={project.id} />}
+        {route.page === 'agent' && route.agentId && (
+          <Profile
+            key={`${project.id}/${route.agentId}`}
+            projectId={project.id}
+            agentId={route.agentId}
+          />
+        )}
+        {route.page === 'teams' && <Teams />}
         {route.page === 'alerts' && <Alerts key={project.id} />}
         {route.page === 'connect' && <Connect key={project.id} />}
         {route.page === 'settings' && <Settings key={project.id} />}
@@ -56,6 +74,8 @@ function Shell() {
 const NAV: [Page, string][] = [
   ['overview', 'Overview'],
   ['missions', 'Missions'],
+  ['agents', 'Agents'],
+  ['teams', 'Teams'],
   ['alerts', 'Alerts'],
   ['connect', 'Connect agents'],
   ['settings', 'Settings'],
@@ -64,7 +84,8 @@ const NAV: [Page, string][] = [
 function Sidebar() {
   const { projects, project, route, go, connection } = useData();
   const [creating, setCreating] = useState(false);
-  const current = route.page === 'mission' ? 'missions' : route.page;
+  const current =
+    route.page === 'mission' ? 'missions' : route.page === 'agent' ? 'agents' : route.page;
   return (
     <aside>
       <div className="brand">AgentRadar</div>

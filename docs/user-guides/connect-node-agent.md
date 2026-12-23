@@ -56,7 +56,8 @@ Start your program with `node --env-file=.env your-agent.js`.
 | One agent passing work on | `radar.handoff({ from, to, message })`                                                   |
 | A retry                   | `attempt: 2` in `radar.tool`                                                             |
 | Token use                 | `usage: { inputTokens, outputTokens }` in `radar.message`                                |
-| Progress                  | `radar.setStatus('writer', 'waiting')`                                                   |
+| Waiting for a model       | `radar.setStatus('writer', 'thinking')` before the call                                  |
+| Any other state           | `radar.setStatus('writer', 'waiting')`                                                   |
 | The end of an agent       | `radar.completeAgent('writer')` or `radar.failAgent('writer', error)`                    |
 | A failed mission          | `radar.failMission(error)`                                                               |
 | Anything else             | `radar.track({ eventType, ... })`, see the [protocol](../architecture/event-protocol.md) |

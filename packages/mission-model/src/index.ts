@@ -25,6 +25,22 @@ export interface AgentView {
   costUsd: number | null;
   toolDurationMs: number | null;
   lastError: string | null;
+  /** A tool call that was reported as started and not yet as finished. */
+  activeTool: string | null;
+}
+
+/** Work between two handoffs. Nobody plans these: they are read from what happened. */
+export interface MissionStage {
+  /** Who the work was handed to. In the first stage, who acted first. */
+  leads: string[];
+  /** Everyone who did something in this stage, in order of appearance. */
+  contributors: string[];
+  /** Who acted, in order. Several events in a row by one agent are one turn. */
+  turns: string[];
+  startedAt: string;
+  endedAt: string | null;
+  /** The number of events up to and including the first of this stage. */
+  position: number;
 }
 
 export interface EdgeView {
@@ -46,6 +62,7 @@ export interface MissionView {
   lastEventAt: string | null;
   agents: AgentView[];
   edges: EdgeView[];
+  stages: MissionStage[];
   costSources: string[];
 }
 
@@ -95,6 +112,12 @@ export function messageDirection(event: AgentRadarEvent): { from: string; to: st
   return null;
 }
 
+/** Registering, finishing and receiving are not work on the mission. */
+const isWork = (event: AgentRadarEvent) =>
+  event.eventType !== 'agent.registered' &&
+  event.eventType !== 'agent.completed' &&
+  event.eventType !== 'agent.message.received';
+
 /** Orders by when things happened, falling back to arrival order for equal timestamps. */
 export function byOccurrence(a: StoredEvent, b: StoredEvent): number {
   return Date.parse(a.occurredAt) - Date.parse(b.occurredAt) || a.seq - b.seq;
@@ -117,8 +140,10 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
     lastEventAt: ordered.at(-1)?.occurredAt ?? null,
     agents: [],
     edges: [],
+    stages: [],
     costSources: [],
   };
+  const openCalls = new Map<string, { id: string | undefined; name: string }[]>();
 
   const agent = (id: string, at: string): AgentView => {
     let found = agents.get(id);
@@ -144,13 +169,49 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
         costUsd: null,
         toolDurationMs: null,
         lastError: null,
+        activeTool: null,
       };
       agents.set(id, found);
     }
     return found;
   };
 
-  for (const event of ordered) {
+  const act = (id: string, at: string, position: number) => {
+    let stage = view.stages.at(-1);
+    if (!stage) {
+      stage = {
+        leads: [id],
+        contributors: [],
+        turns: [],
+        startedAt: view.startedAt ?? at,
+        endedAt: null,
+        position,
+      };
+      view.stages.push(stage);
+    }
+    if (!stage.contributors.includes(id)) stage.contributors.push(id);
+    if (stage.turns.at(-1) !== id) stage.turns.push(id);
+  };
+  const handOver = (from: string, to: string, at: string, position: number) => {
+    const open = view.stages.at(-1);
+    // Handing work to several agents at once starts one stage with several leads.
+    if (open && view.stages.length > 1 && open.turns.length === 0) {
+      if (!open.leads.includes(to)) open.leads.push(to);
+      return;
+    }
+    act(from, at, position);
+    view.stages.at(-1)!.endedAt = at;
+    view.stages.push({
+      leads: [to],
+      contributors: [],
+      turns: [],
+      startedAt: at,
+      endedAt: null,
+      position,
+    });
+  };
+
+  for (const [index, event] of ordered.entries()) {
     const { payload } = event;
     const status = missionStatusFromEvent(event);
     if (status) {
@@ -177,14 +238,28 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
       a.costUsd = add(a.costUsd, payload?.usage?.costUsd);
       if (payload?.usage?.costSource) costSources.add(payload.usage.costSource);
       if (payload?.error) a.lastError = payload.error.message ?? payload.error.code ?? 'Error';
+      const calls = openCalls.get(event.agentId) ?? [];
+      openCalls.set(event.agentId, calls);
       if (event.eventType === 'agent.tool.called') {
+        calls.push({ id: payload?.toolCallId, name: payload?.toolName ?? 'a tool' });
         a.toolCalls++;
         if ((payload?.attempt ?? 1) > 1) a.retries++;
       }
       if (event.eventType === 'agent.tool.completed') {
         if (payload?.error) a.toolFailures++;
         a.toolDurationMs = add(a.toolDurationMs, payload?.durationMs);
+        const done = calls.findIndex((c) =>
+          payload?.toolCallId ? c.id === payload.toolCallId : c.name === payload?.toolName,
+        );
+        if (done >= 0) calls.splice(done, 1);
       }
+      if (event.eventType === 'agent.completed' || event.eventType === 'agent.failed')
+        calls.length = 0;
+      a.activeTool = calls.at(-1)?.name ?? null;
+
+      if (event.eventType === 'agent.handoff' && event.receiverAgentId)
+        handOver(event.agentId, event.receiverAgentId, event.occurredAt, index + 1);
+      else if (isWork(event)) act(event.agentId, event.occurredAt, index + 1);
     }
 
     const direction = messageDirection(event);
@@ -209,8 +284,13 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
       edges.set(id, edge);
     }
   }
+  const lastStage = view.stages.at(-1);
+  if (lastStage) lastStage.endedAt = view.endedAt;
+  if (view.endedAt) for (const a of agents.values()) a.activeTool = null;
   view.agents = [...agents.values()];
   view.edges = [...edges.values()];
   view.costSources = [...costSources];
   return view;
 }
+
+export * from './history';

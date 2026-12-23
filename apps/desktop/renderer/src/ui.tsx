@@ -5,9 +5,10 @@ import type { Alert, Severity } from '@agentradar/shared';
 import { formatAgo, formatFull } from './format';
 import { useNow } from './data';
 
-const STATE_LABELS: Record<AgentState, string> = {
+export const STATE_LABELS: Record<AgentState, string> = {
   starting: 'Starting',
   working: 'Working',
+  thinking: 'Thinking',
   communicating: 'Communicating',
   waiting: 'Waiting',
   idle: 'Idle',
@@ -96,10 +97,13 @@ export function Code({ text, label }: { text: string; label: string }) {
 export function Dialog({
   title,
   onClose,
+  wide = false,
   children,
 }: {
   title: string;
   onClose: () => void;
+  /** For forms that need two columns. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -112,6 +116,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={title}
+      data-wide={wide}
       onCancel={(event) => {
         event.preventDefault();
         onClose();

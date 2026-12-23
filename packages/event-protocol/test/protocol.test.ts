@@ -32,7 +32,7 @@ describe('parseEvent', () => {
     ['a message without receiver', { receiverAgentId: undefined }],
     ['a tool call without tool name', { eventType: 'agent.tool.called' }],
     ['a mission without goal', { eventType: 'mission.started' }],
-    ['a made-up status', { eventType: 'agent.status.changed', payload: { status: 'thinking' } }],
+    ['a made-up status', { eventType: 'agent.status.changed', payload: { status: 'dreaming' } }],
     ['a cost without its source', { payload: { usage: { costUsd: 1 } } }],
     ['an oversized message', { payload: { message: 'x'.repeat(LIMITS.messageLength + 1) } }],
     ['an oversized tool input', { payload: { toolInput: 'x'.repeat(LIMITS.toolPayloadBytes) } }],

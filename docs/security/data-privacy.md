@@ -10,9 +10,16 @@
 | Attributes your code adds                                        | Kept     |
 | Message text, tool inputs, tool outputs                          | Not kept |
 | A fingerprint that shows whether two messages were equal         | Kept     |
+| Identities and teams that you write in the app                   | Kept     |
+| A picture you choose as an avatar                                | Kept     |
 
 Goals, error messages and attributes are free text. If they could contain private data, change what your
 code sends. For attributes you can also set a list of allowed names.
+
+Identities and teams are text that you type: names, roles, descriptions, the model and tools you expect, and a
+reference to where instructions live. AgentRadar never reads that reference and never sends an identity to
+your agents. A picture you choose is cropped, scaled to 256 pixels and drawn again in the window before it is
+stored, which removes what the file carried besides the picture, such as the place a photo was taken.
 
 Content needs two switches: one in the SDK, one in the project. If the project's switch is off, content that
 an SDK sends anyway reaches the local server and is dropped before it is stored.
@@ -38,7 +45,8 @@ To back it up, quit AgentRadar and copy the folder. To restore, quit and copy it
 
 ## Deleting
 
-You can delete a mission, a project or everything. Projects delete events after 30 days unless you change
+You can delete a mission, an identity, a team, a project or everything. Deleting a project deletes its
+identities. An export contains the identities of its project. Projects delete events after 30 days unless you change
 that, and the check runs while the app is open. Deleted rows are overwritten in the database file. Copies in
 backups, system snapshots or exports are not affected, and an SSD may keep old blocks.
 
