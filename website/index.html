@@ -40,7 +40,7 @@
     <aside class="notice" aria-label="About this project">
       <p class="wrap">
         <b>Free and open source, for people who build AI agents.</b> The app for Mac and Windows is
-        coming soon. <a href="#get">Hear when it is ready</a>
+        coming soon.
       </p>
     </aside>
     <header class="wrap">
@@ -48,9 +48,12 @@
         ><img src="media/icon.svg" alt="" width="36" height="36" />Missionglass</a
       >
       <nav aria-label="Main">
-        <a href="docs/">Docs</a><a href="#privacy">Privacy</a
-        ><a href="https://github.com/Krishna909090/missionglass">GitHub</a
-        ><a href="#get">Coming soon</a>
+        <a href="docs/">Docs</a
+        ><a href="#privacy">Privacy</a
+        ><!-- Hidden until the app is ready: <a href="https://github.com/Krishna909090/missionglass">GitHub</a> --><a
+          href="#get"
+          >Coming soon</a
+        >
       </nav>
       <button type="button" id="theme" hidden>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -71,7 +74,7 @@
           </p>
           <p class="actions">
             <a class="button" href="#get">Coming soon for Mac and Windows</a
-            ><a href="https://github.com/Krishna909090/missionglass">Read the source</a>
+            ><a href="docs/">Read the documentation</a>
           </p>
         </div>
         <div>
@@ -383,7 +386,8 @@ with Missionglass(capture_messages=True) as glass:
             </div>
           </div>
           <div class="why">
-            <h3>Hear when it is ready</h3>
+            <!-- Hidden until the app is ready.
+<h3>Hear when it is ready</h3>
             <p>
               Open
               <a href="https://github.com/Krishna909090/missionglass">Missionglass on GitHub</a> and
@@ -393,6 +397,9 @@ with Missionglass(capture_messages=True) as glass:
                 >Tell us what you need</a
               >.
             </p>
+-->
+            <h3>Until then</h3>
+            <p>See how your agents will connect in the <a href="docs/">documentation</a>.</p>
           </div>
         </div>
       </section>
@@ -420,13 +427,8 @@ pnpm start</code></pre>
     </main>
     <footer class="wrap">
       <p>
-        Open source under
-        <a href="https://github.com/Krishna909090/missionglass/blob/main/LICENSE">Apache 2.0</a>.
-        Copyright 2026 Krishna909090.
-        <a
-          href="https://github.com/Krishna909090/missionglass/blob/main/docs/security/code-signing-policy.md"
-          >Code signing policy</a
-        >.
+        Open source under Apache 2.0. Copyright 2026 Krishna909090.
+        <!-- Hidden until the app is ready: <a href="https://github.com/Krishna909090/missionglass/blob/main/docs/security/code-signing-policy.md" >Code signing policy</a >. -->
       </p>
       <p>This page sets no cookies and loads nothing from other sites.</p>
     </footer>

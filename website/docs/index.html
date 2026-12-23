@@ -43,9 +43,12 @@
         ><img src="../media/icon.svg" alt="" width="36" height="36" />Missionglass</a
       >
       <nav aria-label="Main">
-        <a href="./" aria-current="page">Docs</a><a href="../#privacy">Privacy</a
-        ><a href="https://github.com/Krishna909090/missionglass">GitHub</a
-        ><a href="../#get">Coming soon</a>
+        <a href="./" aria-current="page">Docs</a
+        ><a href="../#privacy">Privacy</a
+        ><!-- Hidden until the app is ready: <a href="https://github.com/Krishna909090/missionglass">GitHub</a> --><a
+          href="../#get"
+          >Coming soon</a
+        >
       </nav>
       <button type="button" id="theme" hidden>
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -143,7 +146,7 @@
               <li><a href="#privacy">What is sent</a></li>
               <li><a href="#http">HTTP API</a></li>
               <li><a href="#problems">If something is missing</a></li>
-              <li><a href="#more">Source and examples</a></li>
+              <li><a href="#more">Packages</a></li>
             </ul>
           </nav>
         </div>
@@ -853,16 +856,18 @@ glass.complete_mission(mission_id=second)</code></pre>
                       <code>attempt</code>
                     </td>
                   </tr>
-                  <tr>
+                  <!-- Hidden until the app is ready.
+<tr>
                     <td>Tool that does not exist</td>
                     <td>an agent asks for a tool it does not have</td>
                     <td>the LangGraph connection records this by itself</td>
                   </tr>
-                  <tr>
+<tr>
                     <td>Answer after a failure</td>
                     <td>an agent answers or finishes right after its last tool call failed</td>
                     <td><code data-for="node">tool</code><code data-for="python">tool</code></td>
                   </tr>
+-->
                   <tr>
                     <td>Work goes in circles</td>
                     <td>the same round of handoffs happens twice in a row</td>
@@ -1051,12 +1056,15 @@ glass.complete_mission(mission_id=second)</code></pre>
               </table>
             </div>
             <p>
-              Unknown fields are refused. The
+              Unknown fields are refused.
+              <!-- Hidden until the app is ready.
+The
               <a
                 href="https://github.com/Krishna909090/missionglass/blob/main/docs/architecture/event-protocol.md"
                 >full protocol</a
               >
               lists every field and its limits.
+-->
             </p>
           </section>
           <section id="problems">
@@ -1105,20 +1113,23 @@ glass.complete_mission(mission_id=second)</code></pre>
                 </dd>
               </div>
             </dl>
-            <p>
+            <!-- Hidden until the app is ready.
+<p>
               Still stuck?
               <a href="https://github.com/Krishna909090/missionglass/issues">Report it on GitHub</a
               >.
             </p>
+-->
           </section>
           <section id="more">
-            <h2>Source and examples</h2>
+            <h2>Packages</h2>
             <ul>
               <li>
                 Packages: <a href="https://www.npmjs.com/package/missionglass">npm</a> and
                 <a href="https://pypi.org/project/missionglass/">PyPI</a>, both version 0.1.0
               </li>
-              <li>
+              <!-- Hidden until the app is ready.
+<li>
                 Source:
                 <a href="https://github.com/Krishna909090/missionglass/tree/main/packages/sdk-node"
                   >Node.js</a
@@ -1129,7 +1140,7 @@ glass.complete_mission(mission_id=second)</code></pre>
                   >Python</a
                 >
               </li>
-              <li>
+<li>
                 Three agents that write and test a function, without a model:
                 <a
                   href="https://github.com/Krishna909090/missionglass/tree/main/examples/node-multi-agent"
@@ -1141,17 +1152,14 @@ glass.complete_mission(mission_id=second)</code></pre>
                   >Python</a
                 >
               </li>
+-->
             </ul>
           </section>
         </div>
       </div>
     </main>
     <footer class="wrap">
-      <p>
-        Open source under
-        <a href="https://github.com/Krishna909090/missionglass/blob/main/LICENSE">Apache 2.0</a>.
-        Copyright 2026 Krishna909090.
-      </p>
+      <p>Open source under Apache 2.0. Copyright 2026 Krishna909090.</p>
       <p>This page sets no cookies and loads nothing from other sites.</p>
     </footer>
   </body>
