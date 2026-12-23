@@ -1,16 +1,18 @@
 # Install the desktop app
 
-The [latest release](https://github.com/Krishna909090/missionglass/releases/latest) has the download for Macs with Apple
-Silicon and macOS 13 or later. For other systems, `pnpm package` in the source makes these files in
-`apps/desktop/release`.
+The [latest release](https://github.com/Krishna909090/missionglass/releases/latest) has the downloads for Macs with
+Apple Silicon (macOS 13 or later) and for 64-bit Windows 10 or 11. For Linux, `pnpm package` in the source
+makes the files in `apps/desktop/release`.
 
-| System                 | File                               | Tested          |
-| ---------------------- | ---------------------------------- | --------------- |
-| macOS on Apple Silicon | `Missionglass-0.1.0-mac-arm64.dmg` | Yes             |
-| Windows                | `Missionglass-0.1.0-win-x64.exe`   | App only, by CI |
-| Linux                  | `.AppImage` and `.deb`             | App only, by CI |
+| System                 | File                               | Tested                        |
+| ---------------------- | ---------------------------------- | ----------------------------- |
+| macOS on Apple Silicon | `Missionglass-0.1.0-mac-arm64.dmg` | Yes                           |
+| Windows                | `Missionglass-0.1.0-win-x64.exe`   | By script, on a GitHub server |
+| Linux                  | `.AppImage` and `.deb`             | App only, by CI               |
 
-"App only" means the packaged app passes its automated tests, but nobody has tried the installer.
+On Windows a script installed the app, used it and removed it again on Windows Server 2025. Nobody has tried
+it by hand on a PC yet. "App only" means the packaged app passes its automated tests, but nobody has tried
+the installer.
 
 ## macOS
 
@@ -23,7 +25,14 @@ Closing the window keeps Missionglass in the Dock, where it still receives event
 
 ## Windows
 
-SmartScreen may warn about an unknown publisher. The installer needs no administrator rights.
+1. Open the downloaded file. The app is not signed, so Windows may show "Windows protected your PC".
+2. Choose **More info**, then **Run anyway**. Do this only if you trust where the file came from.
+3. The installer needs no answers and no administrator rights. Missionglass opens when it is done, and has a
+   shortcut on the desktop and in the Start menu.
+
+If Smart App Control is on in Windows 11, it can block the app without offering **Run anyway**.
+
+Closing the window ends Missionglass. While it is closed, it receives no events.
 
 ## First start
 
@@ -40,5 +49,6 @@ SmartScreen may warn about an unknown publisher. The installer needs no administ
 
 ## Remove
 
-Delete the app, then its [data folder](../security/data-privacy.md#where-it-is-stored). To keep the app and
+On a Mac delete the app. On Windows remove it in **Settings → Apps → Installed apps**. Your projects and
+messages stay on the computer, so also delete the [data folder](../security/data-privacy.md#where-it-is-stored). To keep the app and
 only remove data, use **Settings → Delete all data**.

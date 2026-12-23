@@ -6,8 +6,9 @@ computer, without an account.
 
 ![Four agents with names and avatars around the goal of their mission. A message travels from Sherlock, the code reviewer, to Nova, the developer, with its text shown beside the line. An alert reports that Sherlock keeps sending the same message.](docs/images/mission.png)
 
-**Status: 0.1.0, early.** Built and tested on macOS with Apple Silicon. On Windows and Linux only the
-automated tests have run. No build is signed by a registered developer.
+**Status: 0.1.0, early.** Built and tested on macOS with Apple Silicon. The Windows installer passed a full
+automated run on Windows Server 2025, but nobody has tried it by hand on a PC. On Linux only the automated
+tests have run. No build is signed by a registered developer.
 See [known limits](#known-limits).
 
 ## What you can do
@@ -29,13 +30,17 @@ See [known limits](#known-limits).
 
 ## Try it
 
-[**Download for Mac**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg) (Apple Silicon, macOS 13 or later). macOS blocks
-the app the first time: see [how to open it](docs/user-guides/desktop-installation.md#macos).
+[**Download for Mac**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg) (Apple Silicon, macOS 13 or later)
+
+[**Download for Windows**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-win-x64.exe) (Windows 10 or 11, 64-bit)
+
+Your computer warns you the first time: see how to open it on [macOS](docs/user-guides/desktop-installation.md#macos)
+or [Windows](docs/user-guides/desktop-installation.md#windows).
 
 1. Open the app and choose **Explore demo**. It plays a simulated mission in its own workspace.
 2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
 
-On Windows, Linux or an Intel Mac, build the app from source with Node.js 22.18 or later and pnpm 10:
+On Linux or an Intel Mac, build the app from source with Node.js 22.18 or later and pnpm 10:
 
 ```sh
 pnpm install
