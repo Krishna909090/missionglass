@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "paths": { "@agentradar/sdk": ["./packages/sdk-node/src/index.ts"] }
+    "paths": { "missionglass": ["./packages/sdk-node/src/index.ts"] }
   },
   "include": [
     "packages/*/src",

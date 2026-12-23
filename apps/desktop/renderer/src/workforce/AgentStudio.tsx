@@ -4,7 +4,7 @@ import {
   detailsOf,
   type AgentIdentity,
   type CreateAgent,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { api, paths } from '../api';
 import { useData } from '../data';
 import { Dialog, ErrorText, useAction } from '../ui';
@@ -114,8 +114,8 @@ export function AgentStudio({
       >
         <div className="studio-form">
           <p className="hint">
-            An identity describes an agent in {project?.name ?? 'this project'}. AgentRadar does not
-            configure, start or control the agent. What it really does is read from its events.
+            An identity describes an agent in {project?.name ?? 'this project'}. Missionglass does
+            not configure, start or control the agent. What it really does is read from its events.
           </p>
 
           <h3>Identity</h3>
@@ -248,8 +248,8 @@ export function AgentStudio({
 
           <h3>Configuration</h3>
           <p className="hint">
-            What you declare here is compared with what the runtime reports. AgentRadar does not set
-            the model, the tools or the instructions of your agent.
+            What you declare here is compared with what the runtime reports. Missionglass does not
+            set the model, the tools or the instructions of your agent.
           </p>
           <div className="grid">
             <Field label="AI provider" error={problem('provider')}>
@@ -300,7 +300,7 @@ export function AgentStudio({
             <Field
               label="Instructions reference"
               error={problem('instructionsRef')}
-              hint="Where the system prompt lives, such as a file path. AgentRadar never reads it."
+              hint="Where the system prompt lives, such as a file path. Missionglass never reads it."
             >
               <input
                 maxLength={300}

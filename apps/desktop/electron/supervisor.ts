@@ -23,7 +23,7 @@ export class BackendSupervisor {
 
   start() {
     this.setState({ phase: 'starting' });
-    const child = utilityProcess.fork(this.entry, [], { serviceName: 'AgentRadar backend' });
+    const child = utilityProcess.fork(this.entry, [], { serviceName: 'Missionglass backend' });
     this.child = child;
     let readyAt = 0;
     let failure: string | null = null;

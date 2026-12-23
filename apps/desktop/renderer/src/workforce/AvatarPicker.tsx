@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AVATAR_COLORS, AVATAR_LIMITS, avatarSchema, type AgentAvatar } from '@agentradar/shared';
+import { AVATAR_COLORS, AVATAR_LIMITS, avatarSchema, type AgentAvatar } from '@missionglass/shared';
 import { ErrorText, Segments } from '../ui';
 import { Avatar } from './Avatar';
 import { AVATAR_FAMILIES, AVATAR_HEX } from './avatars';

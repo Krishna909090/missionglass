@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { AgentState } from '@agentradar/event-protocol/core';
-import type { MissionStatus } from '@agentradar/mission-model';
-import type { Alert, Severity } from '@agentradar/shared';
+import type { AgentState } from '@missionglass/event-protocol/core';
+import type { MissionStatus } from '@missionglass/mission-model';
+import type { Alert, Severity } from '@missionglass/shared';
 import { formatAgo, formatFull } from './format';
 import { useNow } from './data';
 

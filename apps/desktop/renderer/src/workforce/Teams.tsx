@@ -6,7 +6,7 @@ import {
   type CollaborationPair,
   type CreateTeam,
   type Team,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { api, paths } from '../api';
 import { useData } from '../data';
 import { plural } from '../format';
@@ -374,7 +374,7 @@ function TeamDialog({
             error={problem('missionTypes')}
             values={draft.missionTypes}
             placeholder="Feature work"
-            hint="A label for people. AgentRadar does not route missions."
+            hint="A label for people. Missionglass does not route missions."
             onChange={(values) => set('missionTypes', values)}
           />
         </div>

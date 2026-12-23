@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import {
@@ -14,9 +14,9 @@ import {
 import { CHANNELS } from './bridge';
 import { BackendSupervisor } from './supervisor';
 
-const APP_ORIGIN = 'app://agentradar';
+const APP_ORIGIN = 'app://missionglass';
 /** Only honoured in a source checkout. An installed app always loads its own files. */
-const devUrl = app.isPackaged ? undefined : process.env.AGENTRADAR_DEV_URL;
+const devUrl = app.isPackaged ? undefined : process.env.MISSIONGLASS_DEV_URL;
 const uiOrigin = devUrl ? new URL(devUrl).origin : APP_ORIGIN;
 const rendererRoot = join(__dirname, 'renderer');
 
@@ -41,7 +41,13 @@ const MIME: Record<string, string> = {
   '.png': 'image/png',
 };
 
-// Work on the source must not touch the data of an installed AgentRadar.
+/** What the app was called before. Its data is taken over at the first start. */
+const FORMER_NAME = 'AgentRadar';
+const formerData = app.commandLine.hasSwitch('user-data-dir')
+  ? null
+  : join(app.getPath('appData'), app.isPackaged ? FORMER_NAME : `${FORMER_NAME} Dev`, 'data');
+
+// Work on the source must not touch the data of an installed Missionglass.
 if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir'))
   app.setPath('userData', `${app.getPath('userData')} Dev`);
 
@@ -59,7 +65,7 @@ function serveUi() {
   protocol.handle('app', async (request) => {
     const url = new URL(request.url);
     const path = normalize(join(rendererRoot, url.pathname === '/' ? 'index.html' : url.pathname));
-    if (url.host !== 'agentradar' || !path.startsWith(rendererRoot + sep))
+    if (url.host !== 'missionglass' || !path.startsWith(rendererRoot + sep))
       return new Response('Not found', { status: 404 });
     try {
       return new Response(new Uint8Array(await readFile(path)), {
@@ -88,18 +94,32 @@ function blockOutboundTraffic() {
   );
 }
 
-/** `npm install` needs a path that stays put, which the inside of an app bundle does not promise. */
-function publishSdk(): string | null {
-  const source = app.isPackaged
-    ? join(process.resourcesPath, 'sdk')
-    : join(__dirname, '../../../packages/sdk-node/dist-pack');
-  if (!existsSync(source)) return null;
-  const file = readdirSync(source).find((name) => name.endsWith('.tgz'));
-  if (!file) return null;
+/** Installing needs a path that stays put, which the inside of an app bundle does not promise. */
+function publishSdks(): { sdkPackage: string | null; pythonPackage: string | null } {
+  const [node, python] = app.isPackaged
+    ? [join(process.resourcesPath, 'sdk'), join(process.resourcesPath, 'sdk-python')]
+    : [
+        join(__dirname, '../../../packages/sdk-node/dist-pack'),
+        join(__dirname, '../../../packages/sdk-python'),
+      ];
   const target = join(app.getPath('userData'), 'sdk');
   mkdirSync(target, { recursive: true });
-  copyFileSync(join(source, file), join(target, file));
-  return join(target, file);
+
+  const file = existsSync(node) && readdirSync(node).find((name) => name.endsWith('.tgz'));
+  if (file) copyFileSync(join(node, file), join(target, file));
+
+  // pip installs from a folder. Files of an older version must not stay behind in it.
+  const folder = join(target, 'missionglass-python');
+  const hasPython = existsSync(join(python, 'pyproject.toml'));
+  if (hasPython) {
+    rmSync(folder, { recursive: true, force: true });
+    for (const name of ['pyproject.toml', 'README.md', 'LICENSE', 'NOTICE', 'src'])
+      cpSync(join(python, name), join(folder, name), {
+        recursive: true,
+        filter: (path) => !path.endsWith('__pycache__'),
+      });
+  }
+  return { sdkPackage: file ? join(target, file) : null, pythonPackage: hasPython ? folder : null };
 }
 
 function createWindow() {
@@ -141,12 +161,13 @@ function run() {
   const backend = new BackendSupervisor(
     join(__dirname, 'backend.cjs'),
     {
-      databasePath: join(dataFolder, 'agentradar.db'),
-      port: numberSwitch('agentradar-port', 47318),
-      demoSpeed: numberSwitch('agentradar-demo-speed', 1),
+      databasePath: join(dataFolder, 'missionglass.db'),
+      formerDatabasePath: formerData && join(formerData, 'agentradar.db'),
+      port: numberSwitch('missionglass-port', 47318),
+      demoSpeed: numberSwitch('missionglass-demo-speed', 1),
       allowedOrigins: [uiOrigin],
       version: app.getVersion(),
-      sdkPackage: publishSdk(),
+      ...publishSdks(),
     },
     (state) => {
       for (const window of BrowserWindow.getAllWindows())

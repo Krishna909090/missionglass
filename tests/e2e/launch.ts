@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test';
 
 /** Set to an installed or packaged executable to test that instead of the source build. */
-const packaged = process.env.AGENTRADAR_APP;
+const packaged = process.env.MISSIONGLASS_APP;
 
 export interface Desktop {
   app: ElectronApplication;
@@ -14,7 +14,7 @@ export interface Desktop {
 }
 
 /** Set to a size such as "1024x700" to run the tests in a window of that size, as on a small screen. */
-const windowSize = process.env.AGENTRADAR_TEST_WINDOW?.split('x').map(Number);
+const windowSize = process.env.MISSIONGLASS_TEST_WINDOW?.split('x').map(Number);
 const resize = async (app: ElectronApplication) => {
   if (!windowSize) return;
   await app.firstWindow();
@@ -28,15 +28,15 @@ const resize = async (app: ElectronApplication) => {
 /** Every test gets its own app with an empty data folder and its own port. */
 export const test = base.extend<{ desktop: Desktop }>({
   desktop: async ({}, use, info) => {
-    const userData = mkdtempSync(join(tmpdir(), 'agentradar-e2e-'));
+    const userData = mkdtempSync(join(tmpdir(), 'missionglass-e2e-'));
     const launch = () =>
       _electron.launch({
         ...(packaged && { executablePath: resolve(packaged) }),
         args: [
           ...(packaged ? [] : [resolve('apps/desktop')]),
           `--user-data-dir=${userData}`,
-          `--agentradar-port=${48_100 + info.parallelIndex * 20}`,
-          '--agentradar-demo-speed=6',
+          `--missionglass-port=${48_100 + info.parallelIndex * 20}`,
+          '--missionglass-demo-speed=6',
           // Several windows open at once and cover each other. Chromium would pause the covered
           // ones, and then nothing that waits for an animation to end would ever finish.
           '--disable-backgrounding-occluded-windows',

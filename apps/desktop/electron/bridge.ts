@@ -21,11 +21,14 @@ export const CHANNELS = {
 /** Main process to backend process, passed once at start. */
 export interface BackendConfig {
   databasePath: string;
+  /** Where the app kept its data under its former name, or null when there is nothing to look for. */
+  formerDatabasePath: string | null;
   adminToken: string;
   port: number;
   allowedOrigins: string[];
   version: string;
   sdkPackage: string | null;
+  pythonPackage: string | null;
   demoSpeed: number;
 }
 export type BackendReport =

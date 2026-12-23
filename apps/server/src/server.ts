@@ -5,7 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
-import { CLIENT_EVENT_TYPES, idSchema, LIMITS } from '@agentradar/event-protocol';
+import { CLIENT_EVENT_TYPES, idSchema, LIMITS } from '@missionglass/event-protocol';
 import {
   createProjectSchema,
   DEFAULT_SETTINGS,
@@ -15,8 +15,8 @@ import {
   type PingResult,
   type Project,
   type ServerStatus,
-} from '@agentradar/shared';
-import { SqliteRepository } from '@agentradar/storage';
+} from '@missionglass/shared';
+import { SqliteRepository } from '@missionglass/storage';
 import { Core } from './core';
 import { Demo } from './demo';
 import { HttpError, parse } from './http';
@@ -33,6 +33,7 @@ export interface ServerOptions {
   allowedOrigins: string[];
   version: string;
   sdkPackage?: string | null;
+  pythonPackage?: string | null;
   demoSpeed?: number;
   /** Turned off in tests that drive the clock themselves. */
   timers?: boolean;
@@ -172,6 +173,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         startedAt,
         database: repo.stats(),
         sdkPackage: options.sdkPackage ?? null,
+        pythonPackage: options.pythonPackage ?? null,
         demoRunning: demo.running,
       }));
 

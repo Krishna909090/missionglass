@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Alert, AlertStatus } from '@agentradar/shared';
+import type { Alert, AlertStatus } from '@missionglass/shared';
 import { api } from './api';
 import { useData } from './data';
 import { formatFull, missionTitle, plural } from './format';
@@ -14,7 +14,7 @@ export function Alerts() {
       <header>
         <h1>Alerts</h1>
         <p>
-          Exact checks of recorded events. AgentRadar never changes or stops an agent on its own.
+          Exact checks of recorded events. Missionglass never changes or stops an agent on its own.
         </p>
       </header>
       <div className="filters">
@@ -32,7 +32,7 @@ export function Alerts() {
       {shown.length === 0 ? (
         <Empty title={`No ${status} alerts`}>
           <p>
-            AgentRadar looks for repeated messages and tool calls, circular handoffs, failures,
+            Missionglass looks for repeated messages and tool calls, circular handoffs, failures,
             retries and silence. You can change the limits in Settings.
           </p>
         </Empty>

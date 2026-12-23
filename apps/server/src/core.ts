@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { parseEvent, type AgentRadarEvent } from '@agentradar/event-protocol';
-import { byOccurrence } from '@agentradar/mission-model';
-import { evaluateEvents, evaluateTime } from '@agentradar/monitoring-engine';
-import type { AlertCandidate, IngestResult, LiveMessage, Project } from '@agentradar/shared';
-import type { Repository } from '@agentradar/storage';
+import { parseEvent, type MissionglassEvent } from '@missionglass/event-protocol';
+import { byOccurrence } from '@missionglass/mission-model';
+import { evaluateEvents, evaluateTime } from '@missionglass/monitoring-engine';
+import type { AlertCandidate, IngestResult, LiveMessage, Project } from '@missionglass/shared';
+import type { Repository } from '@missionglass/storage';
 import { applyPolicy } from './policy';
 
 /** Rules look at the newest events of a mission, which keeps each check cheap. */
@@ -28,7 +28,7 @@ export class Core {
   }
 
   ingest(project: Project, inputs: unknown[]): IngestResult {
-    const valid: AgentRadarEvent[] = [];
+    const valid: MissionglassEvent[] = [];
     const rejected: IngestResult['rejected'] = [];
     inputs.forEach((input, index) => {
       const parsed = parseEvent(input);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import { messageDirection, type AgentView } from '@agentradar/mission-model';
-import type { Alert } from '@agentradar/shared';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { messageDirection, type AgentView } from '@missionglass/mission-model';
+import type { Alert } from '@missionglass/shared';
 import { describeEvent, eventKind, formatDuration, isError } from '../format';
 import { isSelected, type Selectable } from './selection';
 

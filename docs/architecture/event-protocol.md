@@ -63,7 +63,7 @@ event ids make that safe.
 - A failed tool call is `agent.tool.completed` with `payload.error`.
 - States are starting, working, thinking, communicating, waiting, idle, completed, failed, paused and unknown.
 - `thinking` means that the agent waits for its model. Send it with `agent.status.changed`. It carries no
-  content, and AgentRadar never shows it unless it was sent.
+  content, and Missionglass never shows it unless it was sent.
 - `monitor.alert.created` is reserved. Clients cannot send it, so they cannot forge alerts.
 
 ## Payload fields
@@ -93,7 +93,7 @@ the wrong order. Late events are placed correctly and never overwrite a newer st
 
 ## Tracing
 
-`traceId`, `spanId`, `parentEventId` and `correlationId` are optional and link events to each other. AgentRadar
+`traceId`, `spanId`, `parentEventId` and `correlationId` are optional and link events to each other. Missionglass
 does not import or export OpenTelemetry data yet.
 
 ## Compatibility

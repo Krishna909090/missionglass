@@ -15,9 +15,9 @@ import {
 } from '@xyflow/react';
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import { messageDirection, type AgentView, type MissionView } from '@agentradar/mission-model';
-import type { Alert } from '@agentradar/shared';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { messageDirection, type AgentView, type MissionView } from '@missionglass/mission-model';
+import type { Alert } from '@missionglass/shared';
 import { plural } from '../../format';
 import { isSelected, type Selectable } from '../selection';
 import { AgentOrb, type OrbNode } from './AgentOrb';

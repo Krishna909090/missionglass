@@ -1,5 +1,5 @@
 /**
- * Three agents build and check a small function together, and AgentRadar watches.
+ * Three agents build and check a small function together, and Missionglass watches.
  *
  * No model is called: each agent is ordinary code that makes its own decisions from the messages it
  * gets, so the example is free and gives the same result every time. The generated function is
@@ -11,7 +11,7 @@
  */
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { AgentRadar } from '@agentradar/sdk';
+import { Missionglass } from 'missionglass';
 
 interface Message {
   from: string;
@@ -28,7 +28,7 @@ const FIRST_DRAFT = `(text) => text.toLowerCase().replaceAll(' ', '-')`;
 const FIXED = `(text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')`;
 
 export async function runMission(
-  radar: AgentRadar,
+  glass: Missionglass,
   options: { loop?: boolean; pauseMs?: number } = {},
 ): Promise<{ approved: boolean; missionId: string }> {
   const pause = () => new Promise((resolve) => setTimeout(resolve, options.pauseMs ?? 400));
@@ -36,7 +36,7 @@ export async function runMission(
   /** The agents' real channel. Recording the message is one extra line. */
   const send = async (from: string, to: string, text: string, handoff = false) => {
     inbox.push({ from, to, text });
-    await (handoff ? radar.handoff : radar.message).call(radar, { from, to, message: text });
+    await (handoff ? glass.handoff : glass.message).call(glass, { from, to, message: text });
     await pause();
   };
 
@@ -53,7 +53,7 @@ export async function runMission(
     async developer(message) {
       const isReview = message.from === 'reviewer';
       const next = isReview && !options.loop ? FIXED : FIRST_DRAFT;
-      code = await radar.tool(
+      code = await glass.tool(
         {
           agentId: 'developer',
           toolName: 'write_code',
@@ -66,7 +66,7 @@ export async function runMission(
     },
     async reviewer() {
       reviews++;
-      const failed = await radar.tool(
+      const failed = await glass.tool(
         {
           agentId: 'reviewer',
           toolName: 'run_cases',
@@ -86,9 +86,9 @@ export async function runMission(
   };
 
   const goal = 'Write a slugify function that handles spaces and punctuation.';
-  const missionId = await radar.startMission({ goal, name: 'Slugify' });
+  const missionId = await glass.startMission({ goal, name: 'Slugify' });
   const register = (id: string, name: string, role: string) =>
-    radar.registerAgent({ id, name, role, framework: 'plain-node' });
+    glass.registerAgent({ id, name, role, framework: 'plain-node' });
   await register('architect', 'Architect', 'Plans the work and accepts the result');
   await register('developer', 'Developer', 'Writes the code');
   await register('reviewer', 'Reviewer', 'Runs the cases and asks for fixes');
@@ -98,24 +98,24 @@ export async function runMission(
     await agents[message.to]!(message);
 
   if (approved) {
-    for (const id of Object.keys(agents)) await radar.completeAgent(id);
-    await radar.completeMission();
+    for (const id of Object.keys(agents)) await glass.completeAgent(id);
+    await glass.completeMission();
   } else {
-    await radar.failMission(new Error('The reviewer rejected the final version'));
+    await glass.failMission(new Error('The reviewer rejected the final version'));
   }
   return { approved: approved === true, missionId };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const radar = new AgentRadar({
+  const glass = new Missionglass({
     capture: { messageContent: true, toolInputs: true, toolOutputs: true },
   });
-  const { projectName } = await radar.ping();
+  const { projectName } = await glass.ping();
   console.log(`Sending events to "${projectName}"…`);
-  const { approved, missionId } = await runMission(radar, {
+  const { approved, missionId } = await runMission(glass, {
     loop: process.argv.includes('--loop'),
     pauseMs: process.argv.includes('--fast') ? 60 : 400,
   });
-  await radar.close();
-  console.log(`${approved ? 'Approved' : 'Rejected'}. Open ${missionId} in AgentRadar.`);
+  await glass.close();
+  console.log(`${approved ? 'Approved' : 'Rejected'}. Open ${missionId} in Missionglass.`);
 }

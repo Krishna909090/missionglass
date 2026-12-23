@@ -3,20 +3,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import type { AgentRadarEvent } from '@agentradar/event-protocol';
+import type { MissionglassEvent } from '@missionglass/event-protocol';
 import {
   createAgentSchema,
   DEFAULT_SETTINGS,
   detailsOf,
   type AlertCandidate,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { SqliteRepository } from '../src/index';
 
 let dir: string;
 let path: string;
 let repo: SqliteRepository;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'agentradar-'));
+  dir = mkdtempSync(join(tmpdir(), 'missionglass-'));
   path = join(dir, 'data', 'test.db');
   repo = new SqliteRepository(path);
   for (const id of ['p', 'q'])
@@ -25,7 +25,7 @@ beforeEach(() => {
       name: id,
       description: '',
       isDemo: false,
-      key: { hash: `h-${id}`, prefix: 'ark_' },
+      key: { hash: `h-${id}`, prefix: 'mgk_' },
       settings: DEFAULT_SETTINGS,
     });
 });
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 let n = 0;
-const event = (input: Partial<AgentRadarEvent> = {}): AgentRadarEvent => ({
+const event = (input: Partial<MissionglassEvent> = {}): MissionglassEvent => ({
   schemaVersion: '1.0',
   eventId: `e${++n}`,
   eventType: 'agent.message.sent',

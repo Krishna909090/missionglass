@@ -12,4 +12,4 @@ const bridge: DesktopBridge = {
   showDataFolder: () => ipcRenderer.invoke(CHANNELS.showData) as Promise<void>,
 };
 
-contextBridge.exposeInMainWorld('agentRadar', bridge);
+contextBridge.exposeInMainWorld('missionglass', bridge);

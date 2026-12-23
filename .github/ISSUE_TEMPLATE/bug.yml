@@ -22,7 +22,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: AgentRadar version and operating system
+      label: Missionglass version and operating system
       placeholder: 0.1.0, macOS 26 on Apple Silicon
     validations:
       required: true

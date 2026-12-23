@@ -24,7 +24,7 @@ export const CLIENT_EVENT_TYPES = [
 ] as const;
 export type AgentEventType = (typeof CLIENT_EVENT_TYPES)[number];
 
-/** Reserved for AgentRadar itself. Ingestion rejects it so a client cannot forge alerts. */
+/** Reserved for Missionglass itself. Ingestion rejects it so a client cannot forge alerts. */
 export const RESERVED_EVENT_TYPES = ['monitor.alert.created'] as const;
 
 export const AGENT_STATES = [
@@ -64,7 +64,7 @@ export const LIMITS = {
 export interface Usage {
   inputTokens?: number;
   outputTokens?: number;
-  /** Only valid together with costSource: AgentRadar never invents a price. */
+  /** Only valid together with costSource: Missionglass never invents a price. */
   costUsd?: number;
   /** Where the price came from, e.g. "provider invoice" or "price list 2026-12-01". */
   costSource?: string;
@@ -99,7 +99,7 @@ export interface EventPayload {
 
 export type Attributes = Record<string, string | number | boolean | null>;
 
-export interface AgentRadarEvent {
+export interface MissionglassEvent {
   schemaVersion: typeof SCHEMA_VERSION;
   eventId: string;
   eventType: AgentEventType;
@@ -121,7 +121,7 @@ export interface AgentRadarEvent {
 }
 
 /** An event after ingestion. `seq` is the local arrival order. */
-export interface StoredEvent extends AgentRadarEvent {
+export interface StoredEvent extends MissionglassEvent {
   receivedAt: string;
   seq: number;
 }
@@ -138,7 +138,9 @@ const SECRET_PATTERNS: [string, RegExp][] = [
     'private-key',
     /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   ],
-  ['agentradar-key', /\bark_[A-Za-z0-9_-]{20,}/g],
+  // packages/sdk-python has a copy of these patterns. Both are tested against the same cases.
+  // Keys started with "ark_" before the app was called Missionglass.
+  ['missionglass-key', /\b(?:mgk|ark)_[A-Za-z0-9_-]{20,}/g],
   ['api-key', /\bsk-[A-Za-z0-9_-]{16,}/g],
   ['github-token', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/g],
   ['aws-key', /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g],

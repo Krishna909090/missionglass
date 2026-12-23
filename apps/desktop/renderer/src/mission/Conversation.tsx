@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import { messageDirection, type AgentView } from '@agentradar/mission-model';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { messageDirection, type AgentView } from '@missionglass/mission-model';
 import { formatClock, plural } from '../format';
 import { Empty } from '../ui';
 import { isSelected, type Selectable } from './selection';

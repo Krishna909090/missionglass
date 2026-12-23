@@ -1,4 +1,5 @@
-import { startServer, type RunningServer } from '@agentradar/server';
+import { startServer, type RunningServer } from '@missionglass/server';
+import { carryOver } from '@missionglass/storage';
 import type { BackendConfig, BackendReport } from './bridge';
 
 /** Entry point of the backend process. The app starts it, watches it and stops it. */
@@ -10,7 +11,14 @@ parent.on(
   'message',
   ({ data }: { data: { type: 'start'; config: BackendConfig } | { type: 'stop' } }) => {
     if (data.type === 'start') {
-      startServer(data.config).then(
+      const { formerDatabasePath, ...config } = data.config;
+      try {
+        if (formerDatabasePath) carryOver(formerDatabasePath, config.databasePath);
+      } catch (error) {
+        // The old file is untouched, so starting empty loses nothing.
+        console.error('Could not take over the data of the former app:', error);
+      }
+      startServer(config).then(
         (running) => {
           server = running;
           report({ type: 'ready', endpoint: running.endpoint });

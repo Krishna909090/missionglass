@@ -5,3 +5,5 @@ release
 test-results
 playwright-report
 pnpm-lock.yaml
+.venv
+.pytest_cache

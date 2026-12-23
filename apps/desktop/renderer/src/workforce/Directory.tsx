@@ -1,6 +1,6 @@
 import { m } from 'motion/react';
 import { useState } from 'react';
-import type { AgentListing } from '@agentradar/shared';
+import type { AgentListing } from '@missionglass/shared';
 import { useData } from '../data';
 import { Ago, Empty, Segments, StateBadge } from '../ui';
 import { AgentStudio } from './AgentStudio';

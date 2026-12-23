@@ -85,7 +85,7 @@ export function Overview() {
           <section>
             <h2>Open alerts</h2>
             {open.length === 0 ? (
-              <p className="hint">None. AgentRadar checks each mission as its events arrive.</p>
+              <p className="hint">None. Missionglass checks each mission as its events arrive.</p>
             ) : (
               <ul className="rows">
                 {open.map((alert) => (

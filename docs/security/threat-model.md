@@ -26,7 +26,7 @@ Conversations and tool data in the database, project keys, and the truth of what
 
 - **Other programs running as you.** They can read the database file. The app cannot prevent that.
 - **Someone with your unlocked computer or an unencrypted disk.**
-- **An agent that lies.** AgentRadar shows what it was told. A key holder can send false events to its project.
+- **An agent that lies.** Missionglass shows what it was told. A key holder can send false events to its project.
 - **A tampered download.** Builds are not signed by a registered developer yet.
 - **Compromised dependencies.** Versions are pinned and CI runs an audit, which only finds known problems.
 - **Use by a team or over a network.** The server has no users, roles or TLS.

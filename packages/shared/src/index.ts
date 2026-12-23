@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { LIMITS, type AgentState, type StoredEvent } from '@agentradar/event-protocol/core';
-import type { MissionStatus } from '@agentradar/mission-model';
+import { LIMITS, type AgentState, type StoredEvent } from '@missionglass/event-protocol/core';
+import type { MissionStatus } from '@missionglass/mission-model';
 
 /** What a project is allowed to store. The default keeps metadata only. */
 export const captureSchema = z.strictObject({
@@ -175,8 +175,9 @@ export interface ServerStatus {
   endpoint: string;
   startedAt: string;
   database: { path: string; bytes: number; events: number };
-  /** Local folder or tarball the SDK can be installed from, when this build ships one. */
+  /** Local files the SDKs can be installed from, when this build ships them. */
   sdkPackage: string | null;
+  pythonPackage: string | null;
   demoRunning: boolean;
 }
 

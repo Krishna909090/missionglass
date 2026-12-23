@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { idSchema } from '@agentradar/event-protocol';
-import type { AgentState } from '@agentradar/event-protocol/core';
-import type { AgentHistory, MissionStatus } from '@agentradar/mission-model';
+import { idSchema } from '@missionglass/event-protocol';
+import type { AgentState } from '@missionglass/event-protocol/core';
+import type { AgentHistory, MissionStatus } from '@missionglass/mission-model';
 
 /**
  * An identity describes an agent. It is written by a person and enforces nothing: what an agent
@@ -83,7 +83,7 @@ const identityFields = {
   framework: line(60),
   runtime: line(80),
   allowedTools: list(50, 80),
-  /** Where the instructions live, for example a file path. AgentRadar never reads it. */
+  /** Where the instructions live, for example a file path. Missionglass never reads it. */
   instructionsRef: line(300),
 };
 

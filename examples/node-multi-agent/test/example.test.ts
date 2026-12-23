@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { AgentRadar } from '@agentradar/sdk';
-import type { StoredEvent } from '@agentradar/event-protocol';
-import { buildMissionView } from '@agentradar/mission-model';
-import type { Alert } from '@agentradar/shared';
+import { Missionglass } from 'missionglass';
+import type { StoredEvent } from '@missionglass/event-protocol';
+import { buildMissionView } from '@missionglass/mission-model';
+import type { Alert } from '@missionglass/shared';
 import { harness } from '../../../apps/server/test/helpers';
 import { runMission } from '../main';
 
@@ -14,14 +14,14 @@ afterEach(() => h.server.close());
 
 async function run(loop: boolean) {
   const { id, key } = await h.project({ capture: { messageContent: true } });
-  const radar = new AgentRadar({
+  const glass = new Missionglass({
     endpoint: h.server.endpoint,
     projectId: id,
     apiKey: key,
     capture: { messageContent: true },
   });
-  const result = await runMission(radar, { loop, pauseMs: 1 });
-  await radar.close();
+  const result = await runMission(glass, { loop, pauseMs: 1 });
+  await glass.close();
   h.server.core.runChecks();
   const events = await h.get<StoredEvent[]>(
     `/api/projects/${id}/events?missionId=${result.missionId}`,

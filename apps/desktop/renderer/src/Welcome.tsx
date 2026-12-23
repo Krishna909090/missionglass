@@ -10,7 +10,7 @@ export function Welcome() {
   const { run, busy, error } = useAction();
   return (
     <main className="welcome">
-      <h1>Welcome to AgentRadar</h1>
+      <h1>Welcome to Missionglass</h1>
       <p className="lead">
         See what your AI agents say to each other, which tools they use, and where a mission goes
         wrong.

@@ -1,8 +1,14 @@
 import { request as httpRequest } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
-import type { StoredEvent } from '@agentradar/event-protocol';
-import type { Alert, IngestResult, LiveMessage, MissionSummary, Project } from '@agentradar/shared';
+import type { StoredEvent } from '@missionglass/event-protocol';
+import type {
+  Alert,
+  IngestResult,
+  LiveMessage,
+  MissionSummary,
+  Project,
+} from '@missionglass/shared';
 import { event, harness, ORIGIN, TOKEN } from './helpers';
 
 let h: Awaited<ReturnType<typeof harness>>;

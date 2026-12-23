@@ -1,5 +1,5 @@
 {
-  "name": "@agentradar/example-node-multi-agent",
+  "name": "@missionglass/example-node-multi-agent",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -8,6 +8,6 @@
     "start": "node main.ts"
   },
   "dependencies": {
-    "@agentradar/sdk": "workspace:*"
+    "missionglass": "workspace:*"
   }
 }

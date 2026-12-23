@@ -1,4 +1,4 @@
-import type { MissionView } from '@agentradar/mission-model';
+import type { MissionView } from '@missionglass/mission-model';
 import { formatDuration } from '../../format';
 import type { Flow } from './flow';
 import { CORE, ringArcs } from './geometry';

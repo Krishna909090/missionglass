@@ -3,7 +3,16 @@ import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  { ignores: ['**/dist/', '**/dist-pack/', '**/release/', 'test-results/', 'playwright-report/'] },
+  {
+    ignores: [
+      '**/dist/',
+      '**/dist-pack/',
+      '**/release/',
+      '**/.venv/',
+      'test-results/',
+      'playwright-report/',
+    ],
+  },
   tseslint.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

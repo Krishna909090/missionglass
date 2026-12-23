@@ -8,7 +8,7 @@
 - Unknown fields are rejected instead of ignored.
 - `monitor.alert.created` cannot be sent by clients, and alerts are stored apart from events.
 
-**Why.** AgentRadar promises to show what happened. An alert that a client could write, or a price without a
+**Why.** Missionglass promises to show what happened. An alert that a client could write, or a price without a
 source, would weaken that.
 
 **Cost.** Strict validation means an older app rejects events that use newer fields.

@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AgentEventType,
-  AgentRadarEvent,
+  MissionglassEvent,
   AgentState,
   EventPayload,
-} from '@agentradar/event-protocol';
-import { createAgentSchema, DEFAULT_SETTINGS, type CreateAgent } from '@agentradar/shared';
+} from '@missionglass/event-protocol';
+import { createAgentSchema, DEFAULT_SETTINGS, type CreateAgent } from '@missionglass/shared';
 import type { Core } from './core';
 
 export const DEMO_PROJECT_ID = 'demo';
@@ -351,7 +351,7 @@ export class Demo {
   private emit(step: Step) {
     const project = this.core.repo.getProject(DEMO_PROJECT_ID);
     if (!project) return this.stop();
-    const event: AgentRadarEvent = {
+    const event: MissionglassEvent = {
       schemaVersion: '1.0',
       eventId: randomUUID(),
       eventType: step.type,
@@ -373,7 +373,7 @@ export class Demo {
         severity: 'info',
         title: 'Potential goal drift: Athena is comparing newsletter tools',
         explanation:
-          'The mission is about password resets, and this message is about marketing campaigns. This alert is written into the demo to show what drift could look like. This version of AgentRadar does not detect drift.',
+          'The mission is about password resets, and this message is about marketing campaigns. This alert is written into the demo to show what drift could look like. This version of Missionglass does not detect drift.',
         suggestion: 'Read the message and decide whether the detour is useful.',
         agentId: 'researcher',
         evidence: [event.eventId],

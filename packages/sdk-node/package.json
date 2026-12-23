@@ -1,11 +1,29 @@
 {
-  "name": "@agentradar/sdk",
+  "name": "missionglass",
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "description": "Send events from Node.js AI agents to a local AgentRadar.",
+  "description": "Send events from Node.js AI agents to a local Missionglass.",
+  "keywords": [
+    "ai-agents",
+    "multi-agent",
+    "observability",
+    "debugging",
+    "monitoring",
+    "local-first"
+  ],
+  "homepage": "https://github.com/Krishna909090/missionglass#readme",
+  "bugs": {
+    "url": "https://github.com/Krishna909090/missionglass/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Krishna909090/missionglass.git",
+    "directory": "packages/sdk-node"
+  },
+  "author": "Krishna909090",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.12"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -16,7 +34,7 @@
     }
   },
   "bin": {
-    "agentradar-check": "./dist/check.js"
+    "missionglass-check": "./dist/check.js"
   },
   "files": [
     "dist",
@@ -26,7 +44,9 @@
     "build": "tsup && pnpm pack --pack-destination dist-pack"
   },
   "devDependencies": {
-    "@agentradar/event-protocol": "workspace:*",
     "tsup": "9.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

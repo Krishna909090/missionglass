@@ -1,4 +1,4 @@
-import type { AgentAvatar, AvatarColor } from '@agentradar/shared';
+import type { AgentAvatar, AvatarColor } from '@missionglass/shared';
 import * as glass from './glass.mjs';
 import * as personas from './personas.mjs';
 

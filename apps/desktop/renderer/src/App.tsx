@@ -88,7 +88,7 @@ function Sidebar() {
     route.page === 'mission' ? 'missions' : route.page === 'agent' ? 'agents' : route.page;
   return (
     <aside>
-      <div className="brand">AgentRadar</div>
+      <div className="brand">Missionglass</div>
       <label className="project-picker">
         <span>Project</span>
         <select
@@ -159,13 +159,13 @@ function ServerFailed() {
       <p>{api.failure}</p>
       <p>Your data is still on this computer.</p>
       <div className="actions">
-        <button type="button" onClick={() => void window.agentRadar.showDataFolder()}>
+        <button type="button" onClick={() => void window.missionglass.showDataFolder()}>
           Show data folder
         </button>
         <button
           type="button"
           className="primary"
-          onClick={() => void window.agentRadar.restartBackend()}
+          onClick={() => void window.missionglass.restartBackend()}
         >
           Try again
         </button>

@@ -1,7 +1,7 @@
-# AgentRadar
+# Missionglass
 
 See what your AI agents say to each other, which tools they use, and where a mission goes wrong.
-AgentRadar is a desktop app that records events from your own agents and shows them live, on your
+Missionglass is a desktop app that records events from your own agents and shows them live, on your
 computer, without an account.
 
 ![Four agents with names and avatars around the goal of their mission. A message travels from Sherlock, the code reviewer, to Nova, the developer, with its text shown beside the line. An alert reports that Sherlock keeps sending the same message.](docs/images/mission.png)
@@ -43,20 +43,33 @@ pnpm package    # make an installer in apps/desktop/release
 ## Connect an agent
 
 ```ts
-import { AgentRadar } from '@agentradar/sdk';
+import { Missionglass } from 'missionglass';
 
-const radar = new AgentRadar({ capture: { messageContent: true } });
+const glass = new Missionglass({ capture: { messageContent: true } });
 
-await radar.startMission({ goal: 'Build an e-commerce application' });
-await radar.registerAgent({ id: 'architect', name: 'Architect', role: 'Plans the work' });
-await radar.message({ from: 'architect', to: 'developer', message: 'Please build the cart.' });
-await radar.completeMission();
-await radar.close();
+await glass.startMission({ goal: 'Build an e-commerce application' });
+await glass.registerAgent({ id: 'architect', name: 'Architect', role: 'Plans the work' });
+await glass.message({ from: 'architect', to: 'developer', message: 'Please build the cart.' });
+await glass.completeMission();
+await glass.close();
 ```
 
-The SDK comes with the app and is not on npm yet. See
-[Connect a Node.js agent](docs/user-guides/connect-node-agent.md), or send events
-[over HTTP](docs/architecture/event-protocol.md) from any language.
+Or in Python:
+
+```python
+from missionglass import Missionglass
+
+with Missionglass(capture_messages=True) as glass:
+    glass.start_mission("Build an e-commerce application")
+    glass.register_agent("architect", name="Architect", role="Plans the work")
+    glass.message("architect", "developer", "Please build the cart.")
+    glass.complete_mission()
+```
+
+Both SDKs come with the app and are not on npm or PyPI yet. See
+[Connect a Node.js agent](docs/user-guides/connect-node-agent.md) and
+[Connect a Python agent](docs/user-guides/connect-python-agent.md), or send events
+[over HTTP](docs/architecture/event-protocol.md) from any other language.
 
 ## What it cannot do
 

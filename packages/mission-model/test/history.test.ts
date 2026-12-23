@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
-import type { AgentRadarEvent, StoredEvent } from '@agentradar/event-protocol';
+import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol';
 import { buildAgentHistory } from '../src/index';
 
 let seq = 0;
-const event = (missionId: string, input: Partial<AgentRadarEvent>): StoredEvent => {
+const event = (missionId: string, input: Partial<MissionglassEvent>): StoredEvent => {
   const at = new Date(1_700_000_000_000 + ++seq * 1000).toISOString();
   return {
     schemaVersion: '1.0',
@@ -21,7 +21,7 @@ const say = (
   m: string,
   from: string,
   to: string,
-  type: AgentRadarEvent['eventType'] = 'agent.message.sent',
+  type: MissionglassEvent['eventType'] = 'agent.message.sent',
 ) => event(m, { eventType: type, agentId: from, receiverAgentId: to });
 const tool = (m: string, type: 'called' | 'completed', id: string, extra = {}) =>
   event(m, {

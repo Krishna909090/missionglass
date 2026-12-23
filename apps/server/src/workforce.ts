@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { idSchema } from '@agentradar/event-protocol';
-import { buildAgentHistory, byOccurrence } from '@agentradar/mission-model';
+import { idSchema } from '@missionglass/event-protocol';
+import { buildAgentHistory, byOccurrence } from '@missionglass/mission-model';
 import {
   assignMissionSchema,
   createAgentSchema,
@@ -13,8 +13,8 @@ import {
   type AgentProfile,
   type Project,
   type TeamMember,
-} from '@agentradar/shared';
-import type { Repository } from '@agentradar/storage';
+} from '@missionglass/shared';
+import type { Repository } from '@missionglass/storage';
 import type { Core } from './core';
 import { HttpError, parse } from './http';
 

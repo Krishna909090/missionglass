@@ -17,7 +17,7 @@ Goals, error messages and attributes are free text. If they could contain privat
 code sends. For attributes you can also set a list of allowed names.
 
 Identities and teams are text that you type: names, roles, descriptions, the model and tools you expect, and a
-reference to where instructions live. AgentRadar never reads that reference and never sends an identity to
+reference to where instructions live. Missionglass never reads that reference and never sends an identity to
 your agents. A picture you choose is cropped, scaled to 256 pixels and drawn again in the window before it is
 stored, which removes what the file carried besides the picture, such as the place a photo was taken.
 
@@ -35,13 +35,13 @@ secrets** and can replace harmless text. Treat it as a safety net.
 In a SQLite database that only your user account can read. It is **not encrypted**, so use disk encryption if
 others can access your computer. **Settings → Show data folder** opens its folder:
 
-| System  | Folder                                          |
-| ------- | ----------------------------------------------- |
-| macOS   | `~/Library/Application Support/AgentRadar/data` |
-| Windows | `%APPDATA%\AgentRadar\data`                     |
-| Linux   | `~/.config/AgentRadar/data`                     |
+| System  | Folder                                            |
+| ------- | ------------------------------------------------- |
+| macOS   | `~/Library/Application Support/Missionglass/data` |
+| Windows | `%APPDATA%\Missionglass\data`                     |
+| Linux   | `~/.config/Missionglass/data`                     |
 
-To back it up, quit AgentRadar and copy the folder. To restore, quit and copy it back.
+To back it up, quit Missionglass and copy the folder. To restore, quit and copy it back.
 
 ## Deleting
 
@@ -58,5 +58,5 @@ backups, system snapshots or exports are not affected, and an SSD may keep old b
 | Anything else     | Never                                        |
 
 There is no telemetry, account, update check or crash upload. The window's requests to other addresses are
-cancelled. The backend process opens none. Building AgentRadar from
+cancelled. The backend process opens none. Building Missionglass from
 source does download packages.

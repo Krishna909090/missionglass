@@ -1,0 +1,66 @@
+# missionglass
+
+Sends events from Python agents to [Missionglass](https://github.com/Krishna909090/missionglass), a desktop
+app that shows what your agents do. The app has to be running on the same machine. The package has no
+dependencies, is typed and needs Python 3.10 or later.
+
+```sh
+pip install missionglass
+```
+
+Create a project in the app and copy its three settings into a `.env` file. Keep that file out of source
+control.
+
+```python
+from missionglass import Missionglass
+
+# Environment variables with the same names win over the file.
+with Missionglass(env_file=".env", capture_messages=True) as glass:
+    glass.start_mission("Build an e-commerce application")
+    glass.register_agent("architect", name="Architecture agent", provider="anthropic")
+    glass.message("architect", "developer", "Please build the cart.")
+
+    with glass.tool("developer", "list_files", input={"path": "src"}) as call:
+        call.output = list_files("src")
+
+    glass.complete_mission()
+```
+
+Check a connection without sending an event: `missionglass-check`
+
+## Async code
+
+Recording only adds to a buffer that a background thread sends, so the same calls work in `async`
+functions, without `await`. Use `async with`, which delivers the last events without blocking the loop:
+
+```python
+async with Missionglass(env_file=".env") as glass:
+    glass.start_mission("Answer the ticket")
+    with glass.tool("support", "search", input=query) as call:
+        call.output = await search(query)
+    glass.complete_mission()
+```
+
+If several missions run at once, pass `mission_id` to each call. The default is the mission that started last.
+
+## What leaves your process
+
+- Message text, tool inputs and tool outputs are **off** until you turn them on with `capture_messages`,
+  `capture_tool_inputs` and `capture_tool_outputs`. The project in Missionglass has its own switches, and both
+  must be on for content to be stored.
+- When content is off, the package sends a fingerprint in its place: a hash keyed with a random value that
+  only exists in your process. It shows that two messages were equal, not what they said.
+- Mission goals, agent names, roles, tool names, attributes and **error messages** are always sent.
+  Do not put confidential data in them.
+- Recognisable secrets are replaced before sending. This is pattern matching and can miss some.
+- Dicts, lists, dataclasses and Pydantic models are sent as data. Any other object is only named by its type.
+
+## Failure behaviour
+
+Recording never raises into your agent and never waits for the network. If Missionglass is closed, up to
+`buffer_size` events (2000) are held while each batch is retried `max_retries` times (4), then dropped.
+`on_error` hears about every loss; without it, the `missionglass` logger gets a warning.
+
+Leaving the `with` block, or calling `glass.close()`, delivers what is left for up to `close_timeout` seconds (5).
+A program that ends without either tries for two seconds. In a forked process, events recorded before the
+fork are sent by the parent only.

@@ -1,9 +1,9 @@
-import type { LiveMessage } from '@agentradar/shared';
+import type { LiveMessage } from '@missionglass/shared';
 import type { BackendState, DesktopBridge } from '../../electron/bridge';
 
 declare global {
   interface Window {
-    agentRadar: DesktopBridge;
+    missionglass: DesktopBridge;
   }
 }
 
@@ -25,8 +25,8 @@ class Api {
   failure = '';
 
   start() {
-    window.agentRadar.onBackend((state) => this.setBackend(state));
-    void window.agentRadar.getBackend().then((state) => this.setBackend(state));
+    window.missionglass.onBackend((state) => this.setBackend(state));
+    void window.missionglass.getBackend().then((state) => this.setBackend(state));
   }
 
   onMessage = (listener: (message: LiveMessage) => void) => {

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { AgentRadarEvent, StoredEvent } from '@agentradar/event-protocol';
-import { DEFAULT_SETTINGS } from '@agentradar/shared';
+import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol';
+import { DEFAULT_SETTINGS } from '@missionglass/shared';
 import { evaluateEvents, evaluateTime } from '../src/index';
 
 const config = DEFAULT_SETTINGS.monitor;
 const START = Date.parse('2026-01-01T00:00:00Z');
 
-type Input = Partial<AgentRadarEvent> & Pick<AgentRadarEvent, 'eventType'> & { second?: number };
+type Input = Partial<MissionglassEvent> &
+  Pick<MissionglassEvent, 'eventType'> & { second?: number };
 const timeline = (inputs: Input[]): StoredEvent[] =>
   inputs.map(({ second, ...input }, i) => {
     const at = new Date(START + (second ?? i) * 1000).toISOString();

@@ -1,6 +1,6 @@
 import { m } from 'motion/react';
 import type { ReactNode } from 'react';
-import type { MissionStage, MissionView } from '@agentradar/mission-model';
+import type { MissionStage, MissionView } from '@missionglass/mission-model';
 import { formatDuration, plural } from '../../format';
 
 const MOST_STAGES = 5;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import type { MissionView } from '@agentradar/mission-model';
-import type { Alert } from '@agentradar/shared';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import type { MissionView } from '@missionglass/mission-model';
+import type { Alert } from '@missionglass/shared';
 import { AlertCard } from '../Alerts';
 import {
   describeEvent,

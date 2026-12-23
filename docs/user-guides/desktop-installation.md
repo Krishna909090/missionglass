@@ -2,22 +2,22 @@
 
 There is no public download yet. `pnpm package` in the source makes these files in `apps/desktop/release`.
 
-| System                 | File                             | Tested          |
-| ---------------------- | -------------------------------- | --------------- |
-| macOS on Apple Silicon | `AgentRadar-0.1.0-mac-arm64.dmg` | Yes             |
-| Windows                | `AgentRadar-0.1.0-win-x64.exe`   | App only, by CI |
-| Linux                  | `.AppImage` and `.deb`           | App only, by CI |
+| System                 | File                               | Tested          |
+| ---------------------- | ---------------------------------- | --------------- |
+| macOS on Apple Silicon | `Missionglass-0.1.0-mac-arm64.dmg` | Yes             |
+| Windows                | `Missionglass-0.1.0-win-x64.exe`   | App only, by CI |
+| Linux                  | `.AppImage` and `.deb`             | App only, by CI |
 
 "App only" means the packaged app passes its automated tests, but nobody has tried the installer.
 
 ## macOS
 
-1. Open the DMG and drag AgentRadar to Applications.
-2. Open AgentRadar. The app is not notarised, so macOS blocks a downloaded copy the first time.
+1. Open the DMG and drag Missionglass to Applications.
+2. Open Missionglass. The app is not notarised, so macOS blocks a downloaded copy the first time.
 3. Go to **System Settings → Privacy & Security** and choose **Open Anyway**. Do this only if you trust where
    the file came from.
 
-Closing the window keeps AgentRadar in the Dock, where it still receives events. Quit it to stop.
+Closing the window keeps Missionglass in the Dock, where it still receives events. Quit it to stop.
 
 ## Windows
 

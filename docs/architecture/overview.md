@@ -1,13 +1,13 @@
 # Architecture
 
-AgentRadar is one desktop app made of three processes, plus an SDK that runs inside your agents.
+Missionglass is one desktop app made of three processes, plus an SDK that runs inside your agents.
 
 ```mermaid
 flowchart LR
   subgraph yours [Your program]
     agents[Agents] --> sdk[SDK]
   end
-  subgraph app [AgentRadar desktop app]
+  subgraph app [Missionglass desktop app]
     main[Main process] -- starts and restarts --> backend[Backend process]
     ui[Window] -- API and WebSocket --> backend
     backend --> db[(SQLite file)]
@@ -49,11 +49,12 @@ puts it next to what `buildAgentHistory` reads from the events of that agent ove
 | `packages/monitoring-engine` | The alert rules, as pure functions                                      |
 | `packages/storage`           | The `Repository` interface and its SQLite version                       |
 | `packages/shared`            | Settings and API types used by the backend and the window               |
-| `packages/sdk-node`          | The Node.js SDK and the `agentradar-check` command                      |
+| `packages/sdk-node`          | The Node.js SDK and the `missionglass-check` command                    |
+| `packages/sdk-python`        | The Python SDK. It has its own copy of the redaction rules              |
 | `apps/server`                | The backend: API, ingestion, live updates and the demo                  |
 | `apps/desktop/electron`      | The desktop process: window, backend supervision, network block         |
 | `apps/desktop/renderer`      | The user interface                                                      |
-| `examples/node-multi-agent`  | Three real agents without a model                                       |
+| `examples/`                  | Three real agents without a model, in Node.js and in Python             |
 | `tests/e2e`                  | Tests that drive the desktop app                                        |
 
 ## Limits

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Project } from '@agentradar/shared';
+import type { Project } from '@missionglass/shared';
 import { api } from './api';
 import { useData } from './data';
 import { Dialog, ErrorText, useAction } from './ui';

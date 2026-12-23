@@ -27,7 +27,7 @@ jobs:
       - run: pnpm package
       - uses: actions/upload-artifact@v7
         with:
-          name: agentradar-${{ matrix.os }}
+          name: missionglass-${{ matrix.os }}
           if-no-files-found: error
           path: |
             apps/desktop/release/*.dmg

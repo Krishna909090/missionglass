@@ -3,7 +3,7 @@
 **Decision.** The network screen is animated, and every movement stands for an event:
 
 - An agent shows the state its last event reported. "Thinking" is a state of its own, which an integration
-  reports before it calls its model. AgentRadar never infers it.
+  reports before it calls its model. Missionglass never infers it.
 - A message is drawn once, travelling from sender to receiver, when its event is shown: on arrival while
   following a mission, and at its step during replay. Opening a mission or jumping to a position draws no
   message, because none was sent at that moment.

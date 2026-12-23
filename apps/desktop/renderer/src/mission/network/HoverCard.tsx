@@ -1,5 +1,5 @@
 import { m } from 'motion/react';
-import type { AgentView } from '@agentradar/mission-model';
+import type { AgentView } from '@missionglass/mission-model';
 import { formatCount } from '../../format';
 import { Ago, StateBadge } from '../../ui';
 import { ORB, type Place } from './geometry';

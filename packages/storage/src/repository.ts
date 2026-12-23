@@ -1,4 +1,4 @@
-import type { AgentRadarEvent, StoredEvent } from '@agentradar/event-protocol/core';
+import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol/core';
 import type {
   AgentDetails,
   AgentIdentity,
@@ -13,7 +13,7 @@ import type {
   ProjectSettings,
   SeenAgent,
   Team,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 
 export interface EventQuery {
   projectId: string;
@@ -64,7 +64,7 @@ export interface Repository {
   deleteProject(id: string): boolean;
 
   /** Returns the stored events; ones whose id was already known come back in `duplicates`. */
-  insertEvents(events: AgentRadarEvent[]): { stored: StoredEvent[]; duplicates: number };
+  insertEvents(events: MissionglassEvent[]): { stored: StoredEvent[]; duplicates: number };
   queryEvents(query: EventQuery): StoredEvent[];
   countEvents(projectId: string, missionId: string): number;
 

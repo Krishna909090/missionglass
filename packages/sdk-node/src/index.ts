@@ -6,7 +6,7 @@ import {
   redactValue,
   SCHEMA_VERSION,
   type AgentEventType,
-  type AgentRadarEvent,
+  type MissionglassEvent,
   type AgentState,
   type Attributes,
   type ContentField,
@@ -14,22 +14,22 @@ import {
   type Usage,
 } from './protocol';
 
-export type { AgentEventType, AgentRadarEvent, AgentState, Attributes, EventPayload, Usage };
+export type { AgentEventType, MissionglassEvent, AgentState, Attributes, EventPayload, Usage };
 
 export const DEFAULT_ENDPOINT = 'http://127.0.0.1:47318';
 
-export interface AgentRadarOptions {
-  /** Defaults to AGENTRADAR_ENDPOINT, then the desktop app's usual address. */
+export interface MissionglassOptions {
+  /** Defaults to MISSIONGLASS_ENDPOINT, then the desktop app's usual address. */
   endpoint?: string;
-  /** Defaults to AGENTRADAR_PROJECT_ID. */
+  /** Defaults to MISSIONGLASS_PROJECT_ID. */
   projectId?: string;
-  /** Defaults to AGENTRADAR_API_KEY. Keep it out of source code and browsers. */
+  /** Defaults to MISSIONGLASS_API_KEY. Keep it out of source code and browsers. */
   apiKey?: string;
   /** Everything is off by default: content stays in your process unless you turn it on. */
   capture?: { messageContent?: boolean; toolInputs?: boolean; toolOutputs?: boolean };
   /** Replace recognisable secrets before sending. On by default. */
   redactSecrets?: boolean;
-  /** Events held while AgentRadar is unreachable. New events are dropped once it is full. */
+  /** Events held while Missionglass is unreachable. New events are dropped once it is full. */
   bufferSize?: number;
   flushIntervalMs?: number;
   /** Time limit for one request. */
@@ -39,11 +39,11 @@ export interface AgentRadarOptions {
   /** The longest close() waits for undelivered events. */
   closeTimeoutMs?: number;
   /** Told about dropped or rejected events. The SDK never throws into your agent. */
-  onError?: (error: AgentRadarError) => void;
+  onError?: (error: MissionglassError) => void;
 }
 
-export class AgentRadarError extends Error {
-  override name = 'AgentRadarError';
+export class MissionglassError extends Error {
+  override name = 'MissionglassError';
   constructor(
     message: string,
     /** How many events were lost, 0 if none. */
@@ -74,7 +74,7 @@ export interface AgentInput {
 
 /** An event to record. Anything left out is filled in: id, time, project and current mission. */
 export type TrackInput = Omit<
-  AgentRadarEvent,
+  MissionglassEvent,
   'schemaVersion' | 'eventId' | 'occurredAt' | 'projectId' | 'missionId'
 > & { missionId?: string; eventId?: string; occurredAt?: string | Date };
 
@@ -115,14 +115,14 @@ type SendOutcome =
   | { kind: 'retry'; reason: string; afterMs?: number }
   | { kind: 'refused'; reason: string };
 
-export class AgentRadar {
+export class Missionglass {
   readonly projectId: string;
   readonly endpoint: string;
   private readonly apiKey: string;
   private readonly capture: Record<ContentField, boolean>;
   private readonly options: Required<
     Pick<
-      AgentRadarOptions,
+      MissionglassOptions,
       | 'redactSecrets'
       | 'bufferSize'
       | 'flushIntervalMs'
@@ -131,7 +131,7 @@ export class AgentRadar {
       | 'closeTimeoutMs'
     >
   >;
-  private readonly onError: (error: AgentRadarError) => void;
+  private readonly onError: (error: MissionglassError) => void;
   /** Random per process, so fingerprints cannot be matched against guessed text. */
   private readonly salt = randomBytes(32);
   private buffer: string[] = [];
@@ -142,18 +142,18 @@ export class AgentRadar {
   private abandoned = false;
   private overflow = 0;
 
-  constructor(options: AgentRadarOptions = {}) {
+  constructor(options: MissionglassOptions = {}) {
     // `||` on purpose: an empty line in .env means the value is missing.
-    const projectId = options.projectId || process.env.AGENTRADAR_PROJECT_ID;
-    const apiKey = options.apiKey || process.env.AGENTRADAR_API_KEY;
-    if (!projectId) throw new AgentRadarError('Set projectId or AGENTRADAR_PROJECT_ID');
-    if (!apiKey) throw new AgentRadarError('Set apiKey or AGENTRADAR_API_KEY');
-    const endpoint = options.endpoint || process.env.AGENTRADAR_ENDPOINT || DEFAULT_ENDPOINT;
+    const projectId = options.projectId || process.env.MISSIONGLASS_PROJECT_ID;
+    const apiKey = options.apiKey || process.env.MISSIONGLASS_API_KEY;
+    if (!projectId) throw new MissionglassError('Set projectId or MISSIONGLASS_PROJECT_ID');
+    if (!apiKey) throw new MissionglassError('Set apiKey or MISSIONGLASS_API_KEY');
+    const endpoint = options.endpoint || process.env.MISSIONGLASS_ENDPOINT || DEFAULT_ENDPOINT;
     if (!URL.canParse(endpoint))
-      throw new AgentRadarError(`AGENTRADAR_ENDPOINT is not a web address: "${endpoint}"`);
+      throw new MissionglassError(`MISSIONGLASS_ENDPOINT is not a web address: "${endpoint}"`);
     const url = new URL(endpoint);
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK.has(url.hostname)))
-      throw new AgentRadarError('Use https for an endpoint that is not on this machine');
+      throw new MissionglassError('Use https for an endpoint that is not on this machine');
     this.endpoint = url.origin;
     this.projectId = projectId;
     this.apiKey = apiKey;
@@ -170,7 +170,7 @@ export class AgentRadar {
       maxRetries: options.maxRetries ?? 4,
       closeTimeoutMs: options.closeTimeoutMs ?? 5000,
     };
-    this.onError = options.onError ?? ((error) => console.warn(`[agentradar] ${error.message}`));
+    this.onError = options.onError ?? ((error) => console.warn(`[missionglass] ${error.message}`));
   }
 
   /** Starts a mission and makes it the default for later events. Returns its id. */
@@ -286,14 +286,14 @@ export class AgentRadar {
    */
   async track(input: TrackInput): Promise<string | null> {
     try {
-      if (this.closed) throw new AgentRadarError('Event dropped: this client is closed', 1);
+      if (this.closed) throw new MissionglassError('Event dropped: this client is closed', 1);
       const missionId = input.missionId ?? this.currentMission;
       if (!missionId)
-        throw new AgentRadarError('Event dropped: call startMission first or pass missionId', 1);
+        throw new MissionglassError('Event dropped: call startMission first or pass missionId', 1);
       if (this.buffer.length >= this.options.bufferSize) {
         if (this.overflow++ === 0)
-          throw new AgentRadarError(
-            `Buffer is full (${this.options.bufferSize} events). Dropping new events until AgentRadar can be reached`,
+          throw new MissionglassError(
+            `Buffer is full (${this.options.bufferSize} events). Dropping new events until Missionglass can be reached`,
             1,
           );
         return null;
@@ -304,9 +304,9 @@ export class AgentRadar {
       return event.eventId;
     } catch (error) {
       this.report(
-        error instanceof AgentRadarError
+        error instanceof MissionglassError
           ? error
-          : new AgentRadarError(`Event dropped: ${describeError(error).message}`, 1),
+          : new MissionglassError(`Event dropped: ${describeError(error).message}`, 1),
       );
       return null;
     }
@@ -318,14 +318,17 @@ export class AgentRadar {
     try {
       response = await this.request('/v1/ping');
     } catch {
-      throw new AgentRadarError(`Cannot reach AgentRadar at ${this.endpoint}. Is the app open?`);
+      throw new MissionglassError(
+        `Cannot reach Missionglass at ${this.endpoint}. Is the app open?`,
+      );
     }
-    if (response.status === 401) throw new AgentRadarError('AgentRadar does not know this API key');
+    if (response.status === 401)
+      throw new MissionglassError('Missionglass does not know this API key');
     if (!response.ok)
-      throw new AgentRadarError(`AgentRadar answered with status ${response.status}`);
+      throw new MissionglassError(`Missionglass answered with status ${response.status}`);
     const result = (await response.json()) as PingResult;
     if (result.projectId !== this.projectId)
-      throw new AgentRadarError(
+      throw new MissionglassError(
         `This key belongs to project "${result.projectId}", not "${this.projectId}"`,
       );
     return result;
@@ -350,7 +353,7 @@ export class AgentRadar {
           this.abandoned = true;
           if (this.buffer.length > 0)
             this.report(
-              new AgentRadarError(
+              new MissionglassError(
                 `Closed with ${this.buffer.length} events undelivered`,
                 this.buffer.length,
               ),
@@ -376,9 +379,9 @@ export class AgentRadar {
     });
   }
 
-  private prepare(input: TrackInput, missionId: string): AgentRadarEvent {
+  private prepare(input: TrackInput, missionId: string): MissionglassEvent {
     const occurredAt = input.occurredAt ? new Date(input.occurredAt) : new Date();
-    const event: AgentRadarEvent = {
+    const event: MissionglassEvent = {
       ...input,
       schemaVersion: SCHEMA_VERSION,
       eventId: input.eventId ?? randomUUID(),
@@ -483,10 +486,10 @@ export class AgentRadar {
       const failure = await this.deliver(`{"events":[${batch.join(',')}]}`);
       if (this.abandoned) return;
       this.buffer.splice(0, size);
-      if (failure) this.report(new AgentRadarError(`${size} events dropped: ${failure}`, size));
+      if (failure) this.report(new MissionglassError(`${size} events dropped: ${failure}`, size));
       if (this.overflow > 0) {
         this.report(
-          new AgentRadarError(
+          new MissionglassError(
             `${this.overflow} events were dropped while the buffer was full`,
             this.overflow - 1,
           ),
@@ -515,17 +518,17 @@ export class AgentRadar {
         const seconds = Number(response.headers.get('retry-after'));
         return {
           kind: 'retry',
-          reason: 'AgentRadar is receiving too many requests',
+          reason: 'Missionglass is receiving too many requests',
           ...(seconds > 0 && { afterMs: Math.min(seconds, 60) * 1000 }),
         };
       }
       if (response.status >= 500)
-        return { kind: 'retry', reason: `AgentRadar answered with status ${response.status}` };
+        return { kind: 'retry', reason: `Missionglass answered with status ${response.status}` };
       if (response.status === 202 || response.status === 422) {
         const { rejected } = (await response.json()) as { rejected?: { errors: string[] }[] };
         if (rejected?.length)
           this.report(
-            new AgentRadarError(
+            new MissionglassError(
               `${rejected.length} events rejected: ${rejected[0]!.errors.join('; ')}`,
               rejected.length,
             ),
@@ -537,11 +540,11 @@ export class AgentRadar {
         kind: 'refused',
         reason:
           response.status === 401
-            ? 'AgentRadar does not know this API key'
-            : `AgentRadar answered with status ${response.status}`,
+            ? 'Missionglass does not know this API key'
+            : `Missionglass answered with status ${response.status}`,
       };
     } catch {
-      return { kind: 'retry', reason: `cannot reach AgentRadar at ${this.endpoint}` };
+      return { kind: 'retry', reason: `cannot reach Missionglass at ${this.endpoint}` };
     }
   }
 
@@ -559,7 +562,7 @@ export class AgentRadar {
     });
   }
 
-  private report(error: AgentRadarError) {
+  private report(error: MissionglassError) {
     try {
       this.onError(error);
     } catch {

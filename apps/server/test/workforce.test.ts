@@ -8,7 +8,7 @@ import type {
   CollaborationPair,
   MissionSummary,
   Team,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { event, harness } from './helpers';
 
 let h: Awaited<ReturnType<typeof harness>>;

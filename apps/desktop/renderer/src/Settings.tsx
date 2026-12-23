@@ -5,7 +5,7 @@ import type {
   MonitorConfig,
   ServerStatus,
   UpdateProject,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { api, paths } from './api';
 import { useData } from './data';
 import { formatBytes, formatCount, formatFull } from './format';
@@ -130,8 +130,8 @@ export function Settings() {
               <option value="">Until I delete them</option>
             </select>
             <p className="hint">
-              A shorter period deletes older events immediately. After that, AgentRadar checks every
-              hour while it is open.
+              A shorter period deletes older events immediately. After that, Missionglass checks
+              every hour while it is open.
             </p>
           </Section>
 
@@ -230,7 +230,7 @@ function AppSettings() {
           </dl>
         )}
         <div className="actions start">
-          <button type="button" onClick={() => void window.agentRadar.showDataFolder()}>
+          <button type="button" onClick={() => void window.missionglass.showDataFolder()}>
             Show data folder
           </button>
         </div>
@@ -238,7 +238,7 @@ function AppSettings() {
 
       <Section title="Network">
         <p>
-          AgentRadar contacts nothing on the internet: no accounts, analytics, crash reports or
+          Missionglass contacts nothing on the internet: no accounts, analytics, crash reports or
           update checks. The window is blocked from any address other than this computer.
         </p>
       </Section>
@@ -261,7 +261,7 @@ function AppSettings() {
         <p>Removes every project, mission, event, alert and note, and this list of actions.</p>
         <DangerButton
           label="Delete all data"
-          title="Delete all AgentRadar data?"
+          title="Delete all Missionglass data?"
           explanation="This permanently deletes every project on this computer. It cannot be undone."
           action={() => api.request('DELETE', '/api/data')}
         />

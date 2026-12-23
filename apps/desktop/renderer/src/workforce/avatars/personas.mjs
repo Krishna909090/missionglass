@@ -1,4 +1,4 @@
-// Personas — abstract head-and-shoulders portraits for AgentRadar agents.
+// Personas — abstract head-and-shoulders portraits for Missionglass agents.
 // Pure ES module: no imports, no DOM, no network. All variation is derived from the seed.
 
 export const TITLE = 'Personas';

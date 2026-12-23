@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import type { AgentRadarEvent, StoredEvent } from '@agentradar/event-protocol';
+import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol';
 import { buildMissionView, byOccurrence } from '../src/index';
 
-const event = (seq: number, input: Partial<AgentRadarEvent>): StoredEvent => {
+const event = (seq: number, input: Partial<MissionglassEvent>): StoredEvent => {
   const at = new Date(1_700_000_000_000 + seq * 1000).toISOString();
   return {
     schemaVersion: '1.0',
@@ -70,7 +70,7 @@ it('orders late arrivals by when they happened', () => {
 const named = (names: string[]) => names.join(' ');
 const step = (seq: number, agentId: string, to?: string, type = 'agent.message.sent') =>
   event(seq, {
-    eventType: type as AgentRadarEvent['eventType'],
+    eventType: type as MissionglassEvent['eventType'],
     agentId,
     ...(to && { receiverAgentId: to }),
   });
@@ -118,7 +118,7 @@ it('has no stage before anyone acts', () =>
 it('knows which tool is running only while a call is open', () => {
   const call = (seq: number, type: string, toolCallId: string, toolName: string) =>
     event(seq, {
-      eventType: type as AgentRadarEvent['eventType'],
+      eventType: type as MissionglassEvent['eventType'],
       agentId: 'a',
       payload: { toolCallId, toolName },
     });

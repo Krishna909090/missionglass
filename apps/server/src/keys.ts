@@ -6,7 +6,7 @@ export function hashKey(secret: string): string {
 }
 
 export function newProjectKey(): { secret: string; hash: string; prefix: string } {
-  const secret = `ark_${randomBytes(32).toString('base64url')}`;
+  const secret = `mgk_${randomBytes(32).toString('base64url')}`;
   return { secret, hash: hashKey(secret), prefix: secret.slice(0, 8) };
 }
 

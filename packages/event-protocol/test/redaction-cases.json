@@ -1,0 +1,124 @@
+[
+  {
+    "name": "an api key",
+    "input": "use sk-ant-api03-abcdefghijklmnop1234 now",
+    "output": "use [REDACTED:api-key] now",
+    "count": 1
+  },
+  {
+    "name": "a Missionglass key",
+    "input": "mgk_abcdefghijklmnopqrstuvwxyz",
+    "output": "[REDACTED:missionglass-key]",
+    "count": 1
+  },
+  {
+    "name": "a key from before the rename",
+    "input": "ark_abcdefghijklmnopqrstuvwxyz",
+    "output": "[REDACTED:missionglass-key]",
+    "count": 1
+  },
+  {
+    "name": "GitHub tokens",
+    "input": "ghp_abcdefghijklmnopqrstuvwxyz0123456789, github_pat_abcdefghijklmnopqrst1",
+    "output": "[REDACTED:github-token], [REDACTED:github-token]",
+    "count": 2
+  },
+  {
+    "name": "an AWS key",
+    "input": "id AKIAIOSFODNN7EXAMPLE.",
+    "output": "id [REDACTED:aws-key].",
+    "count": 1
+  },
+  {
+    "name": "a Google key",
+    "input": "AIzaabcdefghijklmnopqrstuvwxyz0123456",
+    "output": "[REDACTED:google-key]",
+    "count": 1
+  },
+  {
+    "name": "a Slack token",
+    "input": "xoxb-1234567890-abc",
+    "output": "[REDACTED:slack-token]",
+    "count": 1
+  },
+  {
+    "name": "a JSON web token",
+    "input": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dozjgNryP4J3jVmN",
+    "output": "[REDACTED:jwt]",
+    "count": 1
+  },
+  {
+    "name": "a private key",
+    "input": "a\n-----BEGIN RSA PRIVATE KEY-----\nMIIE\n-----END RSA PRIVATE KEY-----\nb",
+    "output": "a\n[REDACTED:private-key]\nb",
+    "count": 1
+  },
+  {
+    "name": "a private key that was cut off",
+    "input": "-----BEGIN PRIVATE KEY-----\nMIIE\nabc\n",
+    "output": "[REDACTED:private-key]",
+    "count": 1
+  },
+  {
+    "name": "a bearer header",
+    "input": "Authorization: bearer abcdef1234567890==",
+    "output": "Authorization: bearer [REDACTED:credential]",
+    "count": 1
+  },
+  {
+    "name": "a password in an address",
+    "input": "postgres://admin:s3cretpw@db.local/x",
+    "output": "postgres://[REDACTED:credential]@db.local/x",
+    "count": 1
+  },
+  {
+    "name": "assignments",
+    "input": "password=hunter2hunter2 DB_PASSWORD: \"correcthorse\"",
+    "output": "password=[REDACTED:credential] DB_PASSWORD: \"[REDACTED:credential]\"",
+    "count": 2
+  },
+  {
+    "name": "an assignment only once",
+    "input": "api_key=sk-abcdefghijklmnopqrst",
+    "output": "api_key=[REDACTED:api-key]",
+    "count": 1
+  },
+  {
+    "name": "a key after a letter with an accent",
+    "input": "clésk-abcdefghijklmnopqrst",
+    "output": "clé[REDACTED:api-key]",
+    "count": 1
+  },
+  {
+    "name": "nothing in ordinary text",
+    "input": "Used 1204 tokens: the token budget is fine. Ask sk-8 about 1234567890123.",
+    "output": "Used 1204 tokens: the token budget is fine. Ask sk-8 about 1234567890123.",
+    "count": 0
+  },
+  {
+    "name": "values under sensitive names",
+    "input": {
+      "headers": { "authorization": "abc", "x-id": "1" },
+      "dbPassword": "x",
+      "client_secret": "",
+      "inputTokens": 5,
+      "token": 7,
+      "list": ["sk-abcdefghijklmnopqrst", null, true]
+    },
+    "output": {
+      "headers": { "authorization": "[REDACTED:credential]", "x-id": "1" },
+      "dbPassword": "[REDACTED:credential]",
+      "client_secret": "",
+      "inputTokens": 5,
+      "token": 7,
+      "list": ["[REDACTED:api-key]", null, true]
+    },
+    "count": 3
+  },
+  {
+    "name": "nothing deeper than the limit",
+    "input": [[[[[[[[[[[["kept", ["cut"]]]]]]]]]]]]],
+    "output": [[[[[[[[[[[["kept", "[TRUNCATED:depth]"]]]]]]]]]]]],
+    "count": 0
+  }
+]

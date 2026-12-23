@@ -1,5 +1,5 @@
-import type { AgentState } from '@agentradar/event-protocol/core';
-import type { AgentAvatar } from '@agentradar/shared';
+import type { AgentState } from '@missionglass/event-protocol/core';
+import type { AgentAvatar } from '@missionglass/shared';
 import { avatarUrl } from './avatars';
 
 /** Two characters for an agent without an identity. */

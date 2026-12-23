@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildMissionView, type AgentView } from '@agentradar/mission-model';
-import type { CollaborationPair } from '@agentradar/shared';
+import { buildMissionView, type AgentView } from '@missionglass/mission-model';
+import type { CollaborationPair } from '@missionglass/shared';
 import { paths, api } from '../api';
 import { MAX_EVENTS, useData, useMissionEvents, useNow, useProjectAgents } from '../data';
 import { formatCount, formatDuration, missionTitle, plural } from '../format';

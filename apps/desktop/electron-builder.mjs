@@ -1,15 +1,27 @@
 // Playwright drives the app through the inspector, which release builds switch off.
-const forTests = process.env.AGENTRADAR_TEST_BUILD === '1';
+const forTests = process.env.MISSIONGLASS_TEST_BUILD === '1';
 
 /** @type {import('electron-builder').Configuration} */
 export default {
-  appId: 'dev.agentradar.desktop',
-  productName: 'AgentRadar',
+  appId: 'dev.missionglass.desktop',
+  productName: 'Missionglass',
   directories: { output: forTests ? 'release/test' : 'release', buildResources: 'build-resources' },
   // Everything is bundled into dist, so no node_modules are shipped.
   files: ['dist/**/*', '!dist/THIRD_PARTY_LICENSES.txt', 'package.json', '!node_modules'],
   extraResources: [
     { from: '../../packages/sdk-node/dist-pack', to: 'sdk', filter: ['*.tgz'] },
+    {
+      from: '../../packages/sdk-python',
+      to: 'sdk-python',
+      filter: [
+        'pyproject.toml',
+        'README.md',
+        'LICENSE',
+        'NOTICE',
+        'src/**/*.py',
+        'src/**/py.typed',
+      ],
+    },
     { from: '../../LICENSE', to: 'LICENSE.txt' },
     { from: '../../NOTICE', to: 'NOTICE.txt' },
     { from: 'dist/THIRD_PARTY_LICENSES.txt', to: 'THIRD_PARTY_LICENSES.txt' },
@@ -33,9 +45,9 @@ export default {
   win: { target: ['nsis'] },
   nsis: { oneClick: true, perMachine: false },
   linux: {
-    executableName: 'agentradar',
+    executableName: 'missionglass',
     target: ['AppImage', 'deb'],
     category: 'Development',
-    maintainer: 'AgentRadar contributors',
+    maintainer: 'Missionglass contributors',
   },
 };

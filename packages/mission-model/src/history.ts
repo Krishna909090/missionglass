@@ -1,4 +1,4 @@
-import type { AgentState, StoredEvent } from '@agentradar/event-protocol/core';
+import type { AgentState, StoredEvent } from '@missionglass/event-protocol/core';
 import { messageDirection, stateFromEvent } from './index';
 
 /** What one agent did in one mission. */

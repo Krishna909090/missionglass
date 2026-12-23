@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { AgentRadarEvent } from '@agentradar/event-protocol';
-import type { Project, UpdateProject } from '@agentradar/shared';
+import type { MissionglassEvent } from '@missionglass/event-protocol';
+import type { Project, UpdateProject } from '@missionglass/shared';
 import { startServer, type RunningServer, type ServerOptions } from '../src/index';
 
-export const ORIGIN = 'app://agentradar';
+export const ORIGIN = 'app://missionglass';
 export const TOKEN = 't'.repeat(40);
 
 export async function harness(options: Partial<ServerOptions> = {}) {
@@ -53,8 +53,8 @@ export async function harness(options: Partial<ServerOptions> = {}) {
 
 export const event = (
   projectId: string,
-  input: Partial<AgentRadarEvent> = {},
-): AgentRadarEvent => ({
+  input: Partial<MissionglassEvent> = {},
+): MissionglassEvent => ({
   schemaVersion: '1.0',
   eventId: randomUUID(),
   eventType: 'agent.message.sent',

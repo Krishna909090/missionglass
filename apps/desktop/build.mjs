@@ -34,7 +34,7 @@ if (dev) {
   await ui.listen();
   const app = spawn(electron, ['.', ...process.argv.slice(2).filter((arg) => arg !== '--dev')], {
     stdio: 'inherit',
-    env: { ...process.env, AGENTRADAR_DEV_URL: 'http://127.0.0.1:5173/' },
+    env: { ...process.env, MISSIONGLASS_DEV_URL: 'http://127.0.0.1:5173/' },
   });
   app.on('exit', async (code) => {
     await Promise.all([context.dispose(), ui.close()]);

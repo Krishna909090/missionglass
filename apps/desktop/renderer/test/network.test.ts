@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AgentRadarEvent, StoredEvent } from '@agentradar/event-protocol/core';
+import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol/core';
 import { advance, freshEvents, land, startFlow } from '../src/mission/network/flow';
 import {
   boundsOf,
@@ -146,7 +146,7 @@ describe('ring', () => {
   });
 });
 
-const event = (n: number, input: Partial<AgentRadarEvent> = {}): StoredEvent => ({
+const event = (n: number, input: Partial<MissionglassEvent> = {}): StoredEvent => ({
   schemaVersion: '1.0',
   eventId: `e${n}`,
   eventType: 'agent.message.sent',

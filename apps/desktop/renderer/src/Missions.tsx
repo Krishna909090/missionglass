@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { MissionSummary } from '@agentradar/shared';
+import type { MissionSummary } from '@missionglass/shared';
 import { useData, useNow } from './data';
 import { formatCount, formatDuration, formatFull, missionTitle } from './format';
 import { Empty, Segments, StateBadge } from './ui';

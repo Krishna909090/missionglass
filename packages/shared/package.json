@@ -1,5 +1,5 @@
 {
-  "name": "@agentradar/shared",
+  "name": "@missionglass/shared",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "private": true,
@@ -8,8 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@agentradar/event-protocol": "workspace:*",
-    "@agentradar/mission-model": "workspace:*",
+    "@missionglass/event-protocol": "workspace:*",
+    "@missionglass/mission-model": "workspace:*",
     "zod": "4.6.7"
   }
 }

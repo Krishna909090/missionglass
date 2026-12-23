@@ -5,7 +5,7 @@ import {
   CONTENT_FIELDS,
   LIMITS,
   SCHEMA_VERSION,
-  type AgentRadarEvent,
+  type MissionglassEvent,
 } from './core';
 
 export const idSchema = z
@@ -121,12 +121,12 @@ export const eventSchema = z
   });
 
 export type ParseResult =
-  { ok: true; event: AgentRadarEvent } | { ok: false; eventId?: string; errors: string[] };
+  { ok: true; event: MissionglassEvent } | { ok: false; eventId?: string; errors: string[] };
 
 /** Validates one untrusted event. Errors name the field, never echo its value. */
 export function parseEvent(input: unknown): ParseResult {
   const result = eventSchema.safeParse(input);
-  if (result.success) return { ok: true, event: result.data as AgentRadarEvent };
+  if (result.success) return { ok: true, event: result.data as MissionglassEvent };
   const id = idSchema.safeParse((input as { eventId?: unknown } | null)?.eventId);
   return {
     ok: false,

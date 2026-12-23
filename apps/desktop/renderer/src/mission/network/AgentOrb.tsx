@@ -1,7 +1,7 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
 import { m } from 'motion/react';
 import { memo } from 'react';
-import type { AgentState } from '@agentradar/event-protocol/core';
+import type { AgentState } from '@missionglass/event-protocol/core';
 import { STATE_LABELS } from '../../ui';
 import type { Place } from './geometry';
 

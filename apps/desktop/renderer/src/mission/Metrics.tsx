@@ -1,4 +1,4 @@
-import type { MissionView } from '@agentradar/mission-model';
+import type { MissionView } from '@missionglass/mission-model';
 import { formatCount, formatDuration, NOT_REPORTED } from '../format';
 
 const optional = (value: number | null, format: (n: number) => string) =>
@@ -45,7 +45,7 @@ export function Metrics({ view }: { view: MissionView }) {
         </table>
       </div>
       <p className="hint">
-        These are sums of what the agents reported. AgentRadar does not estimate tokens or prices.
+        These are sums of what the agents reported. Missionglass does not estimate tokens or prices.
         {view.costSources.length > 0 && ` Price source: ${view.costSources.join(', ')}.`}
       </p>
     </div>

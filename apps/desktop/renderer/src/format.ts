@@ -1,5 +1,9 @@
-import type { AgentRadarEvent, ContentField, StoredEvent } from '@agentradar/event-protocol/core';
-import type { MissionSummary } from '@agentradar/shared';
+import type {
+  MissionglassEvent,
+  ContentField,
+  StoredEvent,
+} from '@missionglass/event-protocol/core';
+import type { MissionSummary } from '@missionglass/shared';
 
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 const full = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -55,13 +59,13 @@ const FIELD_NAMES: Record<ContentField, string> = {
 export const fieldName = (field: ContentField) => FIELD_NAMES[field];
 
 export type EventKind = 'message' | 'tool' | 'state' | 'mission';
-export function eventKind(event: AgentRadarEvent): EventKind {
+export function eventKind(event: MissionglassEvent): EventKind {
   if (event.eventType.startsWith('mission.')) return 'mission';
   if (event.eventType.startsWith('agent.message.') || event.eventType === 'agent.handoff')
     return 'message';
   return event.eventType.startsWith('agent.tool.') ? 'tool' : 'state';
 }
-export const isError = (event: AgentRadarEvent) =>
+export const isError = (event: MissionglassEvent) =>
   event.payload?.error !== undefined ||
   event.eventType === 'agent.failed' ||
   event.eventType === 'mission.failed';

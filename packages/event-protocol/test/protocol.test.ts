@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS, normaliseForFingerprint, parseEvent, redactText, redactValue } from '../src/index';
+import redactionCases from './redaction-cases.json' with { type: 'json' };
 
 const base = {
   schemaVersion: '1.0',
@@ -54,6 +55,12 @@ describe('parseEvent', () => {
 });
 
 describe('redaction', () => {
+  // The Python SDK is tested against the same cases.
+  it.each(redactionCases)('replaces $name', ({ input, output, count }) => {
+    const secretsOnly = { secrets: true, emails: false, phones: false, cards: false };
+    expect(redactValue(input, secretsOnly)).toEqual({ value: output, count });
+  });
+
   it.each([
     'sk-ant-api03-abcdefghijklmnop1234',
     'ghp_abcdefghijklmnopqrstuvwxyz0123456789',

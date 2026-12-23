@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import type { AgentListing, AgentProfile, MissionSummary } from '@agentradar/shared';
+import type { AgentListing, AgentProfile, MissionSummary } from '@missionglass/shared';
 import { api, paths } from '../api';
 import { useData, useProjectAgents } from '../data';
 import {
@@ -208,7 +208,7 @@ export function Profile({ projectId, agentId }: { projectId: string; agentId: st
 
         <Panel
           title="Configuration"
-          note="Left: what was declared here. Right: what the runtime reported in its events. AgentRadar sets neither."
+          note="Left: what was declared here. Right: what the runtime reported in its events. Missionglass sets neither."
         >
           <table className="compare">
             <thead>
@@ -243,7 +243,7 @@ export function Profile({ projectId, agentId }: { projectId: string; agentId: st
                 <th>Instructions</th>
                 <td>{identity?.instructionsRef || <Missing text="Not declared" />}</td>
                 <td>
-                  <Missing text="Never read by AgentRadar" />
+                  <Missing text="Never read by Missionglass" />
                 </td>
               </tr>
             </tbody>

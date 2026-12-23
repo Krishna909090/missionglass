@@ -1,13 +1,13 @@
 # Agents and teams
 
 An identity gives an agent a name, an avatar and a description. It is for the people who watch the agents:
-AgentRadar does not configure, start or control an agent, and nothing you write here is sent to it.
+Missionglass does not configure, start or control an agent, and nothing you write here is sent to it.
 
 ## Give an agent an identity
 
 1. Open **Agents** and choose **Create agent**.
 2. Type a name. The **Agent ID** has to be the id your agent sends with its events, for example the `id` in
-   `radar.registerAgent({ id: 'nova' })`. That is how the identity and the events find each other.
+   `glass.registerAgent({ id: 'nova' })`. That is how the identity and the events find each other.
 3. Choose an avatar: a symbol or a persona in one of twelve colours, or your own picture.
 4. Add what helps: role, department, personality, responsibilities, what it should not do, mission types, and
    the provider, model, framework and tools you expect it to use.
@@ -31,7 +31,7 @@ You can create an identity before the agent has ever run. It then says "Not seen
 
 - **Differs** marks a provider, model or framework that is not what you declared.
 - **Not on the declared list** marks a tool that was used although you listed other tools. Nothing is blocked.
-- **Not reported** means the agent never sent that value. AgentRadar does not estimate tokens, prices or times.
+- **Not reported** means the agent never sent that value. Missionglass does not estimate tokens, prices or times.
 - **Depends on** counts the times another agent wrote back after this one had written to it.
 - A profile reads the newest 20,000 events of an agent. It says so when older ones are left out.
 
@@ -48,7 +48,7 @@ it. Only agents with an identity can join. A team card shows its members and, un
 team**, how often they wrote and handed work to each other.
 
 To label a mission with the team that was responsible, open the mission and choose the team next to its
-status. The label is for people. AgentRadar does not assign or route work.
+status. The label is for people. Missionglass does not assign or route work.
 
 ## The demo
 

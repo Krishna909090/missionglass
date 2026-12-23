@@ -1,5 +1,5 @@
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import type { AlertCandidate, MissionAgent, MonitorConfig } from '@agentradar/shared';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import type { AlertCandidate, MissionAgent, MonitorConfig } from '@missionglass/shared';
 
 /** Evidence lists are capped so a runaway loop cannot grow an alert without bound. */
 const MAX_EVIDENCE = 20;
@@ -231,7 +231,7 @@ export function evaluateEvents(
 
 export interface TimeCheckInput {
   startedAt: string;
-  /** When AgentRadar last received something, on this machine's clock. */
+  /** When Missionglass last received something, on this machine's clock. */
   lastReceivedAt: string;
   agents: readonly MissionAgent[];
 }

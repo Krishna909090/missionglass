@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Project, ServerStatus } from '@agentradar/shared';
+import type { Project, ServerStatus } from '@missionglass/shared';
 import { api, paths } from './api';
 import { useData } from './data';
 import { Ago, Code, DangerButton, Empty, ErrorText, Segments } from './ui';
@@ -10,7 +10,7 @@ export function Connect() {
   const { project, freshKeys, keepKey, refresh, go } = useData();
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useState<'node' | 'http'>('node');
+  const [language, setLanguage] = useState<'node' | 'python' | 'http'>('node');
   useEffect(() => {
     api.get<ServerStatus>('/api/status').then(setStatus, (e: Error) => setError(e.message));
   }, []);
@@ -33,18 +33,18 @@ export function Connect() {
     );
 
   const key = freshKeys[project.id];
-  const { endpoint, sdkPackage } = status;
+  const { endpoint, sdkPackage, pythonPackage } = status;
   const environment = [
-    `AGENTRADAR_ENDPOINT=${endpoint}`,
-    `AGENTRADAR_PROJECT_ID=${project.id}`,
-    `AGENTRADAR_API_KEY=${key ?? KEY_PLACEHOLDER}`,
+    `MISSIONGLASS_ENDPOINT=${endpoint}`,
+    `MISSIONGLASS_PROJECT_ID=${project.id}`,
+    `MISSIONGLASS_API_KEY=${key ?? KEY_PLACEHOLDER}`,
   ].join('\n');
 
   return (
     <div className="page narrow">
       <header>
         <h1>Connect agents</h1>
-        <p>Your code sends the events. AgentRadar cannot see an agent you have not connected.</p>
+        <p>Your code sends the events. Missionglass cannot see an agent you have not connected.</p>
       </header>
       <ConnectionStatus project={project} />
       <Segments
@@ -53,6 +53,7 @@ export function Connect() {
         onChange={setLanguage}
         options={[
           ['node', 'Node.js or TypeScript'],
+          ['python', 'Python'],
           ['http', 'Any language over HTTP'],
         ]}
       />
@@ -62,7 +63,7 @@ export function Connect() {
           <h2>Set the project key</h2>
           {key ? (
             <p>
-              Copy this now. The key is shown only until you close AgentRadar, because only a hash
+              Copy this now. The key is shown only until you close Missionglass, because only a hash
               of it is stored. Keep it out of source control.
             </p>
           ) : (
@@ -88,6 +89,8 @@ export function Connect() {
         </li>
         {language === 'node' ? (
           <NodeSteps project={project} sdkPackage={sdkPackage} />
+        ) : language === 'python' ? (
+          <PythonSteps project={project} sdkPackage={pythonPackage} />
         ) : (
           <li>
             <h2>Send events</h2>
@@ -139,53 +142,116 @@ function NodeSteps({ project, sdkPackage }: { project: Project; sdkPackage: stri
           </>
         ) : (
           <p>
-            This build does not include the SDK package. Run “pnpm build” in the AgentRadar source.
+            This build does not include the SDK package. Run “pnpm build” in the Missionglass
+            source.
           </p>
         )}
       </li>
-      <li>
-        <h2>Check the connection</h2>
-        <p>
-          Run this in the folder with your <code>.env</code> file. It sends no event, and “Last
-          connection check” above changes when it works.
-        </p>
-        <Code label="Terminal" text="npx agentradar-check" />
-      </li>
-      <li>
-        <h2>Record what your agents do</h2>
-        <p>
-          {messageContent
-            ? 'This project keeps message text, and the snippet turns it on in the SDK too.'
-            : 'This project keeps metadata only. To read messages here, turn on message text in Settings and in the snippet.'}
-        </p>
-        <Code label="TypeScript" text={nodeSnippet({ messageContent, toolInputs, toolOutputs })} />
-      </li>
+      <CheckStep command="npx missionglass-check" />
+      <RecordStep
+        project={project}
+        label="TypeScript"
+        text={nodeSnippet({ messageContent, toolInputs, toolOutputs })}
+      />
     </>
   );
 }
 
-const nodeSnippet = (capture: object) => `import { AgentRadar } from '@agentradar/sdk';
+function PythonSteps({ project, sdkPackage }: { project: Project; sdkPackage: string | null }) {
+  return (
+    <>
+      <li>
+        <h2>Install the SDK in your agent’s environment</h2>
+        {sdkPackage ? (
+          <>
+            <p>
+              The SDK comes with this app and is not on PyPI yet, so it installs from a folder. It
+              needs Python 3.10 or later. Turn on your virtual environment first, if you use one.
+            </p>
+            <Code label="Terminal" text={`pip install "${sdkPackage}"`} />
+          </>
+        ) : (
+          <p>This build does not include the Python SDK.</p>
+        )}
+      </li>
+      <CheckStep command="missionglass-check" />
+      <RecordStep project={project} label="Python" text={pythonSnippet(project)} />
+    </>
+  );
+}
+
+function CheckStep({ command }: { command: string }) {
+  return (
+    <li>
+      <h2>Check the connection</h2>
+      <p>
+        Run this in the folder with your <code>.env</code> file. It sends no event, and “Last
+        connection check” above changes when it works.
+      </p>
+      <Code label="Terminal" text={command} />
+    </li>
+  );
+}
+
+function RecordStep(props: { project: Project; label: string; text: string }) {
+  return (
+    <li>
+      <h2>Record what your agents do</h2>
+      <p>
+        {props.project.settings.capture.messageContent
+          ? 'This project keeps message text, and the snippet turns it on in the SDK too.'
+          : 'This project keeps metadata only. To read messages here, turn on message text in Settings and in the snippet.'}
+      </p>
+      <Code label={props.label} text={props.text} />
+    </li>
+  );
+}
+
+const nodeSnippet = (capture: object) => `import { Missionglass } from 'missionglass';
 
 // Start your program with: node --env-file=.env
-const radar = new AgentRadar({
+const glass = new Missionglass({
   capture: ${JSON.stringify(capture, null, 2).replaceAll('"', '').replaceAll('\n', '\n  ')},
 });
 
-await radar.startMission({ goal: 'What your agents should achieve' });
-await radar.registerAgent({ id: 'planner', name: 'Planner', role: 'Plans the work' });
-await radar.registerAgent({ id: 'writer', name: 'Writer', role: 'Does the work' });
+await glass.startMission({ goal: 'What your agents should achieve' });
+await glass.registerAgent({ id: 'planner', name: 'Planner', role: 'Plans the work' });
+await glass.registerAgent({ id: 'writer', name: 'Writer', role: 'Does the work' });
 
 // Next to the code that passes a message on:
-await radar.message({ from: 'planner', to: 'writer', message: text });
+await glass.message({ from: 'planner', to: 'writer', message: text });
 
 // Around a tool call, to record its duration and outcome:
-const result = await radar.tool(
+const result = await glass.tool(
   { agentId: 'writer', toolName: 'search', input: query },
   () => search(query),
 );
 
-await radar.completeMission();
-await radar.close();`;
+await glass.completeMission();
+await glass.close();`;
+
+const pythonBoolean = (value: boolean) => (value ? 'True' : 'False');
+
+const pythonSnippet = ({ settings: { capture } }: Project) => `from missionglass import Missionglass
+
+with Missionglass(
+    env_file=".env",
+    capture_messages=${pythonBoolean(capture.messageContent)},
+    capture_tool_inputs=${pythonBoolean(capture.toolInputs)},
+    capture_tool_outputs=${pythonBoolean(capture.toolOutputs)},
+) as glass:
+    glass.start_mission("What your agents should achieve")
+    glass.register_agent("planner", name="Planner", role="Plans the work")
+    glass.register_agent("writer", name="Writer", role="Does the work")
+
+    # Next to the code that passes a message on:
+    glass.message("planner", "writer", text)
+
+    # Around a tool call, to record its duration and outcome:
+    with glass.tool("writer", "search", input=query) as call:
+        call.output = search(query)
+
+    glass.complete_mission()`;
 
 const curlSnippet = (endpoint: string, projectId: string, key = KEY_PLACEHOLDER) =>
   `curl ${endpoint}/v1/events \\

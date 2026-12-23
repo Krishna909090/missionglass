@@ -1,5 +1,5 @@
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import { messageDirection, missionStatusFromEvent } from '@agentradar/mission-model';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { messageDirection, missionStatusFromEvent } from '@missionglass/mission-model';
 
 /** `live` follows the mission, `playing` is replay, `still` is any other position. */
 export type Mode = 'live' | 'playing' | 'still';

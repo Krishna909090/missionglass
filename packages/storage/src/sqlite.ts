@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync, type SQLInputValue, type StatementSync } from 'node:sqlite';
-import type { AgentRadarEvent, AgentState, StoredEvent } from '@agentradar/event-protocol/core';
+import type { MissionglassEvent, AgentState, StoredEvent } from '@missionglass/event-protocol/core';
 import {
   missionStatusFromEvent,
   stateFromEvent,
   type MissionStatus,
-} from '@agentradar/mission-model';
+} from '@missionglass/mission-model';
 import type {
   AgentDetails,
   AgentIdentity,
@@ -23,7 +23,7 @@ import type {
   SeenAgent,
   Team,
   TeamMember,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import type { EventQuery, NewAgent, NewProject, Repository, TeamContent } from './repository';
 
 type Row = Record<string, SQLInputValue>;
@@ -175,7 +175,7 @@ const MISSION_SELECT = `
     (SELECT team_id FROM mission_teams t WHERE t.project_id = m.project_id AND t.mission_id = m.id) AS team_id
   FROM missions m`;
 
-function searchText(event: AgentRadarEvent): string {
+function searchText(event: MissionglassEvent): string {
   const p = event.payload;
   return [
     event.agentId,
@@ -220,7 +220,7 @@ export class SqliteRepository implements Repository {
       user_version: number;
     };
     if (current > MIGRATIONS.length)
-      throw new Error('This database was created by a newer version of AgentRadar.');
+      throw new Error('This database was created by a newer version of Missionglass.');
     for (let version = current; version < MIGRATIONS.length; version++) {
       this.transaction(() => {
         this.db.exec(MIGRATIONS[version]!);
@@ -354,7 +354,7 @@ export class SqliteRepository implements Repository {
     return changes > 0;
   }
 
-  insertEvents(events: AgentRadarEvent[]): { stored: StoredEvent[]; duplicates: number } {
+  insertEvents(events: MissionglassEvent[]): { stored: StoredEvent[]; duplicates: number } {
     const stored: StoredEvent[] = [];
     let duplicates = 0;
     this.transaction(() => {
@@ -391,7 +391,7 @@ export class SqliteRepository implements Repository {
   }
 
   /** Events can arrive late, so a status only changes when the event is not older than it. */
-  private applyToMission(event: AgentRadarEvent, receivedAt: string) {
+  private applyToMission(event: MissionglassEvent, receivedAt: string) {
     const at = new Date(event.occurredAt).toISOString();
     const status = missionStatusFromEvent(event);
     this.sql(
@@ -474,7 +474,7 @@ export class SqliteRepository implements Repository {
       .all(...values, q.limit) as Row[];
     if (latest) rows.reverse();
     return rows.map((row) => ({
-      ...(JSON.parse(String(row.body)) as AgentRadarEvent),
+      ...(JSON.parse(String(row.body)) as MissionglassEvent),
       receivedAt: String(row.received_at),
       seq: Number(row.seq),
     }));

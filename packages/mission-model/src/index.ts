@@ -1,4 +1,4 @@
-import type { AgentRadarEvent, AgentState, StoredEvent } from '@agentradar/event-protocol/core';
+import type { MissionglassEvent, AgentState, StoredEvent } from '@missionglass/event-protocol/core';
 
 export type MissionStatus = 'running' | 'completed' | 'failed';
 
@@ -67,7 +67,7 @@ export interface MissionView {
 }
 
 /** The agent state an event is evidence for, or null when it says nothing about state. */
-export function stateFromEvent(event: AgentRadarEvent): AgentState | null {
+export function stateFromEvent(event: MissionglassEvent): AgentState | null {
   switch (event.eventType) {
     case 'agent.registered':
       return 'starting';
@@ -94,7 +94,7 @@ export function stateFromEvent(event: AgentRadarEvent): AgentState | null {
   }
 }
 
-export function missionStatusFromEvent(event: AgentRadarEvent): MissionStatus | null {
+export function missionStatusFromEvent(event: MissionglassEvent): MissionStatus | null {
   if (event.eventType === 'mission.started') return 'running';
   if (event.eventType === 'mission.completed') return 'completed';
   if (event.eventType === 'mission.failed') return 'failed';
@@ -105,7 +105,7 @@ export function missionStatusFromEvent(event: AgentRadarEvent): MissionStatus | 
  * `agent.message.received` is the receiving agent's own report, so its sender is the other party.
  * Everything that draws "who spoke to whom" goes through here.
  */
-export function messageDirection(event: AgentRadarEvent): { from: string; to: string } | null {
+export function messageDirection(event: MissionglassEvent): { from: string; to: string } | null {
   if (!event.agentId || !event.receiverAgentId) return null;
   if (event.eventType === 'agent.message.sent' || event.eventType === 'agent.handoff')
     return { from: event.agentId, to: event.receiverAgentId };
@@ -113,7 +113,7 @@ export function messageDirection(event: AgentRadarEvent): { from: string; to: st
 }
 
 /** Registering, finishing and receiving are not work on the mission. */
-const isWork = (event: AgentRadarEvent) =>
+const isWork = (event: MissionglassEvent) =>
   event.eventType !== 'agent.registered' &&
   event.eventType !== 'agent.completed' &&
   event.eventType !== 'agent.message.received';

@@ -3,12 +3,12 @@ import {
   CONTENT_FIELDS,
   normaliseForFingerprint,
   redactValue,
-  type AgentRadarEvent,
+  type MissionglassEvent,
   type Attributes,
   type ContentField,
   type EventPayload,
-} from '@agentradar/event-protocol';
-import type { CapturePolicy } from '@agentradar/shared';
+} from '@missionglass/event-protocol';
+import type { CapturePolicy } from '@missionglass/shared';
 
 /**
  * Turns a valid event into what may be written to disk: content the project does not capture is
@@ -16,11 +16,11 @@ import type { CapturePolicy } from '@agentradar/shared';
  * broadcast or evaluated.
  */
 export function applyPolicy(
-  event: AgentRadarEvent,
+  event: MissionglassEvent,
   policy: CapturePolicy,
   salt: Buffer,
-): AgentRadarEvent {
-  const result: AgentRadarEvent = { ...event };
+): MissionglassEvent {
+  const result: MissionglassEvent = { ...event };
   const redaction = {
     secrets: policy.redactSecrets,
     emails: policy.redactEmails,

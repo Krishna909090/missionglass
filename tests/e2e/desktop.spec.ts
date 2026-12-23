@@ -11,7 +11,7 @@ test('first launch, demo, alert evidence and replay', async ({ desktop }, info) 
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
 
-  await expect(page.getByRole('heading', { name: 'Welcome to AgentRadar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Missionglass' })).toBeVisible();
   await shot('1-welcome');
   await page.getByRole('button', { name: 'Explore demo' }).click();
   await expect(page.locator('.demo-banner')).toContainText('Simulated data');
@@ -276,8 +276,10 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
   await expect(page.getByRole('heading', { name: 'Connect agents' })).toBeVisible();
   const environment = await page.locator('.code pre').first().innerText();
-  expect(environment).toContain('AGENTRADAR_API_KEY=ark_');
-  await expect(page.getByText(/npm install ".*agentradar-sdk-.*\.tgz"/)).toBeVisible();
+  expect(environment).toContain('MISSIONGLASS_API_KEY=mgk_');
+  await expect(page.getByText(/npm install ".*missionglass-.*\.tgz"/)).toBeVisible();
+  await page.getByRole('button', { name: 'Python' }).click();
+  await expect(page.getByText(/pip install ".*missionglass-python"/)).toBeVisible();
   await shot('2-connect');
 
   const env = {
@@ -313,7 +315,7 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await expect(page.getByRole('heading', { name: 'My agents' })).toBeVisible();
   await page.getByRole('button', { name: 'Connect agents' }).click();
   await expect(page.getByText('cannot be shown again')).toBeVisible();
-  await expect(page.locator('.code pre').first()).not.toContainText('ark_');
+  await expect(page.locator('.code pre').first()).not.toContainText('mgk_');
 
   await page.getByRole('button', { name: 'Settings' }).click();
   await shot('4-settings');
@@ -323,12 +325,12 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Delete project' }).click();
   await page.locator('dialog').getByRole('button', { name: 'Delete project' }).click();
-  await expect(page.getByRole('heading', { name: 'Welcome to AgentRadar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Missionglass' })).toBeVisible();
 });
 
 test('the window is sandboxed and cannot reach the internet', async ({ desktop }) => {
   const { app, page } = desktop;
-  await expect(page.getByRole('heading', { name: 'Welcome to AgentRadar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome to Missionglass' })).toBeVisible();
   expect(
     await page.evaluate(() => [
       typeof globalThis.process,
@@ -347,7 +349,7 @@ test('the window is sandboxed and cannot reach the internet', async ({ desktop }
   expect(blocked).toBe(true);
   await page.evaluate("void (location.href = 'https://example.com/')");
   await page.waitForTimeout(300);
-  expect(page.url()).toMatch(/^app:\/\/agentradar\//);
+  expect(page.url()).toMatch(/^app:\/\/missionglass\//);
 });
 
 test('the app recovers when the backend process dies', async ({ desktop }) => {
@@ -358,7 +360,7 @@ test('the app recovers when the backend process dies', async ({ desktop }) => {
   await expect(page.getByText('No missions yet')).toBeVisible();
   await expect(page.getByText('Local server running')).toBeVisible();
   const killed = await app.evaluate(({ app: electron }) => {
-    const backend = electron.getAppMetrics().find((m) => m.name === 'AgentRadar backend');
+    const backend = electron.getAppMetrics().find((m) => m.name === 'Missionglass backend');
     return backend ? process.kill(backend.pid, 'SIGKILL') : false;
   });
   expect(killed).toBe(true);
@@ -380,7 +382,7 @@ test('setup steps wait until the server address is known', async ({ desktop }) =
   await expect(page.getByRole('heading', { name: 'Connect agents' })).toBeVisible();
   // Whatever is on screen first must already be complete, because people copy it.
   expect(await page.locator('.code pre').first().innerText()).toMatch(
-    /^AGENTRADAR_ENDPOINT=http:\/\/127\.0\.0\.1:\d+$/m,
+    /^MISSIONGLASS_ENDPOINT=http:\/\/127\.0\.0\.1:\d+$/m,
   );
   await expect(page.getByText('This build does not include the SDK')).toHaveCount(0);
 });

@@ -8,8 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { StoredEvent } from '@agentradar/event-protocol/core';
-import { byOccurrence } from '@agentradar/mission-model';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { byOccurrence } from '@missionglass/mission-model';
 import type {
   AgentListing,
   Alert,
@@ -17,7 +17,7 @@ import type {
   Project,
   SeenAgent,
   Team,
-} from '@agentradar/shared';
+} from '@missionglass/shared';
 import { api, paths, type Connection } from './api';
 
 export type Page =

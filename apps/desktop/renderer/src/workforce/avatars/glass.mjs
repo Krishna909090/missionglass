@@ -1,4 +1,4 @@
-// AgentRadar built-in avatars, direction "Glass".
+// Missionglass built-in avatars, direction "Glass".
 // A pure ES module: no imports, no DOM, no network. Everything is derived from (style, color, seed).
 
 export const TITLE = 'Glass';

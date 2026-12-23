@@ -11,22 +11,22 @@ importers:
 
   .:
     devDependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:packages/event-protocol
-      '@agentradar/mission-model':
+      '@missionglass/mission-model':
         specifier: workspace:*
         version: link:packages/mission-model
-      '@agentradar/monitoring-engine':
+      '@missionglass/monitoring-engine':
         specifier: workspace:*
         version: link:packages/monitoring-engine
-      '@agentradar/server':
+      '@missionglass/server':
         specifier: workspace:*
         version: link:apps/server
-      '@agentradar/shared':
+      '@missionglass/shared':
         specifier: workspace:*
         version: link:packages/shared
-      '@agentradar/storage':
+      '@missionglass/storage':
         specifier: workspace:*
         version: link:packages/storage
       '@playwright/test':
@@ -62,18 +62,21 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../../packages/event-protocol
-      '@agentradar/mission-model':
+      '@missionglass/mission-model':
         specifier: workspace:*
         version: link:../../packages/mission-model
-      '@agentradar/server':
+      '@missionglass/server':
         specifier: workspace:*
         version: link:../server
-      '@agentradar/shared':
+      '@missionglass/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@missionglass/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@xyflow/react':
         specifier: 13.1.0
         version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -111,24 +114,24 @@ importers:
 
   apps/server:
     dependencies:
-      '@agentradar/event-protocol':
-        specifier: workspace:*
-        version: link:../../packages/event-protocol
-      '@agentradar/mission-model':
-        specifier: workspace:*
-        version: link:../../packages/mission-model
-      '@agentradar/monitoring-engine':
-        specifier: workspace:*
-        version: link:../../packages/monitoring-engine
-      '@agentradar/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
-      '@agentradar/storage':
-        specifier: workspace:*
-        version: link:../../packages/storage
       '@fastify/rate-limit':
         specifier: 11.3.1
         version: 11.3.1
+      '@missionglass/event-protocol':
+        specifier: workspace:*
+        version: link:../../packages/event-protocol
+      '@missionglass/mission-model':
+        specifier: workspace:*
+        version: link:../../packages/mission-model
+      '@missionglass/monitoring-engine':
+        specifier: workspace:*
+        version: link:../../packages/monitoring-engine
+      '@missionglass/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@missionglass/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       fastify:
         specifier: 5.12.10
         version: 5.12.10
@@ -141,7 +144,7 @@ importers:
 
   examples/node-multi-agent:
     dependencies:
-      '@agentradar/sdk':
+      missionglass:
         specifier: workspace:*
         version: link:../../packages/sdk-node
 
@@ -153,34 +156,31 @@ importers:
 
   packages/mission-model:
     dependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../event-protocol
 
   packages/monitoring-engine:
     dependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../event-protocol
-      '@agentradar/shared':
+      '@missionglass/shared':
         specifier: workspace:*
         version: link:../shared
 
   packages/sdk-node:
     devDependencies:
-      '@agentradar/event-protocol':
-        specifier: workspace:*
-        version: link:../event-protocol
       tsup:
         specifier: 9.0.0
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(typescript@6.0.3)
 
   packages/shared:
     dependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../event-protocol
-      '@agentradar/mission-model':
+      '@missionglass/mission-model':
         specifier: workspace:*
         version: link:../mission-model
       zod:
@@ -189,13 +189,13 @@ importers:
 
   packages/storage:
     dependencies:
-      '@agentradar/event-protocol':
+      '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../event-protocol
-      '@agentradar/mission-model':
+      '@missionglass/mission-model':
         specifier: workspace:*
         version: link:../mission-model
-      '@agentradar/shared':
+      '@missionglass/shared':
         specifier: workspace:*
         version: link:../shared
 

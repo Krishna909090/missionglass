@@ -7,7 +7,7 @@ to use. Teams group identities.
 - An identity belongs to one project and is stored under the agent id that the runtime sends in its events.
   It can be written before the agent has run, and an agent that only appears in events is listed as having no
   identity yet.
-- An identity is descriptive. AgentRadar never sends it to a runtime and never blocks anything because of
+- An identity is descriptive. Missionglass never sends it to a runtime and never blocks anything because of
   it. Profiles show "declared here" next to "reported by the runtime", and mark where the two differ or where
   a tool was used that is not on the declared list.
 - The name of an identity is used wherever the agent is shown, and in new alerts. The name the runtime
@@ -16,7 +16,7 @@ to use. Teams group identities.
   `buildAgentHistory`. A value that was never reported is shown as not reported, not as zero. A profile reads
   the newest 20,000 events of an agent and says so when there are more.
 - Teams belong to the workspace, can be linked to several projects, and hold agents from those projects. A
-  recorded mission can be labelled with a team. That label is for people: AgentRadar does not route work.
+  recorded mission can be labelled with a team. That label is for people: Missionglass does not route work.
 - Avatars are drawn by the app from a style, a colour and a number, or are a picture the user chooses. A
   picture is cropped, scaled and drawn again in the window, and the server only accepts small PNG, JPEG or WebP
   data.
