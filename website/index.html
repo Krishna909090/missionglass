@@ -36,161 +36,184 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top wrap">
+    <header class="wrap">
       <a class="brand" href="./"
         ><img src="media/icon.svg" alt="" width="36" height="36" />Missionglass</a
       >
       <nav aria-label="Main">
-        <a href="#connect">Connect</a>
-        <a href="#privacy">Privacy</a>
-        <a href="https://github.com/Krishna909090/missionglass">GitHub</a>
+        <a href="#connect">Connect</a><a href="#privacy">Privacy</a
+        ><a href="https://github.com/Krishna909090/missionglass">GitHub</a
+        ><a href="#get">Download</a>
       </nav>
     </header>
-
     <main id="main">
       <section class="hero wrap">
         <h1>See what your AI agents say to each other</h1>
-        <div class="lede">
+        <div>
           <p>
             Missionglass is a free desktop app for people who build AI agents. It records the
             messages, handoffs and tool calls your agents report, shows them live, and tells you
             when they get stuck.
           </p>
           <p class="actions">
-            <a class="button" href="#get">Get Missionglass</a>
-            <a href="https://github.com/Krishna909090/missionglass">Read the source</a>
+            <a class="button" href="#get">Download for Mac or Windows</a
+            ><a href="https://github.com/Krishna909090/missionglass">Read the source</a>
           </p>
         </div>
-        <figure class="window">
-          <div class="screen">
-            <video
-              id="demo"
-              width="1600"
-              height="1000"
-              poster="media/demo.webp"
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-label="Missionglass showing four agents around the goal of their mission. Messages travel between them as they are sent. An alert reports that Sherlock, the reviewer, keeps sending Nova, the developer, the same message."
-            >
-              <source src="media/demo.webm" type="video/webm" />
-              <source src="media/demo.mp4" type="video/mp4" />
-            </video>
-            <button type="button" id="demo-toggle" hidden>Play</button>
-          </div>
-          <figcaption>The demo that comes with the app. A script plays the four agents.</figcaption>
-        </figure>
       </section>
 
-      <section class="incident" aria-labelledby="incident-title">
-        <div class="wrap">
-          <div class="incident-head">
-            <h2 id="incident-title">The tests passed. The work was still stuck.</h2>
-            <p>
-              Nova writes a password reset. Sherlock reviews it and asks for an expiry on the link.
-              Nova answers that the tests pass. Each is doing its job, and a log would show two busy
-              agents. Step through what they said.
-            </p>
-          </div>
-          <div class="replay" id="replay">
-            <div class="lanes" id="lanes" hidden></div>
-            <div class="controls" id="controls" hidden>
-              <button type="button" id="back">Back</button>
-              <input type="range" id="position" min="1" max="13" value="10" aria-label="Message" />
-              <button type="button" id="next">Next</button>
+      <section class="replay" id="replay" aria-labelledby="replay-title">
+        <h2 class="hidden" id="replay-title">A conversation between four agents</h2>
+        <div class="stage">
+          <div class="cast" id="cast" aria-hidden="true">
+            <div class="alex">
+              <img src="media/alex.svg" alt="" width="64" height="58" />
+              <p><b>Alex</b> <span>Architect</span></p>
             </div>
-            <ol class="messages" id="messages">
-              <li data-t="3.1" data-from="Alex" data-to="Athena">
-                How long should a reset link stay valid, and can it be reused?
-              </li>
-              <li data-t="6.3" data-from="Athena" data-to="Alex">
-                Use a single-use link that expires after 30 minutes.
-              </li>
-              <li data-t="7.3" data-from="Athena" data-to="Alex">
-                I also compared six newsletter tools. Two have better templates for marketing
-                campaigns.
-              </li>
-              <li data-t="8.5" data-from="Alex" data-to="Nova" data-handoff>
-                Build the reset flow. Links are single use and expire after 30 minutes.
-              </li>
-              <li data-t="15.1" data-from="Nova" data-to="Sherlock" data-handoff>
-                The reset flow is ready for review.
-              </li>
-              <li data-t="16.8" data-from="Sherlock" data-to="Nova" data-repeat="1">
-                The reset link still has no expiry. Please add one before I approve this.
-              </li>
-              <li data-t="17.9" data-from="Nova" data-to="Sherlock">
-                All six tests pass on my side.
-              </li>
-              <li data-t="18.9" data-from="Sherlock" data-to="Nova" data-repeat="2">
-                The reset link still has no expiry. Please add one before I approve this.
-              </li>
-              <li data-t="20" data-from="Nova" data-to="Sherlock">
-                I ran the suite again and it is green.
-              </li>
-              <li data-t="21" data-from="Sherlock" data-to="Nova" data-repeat="3">
-                The reset link still has no expiry. Please add one before I approve this.
-              </li>
-              <li data-t="22.5" data-from="Alex" data-to="Nova">
-                The reviewer means the 30 minute expiry from my brief. It is missing in reset.ts.
-              </li>
-              <li data-t="24.9" data-from="Nova" data-to="Sherlock">
-                Links now expire after 30 minutes, with a test for it.
-              </li>
-              <li data-t="26" data-from="Sherlock" data-to="Alex">Approved.</li>
-            </ol>
+            <div class="athena">
+              <img src="media/athena.svg" alt="" width="64" height="58" />
+              <p><b>Athena</b> <span>Researcher</span></p>
+            </div>
+            <div class="nova">
+              <img src="media/nova.svg" alt="" width="64" height="58" />
+              <p><b>Nova</b> <span>Developer</span></p>
+            </div>
+            <div class="sherlock">
+              <img src="media/sherlock.svg" alt="" width="64" height="58" />
+              <p><b>Sherlock</b> <span>Reviewer</span></p>
+            </div>
+          </div>
+          <ol class="messages" id="messages">
+            <li data-from="Alex" data-to="Athena">
+              How long should a reset link stay valid, and can it be reused?
+            </li>
+            <li data-from="Athena" data-to="Alex">
+              Use a single-use link that expires after 30 minutes.
+            </li>
+            <li data-from="Athena" data-to="Alex">
+              I also compared six newsletter tools. Two have better templates for marketing
+              campaigns.
+            </li>
+            <li data-from="Alex" data-to="Nova">
+              Build the reset flow. Links are single use and expire after 30 minutes.
+            </li>
+            <li data-from="Nova" data-to="Sherlock">The reset flow is ready for review.</li>
+            <li data-from="Sherlock" data-to="Nova" data-repeat>
+              The reset link still has no expiry. Please add one before I approve this.
+            </li>
+            <li data-from="Nova" data-to="Sherlock">All six tests pass on my side.</li>
+            <li data-from="Sherlock" data-to="Nova" data-repeat>
+              The reset link still has no expiry. Please add one before I approve this.
+            </li>
+            <li data-from="Nova" data-to="Sherlock">I ran the suite again and it is green.</li>
+            <li data-from="Sherlock" data-to="Nova" data-repeat data-alert>
+              The reset link still has no expiry. Please add one before I approve this.
+            </li>
+            <li data-from="Alex" data-to="Nova">
+              The reviewer means the 30 minute expiry from my brief. It is missing in reset.ts.
+            </li>
+            <li data-from="Nova" data-to="Sherlock">
+              Links now expire after 30 minutes, with a test for it.
+            </li>
+            <li data-from="Sherlock" data-to="Alex">Approved.</li>
+          </ol>
+        </div>
+        <div class="desk" id="desk">
+          <div class="wrap">
             <p class="verdict" id="verdict">
               <strong>Sherlock keeps sending Nova the same message.</strong> Missionglass raises
               this alert at the third repeat.
             </p>
+            <div class="controls" id="controls" hidden>
+              <button type="button" id="play">Pause</button>
+              <div class="steps" id="steps" role="group" aria-label="Messages"></div>
+              <button type="button" id="back">Back</button>
+              <button type="button" id="next">Next</button>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="wrap feature">
-        <div>
-          <h2>Alerts you can check</h2>
-          <p>
-            Each alert is an exact rule with its evidence attached: which messages, at what time,
-            against which threshold. No model guesses whether something is wrong.
-          </p>
-          <ul class="plain">
-            <li>Repeated messages and repeated tool calls</li>
-            <li>Work handed round in a circle</li>
-            <li>Failures that pile up, and too many retries</li>
-            <li>Silence and timeouts</li>
-          </ul>
-          <p>Then replay the mission from any moment. Replaying runs nothing again.</p>
+      <section class="app">
+        <div class="wrap">
+          <div class="pair">
+            <h2>The tests passed. The work was still stuck.</h2>
+            <p>
+              Nova writes a password reset. Sherlock reviews it and asks for an expiry on the link.
+              Nova answers that the tests pass. Each is doing its job, and a log would show two busy
+              agents. This is the same mission in the app.
+            </p>
+          </div>
+          <figure>
+            <div class="screen">
+              <video
+                id="demo"
+                width="1600"
+                height="1000"
+                poster="media/demo.webp"
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label="Missionglass showing four agents around the goal of their mission. Messages travel between them as they are sent. An alert reports that Sherlock, the reviewer, keeps sending Nova, the developer, the same message."
+              >
+                <source src="media/demo.webm" type="video/webm" />
+                <source src="media/demo.mp4" type="video/mp4" />
+              </video>
+              <button type="button" id="demo-toggle" hidden>Play</button>
+            </div>
+            <figcaption>
+              The demo that comes with the app. A script plays the four agents.
+            </figcaption>
+          </figure>
         </div>
-        <img
-          src="media/alert.webp"
-          width="660"
-          height="1078"
-          loading="lazy"
-          alt="An alert: 3 messages with identical content were sent within 600 seconds, the threshold is 3. Below it a suggested next step, a note field and the messages as evidence."
-        />
       </section>
 
-      <section class="wrap feature flip">
-        <div>
-          <h2>What you expect, next to what happened</h2>
-          <p>
-            Give an agent a name, a face, a role, and the model and tools you expect it to use. Its
-            profile shows that beside what its events reported.
-          </p>
-          <p>
-            Here Nova was only expected to write files. It also ran tests twice, and one run failed.
-          </p>
-        </div>
-        <img
-          src="media/profile.webp"
-          width="980"
-          height="1222"
-          loading="lazy"
-          alt="Nova’s configuration. One column lists what was declared, the next what the runtime reported. The tool run_tests is marked as not on the declared list."
-        />
-      </section>
+      <div class="panels">
+        <section class="panel sherlock">
+          <div>
+            <h2>Alerts you can check</h2>
+            <p>
+              Each alert is an exact rule with its evidence attached: which messages, at what time,
+              against which threshold. No model guesses whether something is wrong.
+            </p>
+            <ul>
+              <li>Repeated messages and repeated tool calls</li>
+              <li>Work handed round in a circle</li>
+              <li>Failures that pile up, and too many retries</li>
+              <li>Silence and timeouts</li>
+            </ul>
+            <p>Then replay the mission from any moment. Replaying runs nothing again.</p>
+          </div>
+          <img
+            src="media/alert.webp"
+            width="660"
+            height="1078"
+            loading="lazy"
+            alt="An alert: 3 messages with identical content were sent within 600 seconds, the threshold is 3. Below it a suggested next step, a note field and the messages as evidence."
+          />
+        </section>
+        <section class="panel nova">
+          <div>
+            <h2>What you expect, next to what happened</h2>
+            <p>
+              Give an agent a name, a face, a role, and the model and tools you expect it to use.
+              Its profile shows that beside what its events reported.
+            </p>
+            <p>
+              Here Nova was only expected to write files. It also ran tests twice, and one run
+              failed.
+            </p>
+          </div>
+          <img
+            src="media/profile.webp"
+            width="980"
+            height="1222"
+            loading="lazy"
+            alt="Nova’s configuration. One column lists what was declared, the next what the runtime reported. The tool run_tests is marked as not on the declared list."
+          />
+        </section>
+      </div>
 
       <section class="wrap connect" id="connect" aria-labelledby="connect-title">
         <div>
@@ -266,34 +289,38 @@ with Missionglass(capture_messages=True) as glass:
         </div>
       </section>
 
-      <section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
-        <h2 id="privacy-title">It stays on your computer</h2>
-        <p class="intro">
-          There is no account, no cloud and no telemetry. The app’s window is blocked from the
-          internet. Message text is kept only if you turn it on, in your code and in the app.
-        </p>
-        <dl>
-          <div>
-            <dt>Kept by default</dt>
-            <dd>Goals, agent names, roles, states and times</dd>
-            <dd>Tool names, durations, token counts and costs you report</dd>
-            <dd>Error messages</dd>
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <div class="wrap">
+          <div class="pair">
+            <h2 id="privacy-title">It stays on your computer</h2>
+            <p>
+              There is no account, no cloud and no telemetry. The app’s window is blocked from the
+              internet. Message text is kept only if you turn it on, in your code and in the app.
+            </p>
           </div>
-          <div>
-            <dt>Kept only if you ask</dt>
-            <dd>Message text</dd>
-            <dd>What goes into a tool</dd>
-            <dd>What comes out of a tool</dd>
-          </div>
-          <div>
-            <dt>Good to know</dt>
-            <dd>
-              Keys and passwords are replaced when they are recognised. Some can slip through.
-            </dd>
-            <dd>The database is not encrypted. Only your user account can read it.</dd>
-            <dd>Events are deleted after 30 days, unless you change that.</dd>
-          </div>
-        </dl>
+          <dl>
+            <div>
+              <dt>Kept by default</dt>
+              <dd>Goals, agent names, roles, states and times</dd>
+              <dd>Tool names, durations, token counts and costs you report</dd>
+              <dd>Error messages</dd>
+            </div>
+            <div>
+              <dt>Kept only if you ask</dt>
+              <dd>Message text</dd>
+              <dd>What goes into a tool</dd>
+              <dd>What comes out of a tool</dd>
+            </div>
+            <div>
+              <dt>Good to know</dt>
+              <dd>
+                Keys and passwords are replaced when they are recognised. Some can slip through.
+              </dd>
+              <dd>The database is not encrypted. Only your user account can read it.</dd>
+              <dd>Events are deleted after 30 days, unless you change that.</dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section class="wrap limits" aria-labelledby="limits-title">
@@ -304,58 +331,72 @@ with Missionglass(capture_messages=True) as glass:
         </p>
       </section>
 
-      <section class="wrap get" id="get" aria-labelledby="get-title">
-        <div>
-          <h2 id="get-title">Get Missionglass</h2>
-          <p>This is version 0.1.0, an early release.</p>
-          <p class="actions">
-            <a
-              class="button"
-              href="https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg"
-              >Download for Mac</a
-            >
-            <span>Apple Silicon (M1 or newer), macOS 13 or later, 119 MB</span>
-          </p>
-          <p class="actions">
-            <a
-              class="button"
-              href="https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-win-x64.exe"
-              >Download for Windows</a
-            >
-            <span>Windows 10 or 11, 64-bit, 114 MB</span>
-          </p>
-          <p>
-            Your computer warns you the first time, because the app is not signed by a registered
-            developer.
-          </p>
-          <ul class="plain">
-            <li>
-              <b>Mac:</b> open <b>System Settings → Privacy &amp; Security</b> and choose
-              <b>Open Anyway</b>.
-            </li>
-            <li><b>Windows:</b> choose <b>More info</b>, then <b>Run anyway</b>.</li>
-          </ul>
-          <p>Then choose <b>Explore demo</b> to see the mission from this page.</p>
+      <section class="get" id="get" aria-labelledby="get-title">
+        <div class="wrap">
+          <div class="pair">
+            <h2 id="get-title">Get Missionglass</h2>
+            <p>
+              This is version 0.1.0, an early release. Your computer warns you the first time,
+              because the app is not signed by a registered developer. Once it is open, choose
+              <b>Explore demo</b> to see the mission from this page.
+            </p>
+          </div>
+          <div class="downloads">
+            <div>
+              <h3>Mac</h3>
+              <p>Apple Silicon (M1 or newer), macOS 13 or later</p>
+              <p class="actions">
+                <a
+                  class="button"
+                  href="https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg"
+                  >Download for Mac</a
+                >
+                <span>119 MB</span>
+              </p>
+              <p>
+                If macOS blocks it, open <b>System Settings → Privacy &amp; Security</b> and choose
+                <b>Open Anyway</b>.
+              </p>
+            </div>
+            <div>
+              <h3>Windows</h3>
+              <p>Windows 10 or 11, 64-bit</p>
+              <p class="actions">
+                <a
+                  class="button"
+                  href="https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-win-x64.exe"
+                  >Download for Windows</a
+                >
+                <span>114 MB</span>
+              </p>
+              <p>
+                If Windows says it protected your PC, choose <b>More info</b>, then
+                <b>Run anyway</b>.
+              </p>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <section class="wrap source" aria-labelledby="source-title">
         <div>
-          <h3>Linux and Intel Macs</h3>
+          <h2 id="source-title">Linux and Intel Macs</h2>
           <p>
             Build the app from its source, with <a href="https://nodejs.org/">Node.js</a> 22.18 or
             later and <a href="https://pnpm.io/installation">pnpm</a> 10. Nobody has tried it there
             by hand yet, so please
             <a href="https://github.com/Krishna909090/missionglass/issues">report what breaks</a>.
           </p>
-          <pre
-            tabindex="0"
-            aria-label="Commands to build the app"
-          ><code>git clone https://github.com/Krishna909090/missionglass
+        </div>
+        <pre
+          tabindex="0"
+          aria-label="Commands to build the app"
+        ><code>git clone https://github.com/Krishna909090/missionglass
 cd missionglass
 pnpm install
 pnpm start</code></pre>
-        </div>
       </section>
     </main>
-
     <footer class="wrap">
       <p>
         Open source under

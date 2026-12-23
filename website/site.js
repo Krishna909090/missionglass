@@ -25,90 +25,109 @@ new IntersectionObserver(
   { threshold: 0.25 },
 ).observe(video.parentElement);
 
-// --- The mission, message by message -------------------------------------------------------------
+// --- The four agents, message by message ---------------------------------------------------------
 
 const AGENTS = ['Alex', 'Athena', 'Nova', 'Sherlock'];
-/** From the demo mission: who ran a tool, from when to when in seconds, and whether it failed. */
-const TOOLS = [
-  ['Athena', 4.3, 5.2],
-  ['Nova', 9.8, 10.5],
-  ['Nova', 11.2, 12.4, true],
-  ['Nova', 13.1, 14.2],
-  ['Nova', 23.2, 23.9],
-];
-const LENGTH = 27.8;
+const cast = [...byId('cast').children];
 const list = byId('messages');
 const messages = [...list.children];
-const lanes = byId('lanes');
-const position = byId('position');
-let marks = [];
+const alertAt = messages.findIndex((message) => 'alert' in message.dataset);
+const verdict = byId('verdict');
+const alertText = [...verdict.childNodes];
+const strong = (text) => Object.assign(document.createElement('strong'), { textContent: text });
+const before = [
+  strong('Four agents add a password reset to a shop.'),
+  'Follow what they tell each other.',
+];
+const after = [
+  strong('One message from Alex settles it.'),
+  'Nova adds the expiry, and Sherlock approves.',
+];
+const play = byId('play');
+let current = alertAt;
+let playing = !calm;
+let visible = false;
+let timer;
 
-function draw() {
-  const width = lanes.clientWidth;
-  if (width === 0) return;
-  const small = width < 560;
-  const left = small ? 74 : 110;
-  const row = small ? 40 : 48;
-  const x = (seconds) => left + (seconds / LENGTH) * (width - left - 8);
-  const y = (agent) => 14 + AGENTS.indexOf(agent) * row;
-  const height = 28 + 3 * row;
-  const parts = AGENTS.map(
-    (agent) =>
-      `<text x="0" y="${y(agent) + 5}">${agent}</text>
-       <line class="lane" x1="${left}" x2="${width}" y1="${y(agent)}" y2="${y(agent)}"/>`,
-  );
-  for (const [agent, from, to, failed] of TOOLS)
-    parts.push(
-      `<rect class="tool${failed ? ' failed' : ''}" x="${x(from)}" y="${y(agent) - 5}" width="${x(to) - x(from)}" height="10" rx="2"/>`,
-    );
-  messages.forEach(({ dataset: { t, from, to, repeat } }, index) =>
-    parts.push(
-      `<g class="talk${repeat ? ' repeat' : ''}" data-index="${index}">
-         <line x1="${x(t)}" x2="${x(t)}" y1="${y(from)}" y2="${y(to)}"/>
-         <circle cx="${x(t)}" cy="${y(from)}" r="5"/>
-         <circle class="to" cx="${x(t)}" cy="${y(to)}" r="5"/>
-         <rect x="${x(t) - 9}" y="0" width="18" height="${height}"/>
-       </g>`,
-    ),
-  );
-  // Everything in this text comes from this page, not from a visitor.
-  lanes.innerHTML = `<svg viewBox="0 0 ${width} ${height}" height="${height}" aria-hidden="true">${parts.join('')}</svg>`;
-  marks = [...lanes.querySelectorAll('.talk')];
-  show();
+const steps = messages.map(({ dataset: { from, to } }, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Message ${index + 1}, ${from} to ${to}`);
+  button.addEventListener('click', () => choose(index));
+  byId('steps').append(button);
+  return button;
+});
+
+// The bubble covers two panels: the speaker's, and the next one towards the listener.
+for (const message of messages) {
+  const from = AGENTS.indexOf(message.dataset.from);
+  const right = AGENTS.indexOf(message.dataset.to) > from;
+  message.style.setProperty('--column', right ? from + 1 : from);
+  message.style.setProperty('--tail-near', right ? '25%' : '75%');
+  message.style.setProperty('--tail-wide', `${from * 25 + 12.5}%`);
 }
 
-function show(index = Number(position.value) - 1) {
-  position.value = index + 1;
+function show(index) {
+  current = index;
   const { from, to } = messages[index].dataset;
-  position.setAttribute('aria-valuetext', `${index + 1} of ${messages.length}, ${from} to ${to}`);
   messages.forEach((message, i) => message.classList.toggle('now', i === index));
-  marks.forEach((mark, i) => {
-    mark.classList.toggle('now', i === index);
-    mark.classList.toggle('later', i > index);
+  cast.forEach((panel, i) => {
+    panel.classList.toggle('on', AGENTS[i] === from || AGENTS[i] === to);
+    panel.classList.toggle('speaks', AGENTS[i] === from);
   });
+  steps.forEach((button, i) => {
+    button.classList.toggle('said', i <= index);
+    if (i === index) button.setAttribute('aria-current', 'step');
+    else button.removeAttribute('aria-current');
+  });
+  const stuck = index === alertAt;
+  byId('desk').classList.toggle('stuck', stuck);
+  verdict.replaceChildren(...(stuck ? alertText : index < alertAt ? before : after));
   byId('back').disabled = index === 0;
   byId('next').disabled = index === messages.length - 1;
-  const third = messages.findIndex((message) => message.dataset.repeat === '3');
-  byId('verdict').classList.toggle('waiting', index < third);
+  schedule();
 }
 
-lanes.hidden = byId('controls').hidden = false;
-list.dataset.live = '';
-list.setAttribute('aria-live', 'polite');
-position.addEventListener('input', () => show());
-byId('back').addEventListener('click', () => show(Number(position.value) - 2));
-byId('next').addEventListener('click', () => show(Number(position.value)));
-lanes.addEventListener('click', (event) => {
-  const mark = event.target.closest('.talk');
-  if (mark) show(Number(mark.dataset.index));
-});
-new ResizeObserver(draw).observe(lanes);
+function schedule() {
+  clearTimeout(timer);
+  if (!playing || !visible) return;
+  const reading = 1500 + messages[current].textContent.trim().length * 38;
+  timer = setTimeout(
+    () => show((current + 1) % messages.length),
+    current === alertAt ? reading + 2500 : reading,
+  );
+}
+
+function setPlaying(value) {
+  playing = value;
+  play.textContent = playing ? 'Pause' : 'Play';
+  // Only a visitor who steps through the messages wants each one read out.
+  list.setAttribute('aria-live', playing ? 'off' : 'polite');
+  schedule();
+}
+
+function choose(index) {
+  setPlaying(false);
+  show(index);
+}
+
+byId('replay').dataset.live = '';
+byId('controls').hidden = false;
+play.addEventListener('click', () => setPlaying(!playing));
+byId('back').addEventListener('click', () => choose(current - 1));
+byId('next').addEventListener('click', () => choose(current + 1));
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  schedule();
+}).observe(byId('cast'));
+setPlaying(playing);
+show(current);
 
 // --- Code in two languages -----------------------------------------------------------------------
 
 const code = byId('code');
 const choices = [...byId('choice').children];
-const choose = (language) => {
+const pick = (language) => {
   for (const button of choices)
     button.setAttribute('aria-pressed', String(button.dataset.show === language));
   for (const part of code.querySelectorAll('[data-code]'))
@@ -116,5 +135,5 @@ const choose = (language) => {
 };
 byId('choice').hidden = false;
 code.dataset.live = '';
-for (const button of choices) button.addEventListener('click', () => choose(button.dataset.show));
-choose('node');
+for (const button of choices) button.addEventListener('click', () => pick(button.dataset.show));
+pick('node');
