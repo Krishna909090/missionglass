@@ -101,6 +101,11 @@ Everything stays on your computer. The app has no telemetry, update check or cra
 window is blocked from the internet. The database is not encrypted.
 [Data and privacy](docs/security/data-privacy.md) has the details.
 
+## Code signing policy
+
+No release is signed yet. The [code signing policy](docs/security/code-signing-policy.md) says who may approve a
+signed release and how it is built.
+
 ## Documentation
 
 - [Install the desktop app](docs/user-guides/desktop-installation.md)
