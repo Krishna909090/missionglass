@@ -1,4 +1,9 @@
-import type { MissionglassEvent, AgentState, StoredEvent } from '@missionglass/event-protocol/core';
+import {
+  USER_ID,
+  type AgentState,
+  type MissionglassEvent,
+  type StoredEvent,
+} from '@missionglass/event-protocol/core';
 
 export type MissionStatus = 'running' | 'completed' | 'failed';
 
@@ -28,6 +33,10 @@ export interface AgentView {
   /** A tool call that was reported as started and not yet as finished. */
   activeTool: string | null;
 }
+
+/** The agents without the person who asked, for everything that counts agents. */
+export const onlyAgents = <T extends { id: string }>(agents: readonly T[]): T[] =>
+  agents.filter((a) => a.id !== USER_ID);
 
 /** Work between two handoffs. Nobody plans these: they are read from what happened. */
 export interface MissionStage {
@@ -177,6 +186,7 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
   };
 
   const act = (id: string, at: string, position: number) => {
+    if (id === USER_ID) return;
     let stage = view.stages.at(-1);
     if (!stage) {
       stage = {
@@ -193,6 +203,7 @@ export function buildMissionView(ordered: readonly StoredEvent[]): MissionView {
     if (stage.turns.at(-1) !== id) stage.turns.push(id);
   };
   const handOver = (from: string, to: string, at: string, position: number) => {
+    if (from === USER_ID || to === USER_ID) return act(from, at, position);
     const open = view.stages.at(-1);
     // Handing work to several agents at once starts one stage with several leads.
     if (open && view.stages.length > 1 && open.turns.length === 0) {

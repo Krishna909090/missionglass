@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
-import { messageDirection, type AgentView } from '@missionglass/mission-model';
+import { messageDirection, onlyAgents, type AgentView } from '@missionglass/mission-model';
 import { formatClock, plural } from '../format';
 import { Empty } from '../ui';
 import { isSelected, type Selectable } from './selection';
@@ -48,8 +48,8 @@ export function Conversation({
     return (
       <Empty title="No messages so far">
         <p>
-          {plural(agents.length, 'agent')} took part up to this point, and none has sent a message
-          or handed work over.
+          {plural(onlyAgents(agents).length, 'agent')} took part up to this point, and none has sent
+          a message or handed work over.
         </p>
       </Empty>
     );

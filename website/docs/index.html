@@ -854,6 +854,16 @@ glass.complete_mission(mission_id=second)</code></pre>
                     </td>
                   </tr>
                   <tr>
+                    <td>Tool that does not exist</td>
+                    <td>an agent asks for a tool it does not have</td>
+                    <td>the LangGraph connection records this by itself</td>
+                  </tr>
+                  <tr>
+                    <td>Answer after a failure</td>
+                    <td>an agent answers or finishes right after its last tool call failed</td>
+                    <td><code data-for="node">tool</code><code data-for="python">tool</code></td>
+                  </tr>
+                  <tr>
                     <td>Work goes in circles</td>
                     <td>the same round of handoffs happens twice in a row</td>
                     <td>

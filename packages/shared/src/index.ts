@@ -130,6 +130,8 @@ export type AlertRule =
   | 'repeated_tool_call'
   | 'repeated_tool_failure'
   | 'excessive_retries'
+  | 'unknown_tool'
+  | 'answered_after_failure'
   | 'circular_handoff'
   | 'stalled'
   | 'mission_timeout'

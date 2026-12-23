@@ -42,6 +42,15 @@ export const AGENT_STATES = [
 ] as const;
 export type AgentState = (typeof AGENT_STATES)[number];
 
+/**
+ * The agent id that stands for the person or program that asked. It takes part in the conversation,
+ * but it is not an agent: it is not counted, listed or given a stage.
+ */
+export const USER_ID = 'user';
+
+/** The error code of a call to a tool that the agent does not have. */
+export const UNKNOWN_TOOL = 'unknown_tool';
+
 /** Payload fields that hold user content and are only kept when capture is switched on. */
 export const CONTENT_FIELDS = ['message', 'toolInput', 'toolOutput'] as const;
 export type ContentField = (typeof CONTENT_FIELDS)[number];

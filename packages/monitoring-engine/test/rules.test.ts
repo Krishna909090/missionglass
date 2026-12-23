@@ -53,6 +53,52 @@ describe('event rules', () => {
     expect(alerts).toHaveLength(1);
     expect(alerts[0]).toMatchObject({ rule: 'repeated_message', evidence: ['e0', 'e2', 'e3'] });
   });
+  const tool = (type: 'called' | 'completed', code?: string, toolName = 't'): Input => ({
+    eventType: `agent.tool.${type}`,
+    agentId: 'a',
+    payload: { toolName, ...(code && { error: { code, message: 'boom' } }) },
+  });
+  const answer: Input = {
+    eventType: 'agent.message.sent',
+    agentId: 'a',
+    receiverAgentId: 'user',
+    payload: {},
+  };
+  const done: Input = { eventType: 'agent.completed', agentId: 'a' };
+  it('reports a tool that does not exist once per tool', () => {
+    const missing = [tool('called'), tool('completed', 'unknown_tool')];
+    const alerts = rules([...missing, ...missing, answer, done], [{ id: 'a', name: 'Solo' }]);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({
+      rule: 'unknown_tool',
+      title: 'Solo tried to use t, which does not exist',
+      evidence: ['e1', 'e3'],
+    });
+  });
+  it('asks to check an answer that follows a failed step', () => {
+    const alerts = rules([tool('called'), tool('completed', 'E'), answer, done]);
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({ rule: 'answered_after_failure', evidence: ['e1', 'e2'] });
+    // Without a user in the mission, finishing counts as the answer.
+    expect(rules([tool('called'), tool('completed', 'E'), done])).toHaveLength(1);
+  });
+  it('counts a failure beside a tool that worked at the same time', () =>
+    expect(
+      rules([
+        tool('called'),
+        tool('called', undefined, 'u'),
+        tool('completed', 'E'),
+        tool('completed', undefined, 'u'),
+        answer,
+      ]),
+    ).toHaveLength(1));
+  it('says nothing if the agent did more after the failure, asked another agent, or failed', () => {
+    const failed = [tool('called'), tool('completed', 'E')];
+    expect(rules([...failed, tool('called'), tool('completed'), answer, done])).toEqual([]);
+    expect(rules([...failed, { ...answer, receiverAgentId: 'b' }])).toEqual([]);
+    const ended = rules([...failed, done, { eventType: 'mission.failed' }]);
+    expect(ended.map((a) => a.rule)).toEqual(['mission_failed']);
+  });
   it('ignores repeats that are spread out', () =>
     expect(rules([message('x', 0), message('x', 700), message('x', 1400)])).toEqual([]));
   it('ignores messages without a fingerprint', () => {

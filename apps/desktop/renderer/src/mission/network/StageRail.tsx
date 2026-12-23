@@ -1,6 +1,6 @@
 import { m } from 'motion/react';
 import type { ReactNode } from 'react';
-import type { MissionStage, MissionView } from '@missionglass/mission-model';
+import { onlyAgents, type MissionStage, type MissionView } from '@missionglass/mission-model';
 import { formatDuration, plural } from '../../format';
 
 const MOST_STAGES = 5;
@@ -33,7 +33,8 @@ export function StageRail({
   onSeek: (position: number) => void;
   children: ReactNode;
 }) {
-  const { stages, status, agents } = view;
+  const { stages, status } = view;
+  const agents = onlyAgents(view.agents);
   const other = narrow ? OTHER_WIDTH.narrow : OTHER_WIDTH.wide;
   const fits = Math.max(1, Math.min(MOST_STAGES, Math.floor((room - other) / STAGE.least)));
   const earlier = Math.max(0, stages.length - fits);

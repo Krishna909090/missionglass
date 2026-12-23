@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildMissionView, type AgentView } from '@missionglass/mission-model';
+import { buildMissionView, onlyAgents, type AgentView } from '@missionglass/mission-model';
 import type { CollaborationPair } from '@missionglass/shared';
 import { paths, api } from '../api';
 import { MAX_EVENTS, useData, useMissionEvents, useNow, useProjectAgents } from '../data';
@@ -168,7 +168,7 @@ export function Workspace({ missionId }: { missionId: string }) {
           )}
           <StateBadge state={view.status} />
           <span>{formatDuration(end - start)}</span>
-          <span>{plural(view.agents.length, 'agent')}</span>
+          <span>{plural(onlyAgents(view.agents).length, 'agent')}</span>
           <span>{plural(shown.length, 'event')}</span>
         </div>
       </header>

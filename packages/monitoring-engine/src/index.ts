@@ -1,4 +1,4 @@
-import type { StoredEvent } from '@missionglass/event-protocol/core';
+import { UNKNOWN_TOOL, USER_ID, type StoredEvent } from '@missionglass/event-protocol/core';
 import type { AlertCandidate, MissionAgent, MonitorConfig } from '@missionglass/shared';
 
 /** Evidence lists are capped so a runaway loop cannot grow an alert without bound. */
@@ -154,6 +154,65 @@ const excessiveRetries: Rule = (events, config, nameOf) => {
   });
 };
 
+const unknownTools: Rule = (events, _config, nameOf) => {
+  const groups = groupBy(events, (e) =>
+    e.eventType === 'agent.tool.completed' && e.payload?.error?.code === UNKNOWN_TOOL
+      ? JSON.stringify([e.agentId, e.payload.toolName])
+      : null,
+  );
+  return [...groups].map(([key, group]) => {
+    const { agentId, payload } = group[0]!;
+    const times = group.length === 1 ? 'once' : `${group.length} times`;
+    return {
+      rule: 'unknown_tool',
+      severity: 'warning',
+      title: `${nameOf(agentId)} tried to use ${payload?.toolName}, which does not exist`,
+      explanation: `The model asked ${times} for a tool that this agent does not have. Nothing was run.`,
+      suggestion: `Check this answer: it may claim something that only ${payload?.toolName} could have done. Then add the tool, or tell the agent which tools it has.`,
+      agentId: agentId ?? null,
+      evidence: ids(group),
+      dedupeKey: `unknown_tool:${key}`,
+      basis: 'rule',
+    } satisfies AlertCandidate;
+  });
+};
+
+/** An answer may well say that the step failed, so this only asks a person to look. */
+const answersAfterFailure: Rule = (events, _config, nameOf) => {
+  if (events.some((e) => e.eventType === 'mission.failed')) return [];
+  const alerts: AlertCandidate[] = [];
+  // The last failure of each agent, until the agent calls another tool.
+  const failed = new Map<string, StoredEvent>();
+  for (const event of events) {
+    const { agentId, eventType, payload } = event;
+    if (!agentId) continue;
+    if (eventType === 'agent.tool.called') failed.delete(agentId);
+    // Calls to tools that do not exist have their own rule.
+    if (eventType === 'agent.tool.completed' && payload?.error)
+      if (payload.error.code !== UNKNOWN_TOOL) failed.set(agentId, event);
+    const failure = failed.get(agentId);
+    const answers =
+      eventType === 'agent.completed' ||
+      (eventType === 'agent.message.sent' && event.receiverAgentId === USER_ID);
+    if (!answers || !failure) continue;
+    failed.delete(agentId);
+    const { toolName, error } = failure.payload!;
+    alerts.push({
+      rule: 'answered_after_failure',
+      severity: 'warning',
+      title: `Check the answer of ${nameOf(agentId)}: ${toolName} failed just before it`,
+      explanation: `${nameOf(agentId)} called no other tool after this failure. Reported error: ${error?.message ?? error?.code ?? 'no details'}.`,
+      suggestion:
+        'It is fine if the answer says that this step failed. If it claims success, the agent may have made that up.',
+      agentId,
+      evidence: [failure.eventId, event.eventId],
+      dedupeKey: `answered_after_failure:${failure.eventId}`,
+      basis: 'rule',
+    });
+  }
+  return alerts;
+};
+
 const circularHandoffs: Rule = (events, config, nameOf) => {
   const handoffs = events.filter((e) => e.eventType === 'agent.handoff');
   const found = new Map<string, AlertCandidate>();
@@ -215,6 +274,8 @@ const RULES: Rule[] = [
   repeatedToolCalls,
   repeatedToolFailures,
   excessiveRetries,
+  unknownTools,
+  answersAfterFailure,
   circularHandoffs,
   failures,
 ];

@@ -1,4 +1,4 @@
-import type { MissionView } from '@missionglass/mission-model';
+import { onlyAgents, type MissionView } from '@missionglass/mission-model';
 import { formatCount, formatDuration, NOT_REPORTED } from '../format';
 
 const optional = (value: number | null, format: (n: number) => string) =>
@@ -26,7 +26,7 @@ export function Metrics({ view }: { view: MissionView }) {
             </tr>
           </thead>
           <tbody>
-            {view.agents.map((a) => (
+            {onlyAgents(view.agents).map((a) => (
               <tr key={a.id}>
                 <td>{a.name}</td>
                 <td>{a.model ?? <span className="missing">{NOT_REPORTED}</span>}</td>

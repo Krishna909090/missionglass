@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { MissionglassEvent, StoredEvent } from '@missionglass/event-protocol';
-import { buildMissionView, byOccurrence } from '../src/index';
+import { buildMissionView, byOccurrence, onlyAgents } from '../src/index';
 
 const event = (seq: number, input: Partial<MissionglassEvent>): StoredEvent => {
   const at = new Date(1_700_000_000_000 + seq * 1000).toISOString();
@@ -141,4 +141,14 @@ it('takes a reported thinking state as it is', () => {
     payload: { status: 'thinking' },
   });
   expect(buildMissionView([thinking]).agents[0]!.state).toBe('thinking');
+});
+
+it('shows the person who asked without treating them as an agent', () => {
+  const said = (seq: number, agentId: string, receiverAgentId: string) =>
+    event(seq, { eventType: 'agent.message.sent', agentId, receiverAgentId });
+  const view = buildMissionView([said(1, 'user', 'a'), said(2, 'a', 'user')]);
+  expect(view.agents.map((a) => a.id).sort()).toEqual(['a', 'user']);
+  expect(onlyAgents(view.agents).map((a) => a.id)).toEqual(['a']);
+  expect(view.edges).toHaveLength(2);
+  expect(view.stages).toMatchObject([{ leads: ['a'], contributors: ['a'], turns: ['a'] }]);
 });

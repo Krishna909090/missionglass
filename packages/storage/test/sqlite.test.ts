@@ -293,3 +293,18 @@ it('adds the new tables to a database that was made by the first version', () =>
   expect(identity('a', 'Ada')).toMatchObject({ name: 'Ada' });
   expect(repo.listProjects().map((p) => p.id)).toEqual(['p', 'q']);
 });
+
+it('neither counts nor lists the person who asked as an agent', () => {
+  repo.insertEvents([
+    event({ agentId: 'user', receiverAgentId: 'solo' }),
+    event({ agentId: 'solo', receiverAgentId: 'user' }),
+  ]);
+  expect(repo.getMission('p', 'm')!.agentCount).toBe(1);
+  expect(repo.listSeenAgents('p').map((a) => a.agentId)).toEqual(['solo']);
+  expect(
+    repo
+      .listMissionAgents('p', 'm')
+      .map((a) => a.id)
+      .sort(),
+  ).toEqual(['solo', 'user']);
+});

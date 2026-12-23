@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { chmodSync, mkdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync, type SQLInputValue, type StatementSync } from 'node:sqlite';
-import type { MissionglassEvent, AgentState, StoredEvent } from '@missionglass/event-protocol/core';
+import {
+  USER_ID,
+  type AgentState,
+  type MissionglassEvent,
+  type StoredEvent,
+} from '@missionglass/event-protocol/core';
 import {
   missionStatusFromEvent,
   stateFromEvent,
@@ -170,7 +175,7 @@ const PROJECT_SELECT = `
 const MISSION_SELECT = `
   SELECT m.*,
     (SELECT COUNT(*) FROM events e WHERE e.project_id = m.project_id AND e.mission_id = m.id) AS event_count,
-    (SELECT COUNT(*) FROM agents g WHERE g.project_id = m.project_id AND g.mission_id = m.id) AS agent_count,
+    (SELECT COUNT(*) FROM agents g WHERE g.project_id = m.project_id AND g.mission_id = m.id AND g.id <> '${USER_ID}') AS agent_count,
     (SELECT COUNT(*) FROM alerts a WHERE a.project_id = m.project_id AND a.mission_id = m.id AND a.status = 'open') AS alert_count,
     (SELECT team_id FROM mission_teams t WHERE t.project_id = m.project_id AND t.mission_id = m.id) AS team_id
   FROM missions m`;
@@ -624,7 +629,7 @@ export class SqliteRepository implements Repository {
              AS mission_count
          FROM agents g
          JOIN missions m ON m.project_id = g.project_id AND m.id = g.mission_id
-         WHERE (:project IS NULL OR g.project_id = :project)
+         WHERE (:project IS NULL OR g.project_id = :project) AND g.id <> '${USER_ID}'
            AND NOT EXISTS (
              SELECT 1 FROM agents x WHERE x.project_id = g.project_id AND x.id = g.id
                AND (x.last_event_at > g.last_event_at
