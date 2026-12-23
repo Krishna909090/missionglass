@@ -27,8 +27,6 @@ export interface BackendConfig {
   port: number;
   allowedOrigins: string[];
   version: string;
-  sdkPackage: string | null;
-  pythonPackage: string | null;
   demoSpeed: number;
 }
 export type BackendReport =

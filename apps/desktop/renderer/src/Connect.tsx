@@ -33,7 +33,7 @@ export function Connect() {
     );
 
   const key = freshKeys[project.id];
-  const { endpoint, sdkPackage, pythonPackage } = status;
+  const { endpoint } = status;
   const environment = [
     `MISSIONGLASS_ENDPOINT=${endpoint}`,
     `MISSIONGLASS_PROJECT_ID=${project.id}`,
@@ -88,9 +88,9 @@ export function Connect() {
           />
         </li>
         {language === 'node' ? (
-          <NodeSteps project={project} sdkPackage={sdkPackage} />
+          <NodeSteps project={project} />
         ) : language === 'python' ? (
-          <PythonSteps project={project} sdkPackage={pythonPackage} />
+          <PythonSteps project={project} />
         ) : (
           <li>
             <h2>Send events</h2>
@@ -126,26 +126,14 @@ function ConnectionStatus({ project }: { project: Project }) {
   );
 }
 
-function NodeSteps({ project, sdkPackage }: { project: Project; sdkPackage: string | null }) {
+function NodeSteps({ project }: { project: Project }) {
   const { messageContent, toolInputs, toolOutputs } = project.settings.capture;
   return (
     <>
       <li>
         <h2>Install the SDK in your agent’s project</h2>
-        {sdkPackage ? (
-          <>
-            <p>
-              The SDK comes with this app and is not on npm yet, so it installs from a file. It
-              needs Node.js 20.12 or later.
-            </p>
-            <Code label="Terminal" text={`npm install "${sdkPackage}"`} />
-          </>
-        ) : (
-          <p>
-            This build does not include the SDK package. Run “pnpm build” in the Missionglass
-            source.
-          </p>
-        )}
+        <p>It needs Node.js 20.12 or later.</p>
+        <Code label="Terminal" text="npm install missionglass" />
       </li>
       <CheckStep command="npx missionglass-check" />
       <RecordStep
@@ -157,22 +145,15 @@ function NodeSteps({ project, sdkPackage }: { project: Project; sdkPackage: stri
   );
 }
 
-function PythonSteps({ project, sdkPackage }: { project: Project; sdkPackage: string | null }) {
+function PythonSteps({ project }: { project: Project }) {
   return (
     <>
       <li>
         <h2>Install the SDK in your agent’s environment</h2>
-        {sdkPackage ? (
-          <>
-            <p>
-              The SDK comes with this app and is not on PyPI yet, so it installs from a folder. It
-              needs Python 3.10 or later. Turn on your virtual environment first, if you use one.
-            </p>
-            <Code label="Terminal" text={`pip install "${sdkPackage}"`} />
-          </>
-        ) : (
-          <p>This build does not include the Python SDK.</p>
-        )}
+        <p>
+          It needs Python 3.10 or later. Turn on your virtual environment first, if you use one.
+        </p>
+        <Code label="Terminal" text="pip install missionglass" />
       </li>
       <CheckStep command="missionglass-check" />
       <RecordStep project={project} label="Python" text={pythonSnippet(project)} />

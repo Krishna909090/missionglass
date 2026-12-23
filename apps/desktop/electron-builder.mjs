@@ -9,19 +9,6 @@ export default {
   // Everything is bundled into dist, so no node_modules are shipped.
   files: ['dist/**/*', '!dist/THIRD_PARTY_LICENSES.txt', 'package.json', '!node_modules'],
   extraResources: [
-    { from: '../../packages/sdk-node/dist-pack', to: 'sdk', filter: ['*.tgz'] },
-    {
-      from: '../../packages/sdk-python',
-      to: 'sdk-python',
-      filter: [
-        'pyproject.toml',
-        'README.md',
-        'LICENSE',
-        'NOTICE',
-        'src/**/*.py',
-        'src/**/py.typed',
-      ],
-    },
     { from: '../../LICENSE', to: 'LICENSE.txt' },
     { from: '../../NOTICE', to: 'NOTICE.txt' },
     { from: 'dist/THIRD_PARTY_LICENSES.txt', to: 'THIRD_PARTY_LICENSES.txt' },

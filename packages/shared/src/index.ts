@@ -175,9 +175,6 @@ export interface ServerStatus {
   endpoint: string;
   startedAt: string;
   database: { path: string; bytes: number; events: number };
-  /** Local files the SDKs can be installed from, when this build ships them. */
-  sdkPackage: string | null;
-  pythonPackage: string | null;
   demoRunning: boolean;
 }
 

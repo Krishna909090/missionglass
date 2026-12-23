@@ -66,7 +66,7 @@ with Missionglass(capture_messages=True) as glass:
     glass.complete_mission()
 ```
 
-Both SDKs come with the app and are not on npm or PyPI yet. See
+Install them with `npm install missionglass` or `pip install missionglass`. See
 [Connect a Node.js agent](docs/user-guides/connect-node-agent.md) and
 [Connect a Python agent](docs/user-guides/connect-python-agent.md), or send events
 [over HTTP](docs/architecture/event-protocol.md) from any other language.

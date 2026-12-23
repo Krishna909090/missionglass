@@ -1,4 +1,3 @@
-import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import {
@@ -94,34 +93,6 @@ function blockOutboundTraffic() {
   );
 }
 
-/** Installing needs a path that stays put, which the inside of an app bundle does not promise. */
-function publishSdks(): { sdkPackage: string | null; pythonPackage: string | null } {
-  const [node, python] = app.isPackaged
-    ? [join(process.resourcesPath, 'sdk'), join(process.resourcesPath, 'sdk-python')]
-    : [
-        join(__dirname, '../../../packages/sdk-node/dist-pack'),
-        join(__dirname, '../../../packages/sdk-python'),
-      ];
-  const target = join(app.getPath('userData'), 'sdk');
-  mkdirSync(target, { recursive: true });
-
-  const file = existsSync(node) && readdirSync(node).find((name) => name.endsWith('.tgz'));
-  if (file) copyFileSync(join(node, file), join(target, file));
-
-  // pip installs from a folder. Files of an older version must not stay behind in it.
-  const folder = join(target, 'missionglass-python');
-  const hasPython = existsSync(join(python, 'pyproject.toml'));
-  if (hasPython) {
-    rmSync(folder, { recursive: true, force: true });
-    for (const name of ['pyproject.toml', 'README.md', 'LICENSE', 'NOTICE', 'src'])
-      cpSync(join(python, name), join(folder, name), {
-        recursive: true,
-        filter: (path) => !path.endsWith('__pycache__'),
-      });
-  }
-  return { sdkPackage: file ? join(target, file) : null, pythonPackage: hasPython ? folder : null };
-}
-
 function createWindow() {
   const window = new BrowserWindow({
     width: 1360,
@@ -167,7 +138,6 @@ function run() {
       demoSpeed: numberSwitch('missionglass-demo-speed', 1),
       allowedOrigins: [uiOrigin],
       version: app.getVersion(),
-      ...publishSdks(),
     },
     (state) => {
       for (const window of BrowserWindow.getAllWindows())

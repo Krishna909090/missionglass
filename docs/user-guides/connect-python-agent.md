@@ -11,11 +11,10 @@ you close Missionglass. Do not commit the file.
 
 ## 2. Install the SDK
 
-The SDK comes with the app and is not on PyPI yet. Turn on your virtual environment, then run the command that
-the app shows:
+Turn on your virtual environment if you use one, then run:
 
 ```sh
-pip install "<path shown in the app>/missionglass-python"
+pip install missionglass
 ```
 
 ## 3. Check the connection

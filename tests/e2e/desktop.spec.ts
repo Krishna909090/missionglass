@@ -277,9 +277,9 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await expect(page.getByRole('heading', { name: 'Connect agents' })).toBeVisible();
   const environment = await page.locator('.code pre').first().innerText();
   expect(environment).toContain('MISSIONGLASS_API_KEY=mgk_');
-  await expect(page.getByText(/npm install ".*missionglass-.*\.tgz"/)).toBeVisible();
+  await expect(page.getByText('npm install missionglass')).toBeVisible();
   await page.getByRole('button', { name: 'Python' }).click();
-  await expect(page.getByText(/pip install ".*missionglass-python"/)).toBeVisible();
+  await expect(page.getByText('pip install missionglass')).toBeVisible();
   await shot('2-connect');
 
   const env = {

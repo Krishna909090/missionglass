@@ -11,10 +11,8 @@ you close Missionglass. Do not commit the file.
 
 ## 2. Install the SDK
 
-The SDK comes with the app and is not on npm yet. The app shows the full command:
-
 ```sh
-npm install "<path shown in the app>/missionglass-0.1.0.tgz"
+npm install missionglass
 ```
 
 ## 3. Check the connection

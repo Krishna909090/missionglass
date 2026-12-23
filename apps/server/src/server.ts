@@ -32,8 +32,6 @@ export interface ServerOptions {
   /** Browser origins allowed to call the API. Requests without an Origin header are not browsers. */
   allowedOrigins: string[];
   version: string;
-  sdkPackage?: string | null;
-  pythonPackage?: string | null;
   demoSpeed?: number;
   /** Turned off in tests that drive the clock themselves. */
   timers?: boolean;
@@ -172,8 +170,6 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         endpoint,
         startedAt,
         database: repo.stats(),
-        sdkPackage: options.sdkPackage ?? null,
-        pythonPackage: options.pythonPackage ?? null,
         demoRunning: demo.running,
       }));
 
