@@ -55,6 +55,7 @@ puts it next to what `buildAgentHistory` reads from the events of that agent ove
 | `apps/desktop/electron`      | The desktop process: window, backend supervision, network block         |
 | `apps/desktop/renderer`      | The user interface                                                      |
 | `examples/`                  | Three real agents without a model, in Node.js and in Python             |
+| `website`                    | The page at missionglass.in: plain HTML, CSS and JavaScript             |
 | `tests/e2e`                  | Tests that drive the desktop app                                        |
 
 ## Limits

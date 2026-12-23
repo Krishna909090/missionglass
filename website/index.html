@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Missionglass: see what your AI agents say to each other</title>
+    <meta
+      name="description"
+      content="A free, open-source desktop app that records what your AI agents say, hand over and run, shows it live, and tells you when they get stuck. It stays on your computer."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; media-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://missionglass.in/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://missionglass.in/" />
+    <meta property="og:title" content="See what your AI agents say to each other" />
+    <meta
+      property="og:description"
+      content="Missionglass is a free, open-source desktop app for people who build AI agents."
+    />
+    <meta property="og:image" content="https://missionglass.in/media/share.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="media/icon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="fonts/schibsted-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top wrap">
+      <a class="brand" href="./"
+        ><img src="media/icon.svg" alt="" width="36" height="36" />Missionglass</a
+      >
+      <nav aria-label="Main">
+        <a href="#connect">Connect</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/Krishna909090/missionglass">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap">
+        <h1>See what your AI agents say to each other</h1>
+        <div class="lede">
+          <p>
+            Missionglass is a free desktop app for people who build AI agents. It records the
+            messages, handoffs and tool calls your agents report, shows them live, and tells you
+            when they get stuck.
+          </p>
+          <p class="actions">
+            <a class="button" href="#get">Get Missionglass</a>
+            <a href="https://github.com/Krishna909090/missionglass">Read the source</a>
+          </p>
+        </div>
+        <figure class="window">
+          <div class="screen">
+            <video
+              id="demo"
+              width="1600"
+              height="1000"
+              poster="media/demo.webp"
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="Missionglass showing four agents around the goal of their mission. Messages travel between them as they are sent. An alert reports that Sherlock, the reviewer, keeps sending Nova, the developer, the same message."
+            >
+              <source src="media/demo.webm" type="video/webm" />
+              <source src="media/demo.mp4" type="video/mp4" />
+            </video>
+            <button type="button" id="demo-toggle" hidden>Play</button>
+          </div>
+          <figcaption>The demo that comes with the app. A script plays the four agents.</figcaption>
+        </figure>
+      </section>
+
+      <section class="incident" aria-labelledby="incident-title">
+        <div class="wrap">
+          <div class="incident-head">
+            <h2 id="incident-title">The tests passed. The work was still stuck.</h2>
+            <p>
+              Nova writes a password reset. Sherlock reviews it and asks for an expiry on the link.
+              Nova answers that the tests pass. Each is doing its job, and a log would show two busy
+              agents. Step through what they said.
+            </p>
+          </div>
+          <div class="replay" id="replay">
+            <div class="lanes" id="lanes" hidden></div>
+            <div class="controls" id="controls" hidden>
+              <button type="button" id="back">Back</button>
+              <input type="range" id="position" min="1" max="13" value="10" aria-label="Message" />
+              <button type="button" id="next">Next</button>
+            </div>
+            <ol class="messages" id="messages">
+              <li data-t="3.1" data-from="Alex" data-to="Athena">
+                How long should a reset link stay valid, and can it be reused?
+              </li>
+              <li data-t="6.3" data-from="Athena" data-to="Alex">
+                Use a single-use link that expires after 30 minutes.
+              </li>
+              <li data-t="7.3" data-from="Athena" data-to="Alex">
+                I also compared six newsletter tools. Two have better templates for marketing
+                campaigns.
+              </li>
+              <li data-t="8.5" data-from="Alex" data-to="Nova" data-handoff>
+                Build the reset flow. Links are single use and expire after 30 minutes.
+              </li>
+              <li data-t="15.1" data-from="Nova" data-to="Sherlock" data-handoff>
+                The reset flow is ready for review.
+              </li>
+              <li data-t="16.8" data-from="Sherlock" data-to="Nova" data-repeat="1">
+                The reset link still has no expiry. Please add one before I approve this.
+              </li>
+              <li data-t="17.9" data-from="Nova" data-to="Sherlock">
+                All six tests pass on my side.
+              </li>
+              <li data-t="18.9" data-from="Sherlock" data-to="Nova" data-repeat="2">
+                The reset link still has no expiry. Please add one before I approve this.
+              </li>
+              <li data-t="20" data-from="Nova" data-to="Sherlock">
+                I ran the suite again and it is green.
+              </li>
+              <li data-t="21" data-from="Sherlock" data-to="Nova" data-repeat="3">
+                The reset link still has no expiry. Please add one before I approve this.
+              </li>
+              <li data-t="22.5" data-from="Alex" data-to="Nova">
+                The reviewer means the 30 minute expiry from my brief. It is missing in reset.ts.
+              </li>
+              <li data-t="24.9" data-from="Nova" data-to="Sherlock">
+                Links now expire after 30 minutes, with a test for it.
+              </li>
+              <li data-t="26" data-from="Sherlock" data-to="Alex">Approved.</li>
+            </ol>
+            <p class="verdict" id="verdict">
+              <strong>Sherlock keeps sending Nova the same message.</strong> Missionglass raises
+              this alert at the third repeat.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap feature">
+        <div>
+          <h2>Alerts you can check</h2>
+          <p>
+            Each alert is an exact rule with its evidence attached: which messages, at what time,
+            against which threshold. No model guesses whether something is wrong.
+          </p>
+          <ul class="plain">
+            <li>Repeated messages and repeated tool calls</li>
+            <li>Work handed round in a circle</li>
+            <li>Failures that pile up, and too many retries</li>
+            <li>Silence and timeouts</li>
+          </ul>
+          <p>Then replay the mission from any moment. Replaying runs nothing again.</p>
+        </div>
+        <img
+          src="media/alert.webp"
+          width="660"
+          height="1078"
+          loading="lazy"
+          alt="An alert: 3 messages with identical content were sent within 600 seconds, the threshold is 3. Below it a suggested next step, a note field and the messages as evidence."
+        />
+      </section>
+
+      <section class="wrap feature flip">
+        <div>
+          <h2>What you expect, next to what happened</h2>
+          <p>
+            Give an agent a name, a face, a role, and the model and tools you expect it to use. Its
+            profile shows that beside what its events reported.
+          </p>
+          <p>
+            Here Nova was only expected to write files. It also ran tests twice, and one run failed.
+          </p>
+        </div>
+        <img
+          src="media/profile.webp"
+          width="980"
+          height="1222"
+          loading="lazy"
+          alt="Nova’s configuration. One column lists what was declared, the next what the runtime reported. The tool run_tests is marked as not on the declared list."
+        />
+      </section>
+
+      <section class="wrap connect" id="connect" aria-labelledby="connect-title">
+        <div>
+          <h2 id="connect-title">A few lines in your own code</h2>
+          <p>
+            Missionglass works with any framework, because your code says what happened. Use the
+            package for Node.js or Python, or post events over HTTP from anything else.
+          </p>
+          <p>
+            Recording never throws an error into your agent and never makes it wait. If the app is
+            closed, your agents carry on.
+          </p>
+          <p>
+            Guides for
+            <a
+              href="https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-node-agent.md"
+              >Node.js</a
+            >,
+            <a
+              href="https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-python-agent.md"
+              >Python</a
+            >
+            and
+            <a
+              href="https://github.com/Krishna909090/missionglass/blob/main/docs/architecture/event-protocol.md"
+              >HTTP</a
+            >
+          </p>
+        </div>
+        <div class="code" id="code">
+          <div class="choice" id="choice" role="group" aria-label="Language" hidden>
+            <button type="button" data-show="node" aria-pressed="true">Node.js</button>
+            <button type="button" data-show="python" aria-pressed="false">Python</button>
+          </div>
+          <div data-code="node">
+            <pre
+              tabindex="0"
+              aria-label="Node.js example"
+            ><code><span class="c">// npm install missionglass</span>
+import { Missionglass } from 'missionglass';
+
+const glass = new Missionglass({ capture: { messageContent: true } });
+
+await glass.startMission({ goal: 'Add a password reset' });
+await glass.registerAgent({ id: 'reviewer', name: 'Sherlock' });
+await glass.message({ from: 'reviewer', to: 'developer', message: text });
+
+const result = await glass.tool(
+  { agentId: 'developer', toolName: 'run_tests' },
+  () => runTests(),
+);
+
+await glass.completeMission();
+await glass.close();</code></pre>
+          </div>
+          <div data-code="python">
+            <pre
+              tabindex="0"
+              aria-label="Python example"
+            ><code><span class="c"># pip install missionglass</span>
+from missionglass import Missionglass
+
+with Missionglass(capture_messages=True) as glass:
+    glass.start_mission("Add a password reset")
+    glass.register_agent("reviewer", name="Sherlock")
+    glass.message("reviewer", "developer", text)
+
+    with glass.tool("developer", "run_tests") as call:
+        call.output = run_tests()
+
+    glass.complete_mission()</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">It stays on your computer</h2>
+        <p class="intro">
+          There is no account, no cloud and no telemetry. The app’s window is blocked from the
+          internet. Message text is kept only if you turn it on, in your code and in the app.
+        </p>
+        <dl>
+          <div>
+            <dt>Kept by default</dt>
+            <dd>Goals, agent names, roles, states and times</dd>
+            <dd>Tool names, durations, token counts and costs you report</dd>
+            <dd>Error messages</dd>
+          </div>
+          <div>
+            <dt>Kept only if you ask</dt>
+            <dd>Message text</dd>
+            <dd>What goes into a tool</dd>
+            <dd>What comes out of a tool</dd>
+          </div>
+          <div>
+            <dt>Good to know</dt>
+            <dd>
+              Keys and passwords are replaced when they are recognised. Some can slip through.
+            </dd>
+            <dd>The database is not encrypted. Only your user account can read it.</dd>
+            <dd>Events are deleted after 30 days, unless you change that.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="wrap limits" aria-labelledby="limits-title">
+        <h2 id="limits-title">What it does not do</h2>
+        <p>
+          Missionglass sees only what your code reports. It cannot stop or change an agent, look
+          inside a model, or tell you whether an answer is right.
+        </p>
+      </section>
+
+      <section class="wrap get" id="get" aria-labelledby="get-title">
+        <div>
+          <h2 id="get-title">Get Missionglass</h2>
+          <p>
+            This is version 0.1.0, an early release. You build the app from its source, with
+            <a href="https://nodejs.org/">Node.js</a> 22.18 or later and
+            <a href="https://pnpm.io/installation">pnpm</a> 10. Then choose <b>Explore demo</b> to
+            see the mission from this page.
+          </p>
+          <p>
+            It is built and tested on Macs with Apple Silicon. On Windows and Linux only the
+            automated tests have run, so please
+            <a href="https://github.com/Krishna909090/missionglass/issues">report what breaks</a>.
+          </p>
+        </div>
+        <pre
+          tabindex="0"
+          aria-label="Commands to build the app"
+        ><code>git clone https://github.com/Krishna909090/missionglass
+cd missionglass
+pnpm install
+pnpm start</code></pre>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Open source under
+        <a href="https://github.com/Krishna909090/missionglass/blob/main/LICENSE">Apache 2.0</a>.
+        Copyright 2026 Krishna909090.
+      </p>
+      <p>This page sets no cookies and loads nothing from other sites.</p>
+    </footer>
+  </body>
+</html>
