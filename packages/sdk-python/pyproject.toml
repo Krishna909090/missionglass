@@ -30,7 +30,13 @@ Issues = "https://github.com/Krishna909090/missionglass/issues"
 missionglass-check = "missionglass.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "mypy>=1.13", "ruff>=0.8"]
+dev = [
+  "pytest>=8",
+  "mypy>=1.13",
+  "ruff>=0.8",
+  "langgraph>=1; python_version >= '3.11'",
+  "langchain>=1; python_version >= '3.11'",
+]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE", "NOTICE"]
@@ -41,6 +47,15 @@ testpaths = ["tests"]
 [tool.mypy]
 strict = true
 files = ["src"]
+
+[[tool.mypy.overrides]]
+module = "langchain_core.*"
+ignore_missing_imports = true
+
+# LangChain is optional, so its classes can be unknown here.
+[[tool.mypy.overrides]]
+module = "missionglass.langgraph"
+disallow_subclassing_any = false
 
 [tool.ruff]
 line-length = 100

@@ -26,7 +26,38 @@ with Missionglass(env_file=".env", capture_messages=True) as glass:
     glass.complete_mission()
 ```
 
+The agent id `user` stands for the person who asked. Messages to and from it appear in the conversation, but
+it is not counted as an agent. With it, a single agent has a conversation too:
+`glass.message("user", "support", question)`.
+
 Check a connection without sending an event: `missionglass-check`
+
+## LangGraph and LangChain
+
+This is not in version 0.1.0 on PyPI. It comes with the next version.
+
+Agents built with LangGraph or LangChain need no further changes. Call `connect` once, before they run:
+
+```python
+import missionglass.langgraph
+
+missionglass.langgraph.connect(env_file=".env", capture_messages=True)
+```
+
+It takes the same options as `Missionglass` and needs Python 3.11 or later, which LangGraph needs too.
+
+- Every run becomes a mission. Whoever starts it appears as "User", so a single agent has a conversation to
+  look at as well.
+- An agent has the name you gave it (`create_agent(name=...)`), or else the name of its node.
+- It records messages between agents, handoffs, tool calls, errors, tokens and pauses for a person. A call
+  to a tool that does not exist appears as a failed call.
+- In a graph you built by hand, the order of the steps decides who spoke to whom. That can differ from what
+  your code passed on.
+- A node that asks a model without LangChain appears only once it adds an answer to `messages`.
+- The goal of a mission quotes the request if both your code and the project allow message text. Otherwise it
+  is the name of the graph.
+
+Agents built directly on the OpenAI or Anthropic package are not seen. Record those with the calls above.
 
 ## Async code
 
