@@ -23,7 +23,7 @@ new IntersectionObserver(
     else if (!stoppedByVisitor) video.play().catch(label);
   },
   { threshold: 0.25 },
-).observe(video);
+).observe(video.parentElement);
 
 // --- The mission, message by message -------------------------------------------------------------
 

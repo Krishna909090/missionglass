@@ -99,6 +99,11 @@ window is blocked from the internet. The database is not encrypted.
 - [Architecture](docs/architecture/overview.md) and [decisions](docs/architecture/decisions/)
 - [Threat model](docs/security/threat-model.md)
 
+## Contributions
+
+One person maintains this project, and it takes no code from others. Pull requests are closed to the public.
+Reports of problems are welcome as [issues](https://github.com/Krishna909090/missionglass/issues).
+
 ## Licence
 
 [Apache License 2.0](LICENSE), copyright 2026 Krishna909090 ([NOTICE](NOTICE)). The app also contains open-source libraries under their own licences, which
