@@ -28,25 +28,20 @@ See [known limits](#known-limits).
   failures, excessive retries, silence and timeouts. Each is an exact rule and links to its events.
 - **Decide what is kept.** Projects store metadata only until you turn on message text.
 
-## Try it
+## Get the app
 
-[**Download for Mac**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-mac-arm64.dmg) (Apple Silicon, macOS 13 or later)
+**Coming soon for Mac and Windows.** We want Missionglass to be truly useful for people who build AI agents
+before we offer the download.
 
-[**Download for Windows**](https://github.com/Krishna909090/missionglass/releases/download/v0.1.0/Missionglass-0.1.0-win-x64.exe) (Windows 10 or 11, 64-bit)
-
-Your computer warns you the first time: see how to open it on [macOS](docs/user-guides/desktop-installation.md#macos)
-or [Windows](docs/user-guides/desktop-installation.md#windows).
-
-1. Open the app and choose **Explore demo**. It plays a simulated mission in its own workspace.
-2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
-
-On Linux or an Intel Mac, build the app from source with Node.js 22.18 or later and pnpm 10:
+Until then you can build the early version from source with Node.js 22.18 or later and pnpm 10:
 
 ```sh
 pnpm install
 pnpm start      # build and open the app
-pnpm package    # make an installer in apps/desktop/release
 ```
+
+1. Choose **Explore demo**. It plays a simulated mission in its own workspace.
+2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
 
 ## Connect an agent
 

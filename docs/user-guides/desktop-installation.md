@@ -1,8 +1,8 @@
 # Install the desktop app
 
-The [latest release](https://github.com/Krishna909090/missionglass/releases/latest) has the downloads for Macs with
-Apple Silicon (macOS 13 or later) and for 64-bit Windows 10 or 11. For Linux, `pnpm package` in the source
-makes the files in `apps/desktop/release`.
+**The downloads are coming soon.** The steps below are for the day they are here. Until then you can
+[build the app from source](../../README.md#get-the-app); `pnpm package` then makes
+an installer in `apps/desktop/release`.
 
 | System                 | File                               | Tested                        |
 | ---------------------- | ---------------------------------- | ----------------------------- |
