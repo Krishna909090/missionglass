@@ -32,6 +32,8 @@ export interface EditorBridge {
   /** Asks where to save the answer to a GET request, and saves it there. */
   save(path: string, filename: string): Promise<void>;
   onOpen(listener: (target: Target) => void): () => void;
+  /** Connects the open folder. The extension asks before it changes anything. */
+  setUpFolder(): void;
 }
 
 export const CHANNELS = {

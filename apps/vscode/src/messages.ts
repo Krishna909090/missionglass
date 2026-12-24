@@ -7,6 +7,7 @@ export type FromPage =
   | { type: 'live' }
   | { type: 'save'; id: number; path: string; filename: string }
   | { type: 'restart' }
+  | { type: 'setUp' }
   | { type: 'showData' };
 
 /** From the extension to the tab. */

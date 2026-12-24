@@ -43,6 +43,7 @@ const bridge: DesktopBridge = {
         if (live === mine) live = null;
       };
     },
+    setUpFolder: () => send({ type: 'setUp' }),
     onOpen(listener) {
       targets.add(listener);
       if (target) listener(target);

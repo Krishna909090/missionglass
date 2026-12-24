@@ -1,8 +1,8 @@
 {
   "name": "missionglass-vscode",
-  "displayName": "Missionglass",
-  "description": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.",
-  "version": "0.1.0",
+  "displayName": "Missionglass: AI Agent Debugger",
+  "description": "See what your AI agents say to each other, which tools they use, and where they go wrong. For LangGraph, LangChain, Python and Node.js. Runs on your computer, without an account.",
+  "version": "0.2.0",
   "publisher": "Krishna909090",
   "license": "Apache-2.0",
   "private": true,
@@ -23,14 +23,26 @@
     "Visualization"
   ],
   "keywords": [
+    "ai agent",
     "agents",
     "multi-agent",
-    "langgraph",
+    "agent debugger",
+    "agent observability",
+    "agent trace",
+    "tracing",
     "observability",
-    "debugging"
+    "monitoring",
+    "debugging",
+    "langgraph",
+    "langchain",
+    "llm",
+    "python",
+    "typescript",
+    "nodejs",
+    "local-first"
   ],
   "engines": {
-    "vscode": "^1.150.0"
+    "vscode": "^1.105.0"
   },
   "extensionKind": [
     "workspace"
@@ -57,6 +69,12 @@
         "category": "Missionglass",
         "title": "Open",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "missionglass.setup",
+        "category": "Missionglass",
+        "title": "Set Up This Folder",
+        "icon": "$(plug)"
       },
       {
         "command": "missionglass.demo",
@@ -95,7 +113,7 @@
     "viewsWelcome": [
       {
         "view": "missionglass.missions",
-        "contents": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.\n[Explore Demo](command:missionglass.demo)\n[Connect Agents](command:missionglass.connect)\nThe demo is a simulated mission. Everything stays on this computer.",
+        "contents": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.\n[Set Up This Folder](command:missionglass.setup)\nInstalls the package and records a first example. It asks before it changes anything.\n[Explore Demo](command:missionglass.demo)\nPlays a simulated mission. Nothing is installed.\n[Connect Agents by Hand](command:missionglass.connect)\nEverything stays on this computer.",
         "when": "missionglass.state != failed"
       },
       {
@@ -111,9 +129,14 @@
     "menus": {
       "view/title": [
         {
+          "command": "missionglass.setup",
+          "when": "view == missionglass.missions",
+          "group": "navigation@1"
+        },
+        {
           "command": "missionglass.open",
           "when": "view == missionglass.missions",
-          "group": "navigation"
+          "group": "navigation@2"
         }
       ]
     },
@@ -151,7 +174,7 @@
     "@missionglass/server": "workspace:*",
     "@missionglass/shared": "workspace:*",
     "@missionglass/storage": "workspace:*",
-    "@types/vscode": "1.150.0",
+    "@types/vscode": "1.105.0",
     "@vitejs/plugin-react": "6.4.0",
     "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",

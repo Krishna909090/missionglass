@@ -1,36 +1,69 @@
-# Missionglass for VS Code
+# Missionglass: see what your AI agents are doing
 
-See what your AI agents say to each other, which tools they use, and where a mission goes wrong, in a tab
-next to your code. Missionglass records events that your own agents send, and keeps them on your computer.
+Your agents talk to each other, call tools and sometimes go round in circles. Missionglass shows you all of it
+live, in a tab next to your code.
 
-**Early version.** It has been tested on macOS with VS Code 1.151. It should also work on Windows, on Linux and
-over SSH, but nobody has tried that yet. Please report problems as
-[issues](https://github.com/Krishna909090/missionglass/issues).
+![Four agents work on a mission in VS Code. A network shows who speaks to whom, an alert appears, and opening it shows the messages it is based on.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-demo.gif)
+
+_This is the demo that comes with the extension. It is simulated, and says so._
+
+- **Who said what to whom.** As a network, a conversation, and a timeline you can replay.
+- **Which tools they used.** How long each call took, and which ones failed.
+- **Where it goes wrong.** Alerts for agents that repeat themselves, retry too often, pass work in circles,
+  call a tool that does not exist, or go quiet. Each alert opens the events it is based on.
+- **On your computer only.** No account, no telemetry, no cloud.
 
 ## Start
 
-1. Open **Missionglass** in the activity bar.
-2. Choose **Explore Demo** to watch a simulated mission, or **Connect Agents** to create a project and get
-   setup steps for Node.js, Python or HTTP with your key filled in.
+1. Open the folder with your agents, and choose **Missionglass** in the activity bar.
+2. Choose **Set Up This Folder**. It shows what it is about to do and asks you first.
+3. Your first recorded mission opens. Now add the same call to your own agents.
 
-The sidebar lists missions and open alerts. Choosing an alert shows the events it is based on. The status bar
-shows how many alerts are open.
+![The question before the setup. It lists the commands to run and the files to create, and asks whether to keep the text of messages.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-setup.png)
+
+The setup installs the `missionglass` package, saves a project key in `.env`, keeps that file out of Git, and
+runs a small example that calls no model. You can also do each step by hand with **Connect Agents**.
+
+Only want to look around? **Explore Demo** plays a simulated mission and installs nothing.
+
+## Works with
+
+| Your agents                                  | What you add                                      |
+| -------------------------------------------- | ------------------------------------------------- |
+| LangGraph or LangChain, Python 3.11 or later | One call. It then records every run by itself     |
+| Python 3.10 or later                         | A call where agents speak, hand over or use tools |
+| Node.js 20.12 or later, or TypeScript        | The same, with types included                     |
+| Anything else                                | HTTP requests to your own computer                |
+
+For LangGraph and LangChain, this is all of it:
+
+```python
+import missionglass.langgraph
+
+missionglass.langgraph.connect(env_file=".env", capture_messages=True)
+```
+
+Missionglass sees only what your code sends. Agents built directly on the OpenAI or Anthropic package need
+calls of their own.
 
 ## Good to know
 
+- **This is a preview.** It has been tested on macOS with VS Code 1.105, 1.120 and 1.151. It should also work on
+  Windows, on Linux and over SSH, but nobody has tried that yet. Please report problems as
+  [issues](https://github.com/Krishna909090/missionglass/issues).
 - **It records while VS Code is open.** All windows share one local server, which ends about ten seconds after
   the last window closes. Once you have used Missionglass, it starts with VS Code. You can turn that off with
   `missionglass.startWithVSCode`.
-- **The desktop app uses the same data.** Projects and keys work in both.
-- **Agents send events to port 47318.** If the port is taken, the next free one up to 47327 is used, and
-  **Connect agents** shows the right address.
+- **Agents send events to port 47318.** If the port is taken, the next free one up to 47327 is used. If your
+  agents stop showing up after that changed, choose **Set Up This Folder** again. It keeps your project.
 - **Over SSH, in WSL or in a container,** the extension runs where your code runs, and the data is there too.
 
 ## Privacy
 
 Missionglass has no account, telemetry or update check of its own. Its tab has no network access at all: the
 extension passes requests to the local server, which only this computer can reach. A project stores metadata
-only until you turn on message text. The database is not encrypted.
+only, unless you choose to keep message text. The database is not encrypted. The setup downloads the package
+from npm or PyPI, with the package manager you already use.
 
 ## Settings
 

@@ -27,7 +27,8 @@ const [node] = await Promise.all([
     bundle: true,
     platform: 'node',
     format: 'cjs',
-    target: 'node24',
+    // What VS Code 1.105 runs on, the oldest version in package.json.
+    target: 'node22',
     external: ['vscode'],
     // A server from an older build is replaced by one from a newer build.
     define: { BUILD: String(Date.now()) },
@@ -43,7 +44,7 @@ const [node] = await Promise.all([
     plugins: [react(), collect],
     build: {
       outDir: '../dist/webview',
-      target: 'chrome146',
+      target: 'chrome138',
       chunkSizeWarningLimit: 800,
       cssCodeSplit: false,
       rolldownOptions: {

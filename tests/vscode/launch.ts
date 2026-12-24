@@ -23,6 +23,8 @@ export interface Editor {
   page: Page;
   /** The Missionglass tab. */
   tab: FrameLocator;
+  /** The folder that is open. */
+  work: string;
   dataFolder: string;
   port: number;
   command(title: string): Promise<void>;
@@ -30,9 +32,15 @@ export interface Editor {
 }
 
 /** Every test gets a VS Code of its own, with an empty profile and no other extensions. */
-export const test = base.extend<{ editor: Editor; settings: Record<string, unknown> }>({
+export const test = base.extend<{
+  editor: Editor;
+  settings: Record<string, unknown>;
+  trusted: boolean;
+}>({
   settings: [{}, { option: true }],
-  editor: async ({ settings }, use, info) => {
+  /** Whether VS Code trusts the open folder. */
+  trusted: [true, { option: true }],
+  editor: async ({ settings, trusted }, use, info) => {
     test.skip(!existsSync(executable), 'VS Code is not installed here');
     // Short, because VS Code makes a socket in it and the system limits the length of its path.
     const root = mkdtempSync(join(process.platform === 'darwin' ? '/tmp' : tmpdir(), 'mg-'));
@@ -47,10 +55,13 @@ export const test = base.extend<{ editor: Editor; settings: Record<string, unkno
         'missionglass.port': port,
         'chat.disableAIFeatures': true,
         'extensions.ignoreRecommendations': true,
-        'security.workspace.trust.enabled': false,
+        'security.workspace.trust.enabled': !trusted,
+        'security.workspace.trust.startupPrompt': 'never',
         'telemetry.telemetryLevel': 'off',
         'update.mode': 'none',
         'window.commandCenter': false,
+        // The dialogs of the system cannot be tested.
+        'window.dialogStyle': 'custom',
         'workbench.startupEditor': 'none',
         ...settings,
       }),
@@ -74,7 +85,7 @@ export const test = base.extend<{ editor: Editor; settings: Record<string, unkno
         ...(packaged ? [] : [`--extensionDevelopmentPath=${resolve('apps/vscode')}`]),
         '--skip-welcome',
         '--skip-release-notes',
-        '--disable-workspace-trust',
+        ...(trusted ? ['--disable-workspace-trust'] : []),
         '--use-inmemory-secretstorage',
         '--disable-backgrounding-occluded-windows',
         '--disable-renderer-backgrounding',
@@ -85,6 +96,7 @@ export const test = base.extend<{ editor: Editor; settings: Record<string, unkno
     await use({
       page,
       tab: page.frameLocator('iframe.webview.ready').frameLocator('iframe#active-frame'),
+      work: join(root, 'work'),
       dataFolder,
       port,
       resize: (width, height) =>

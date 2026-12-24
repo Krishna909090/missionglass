@@ -45,7 +45,7 @@ pnpm start      # build and open the app
 
 ### In VS Code
 
-The same screens also run as a tab in VS Code 1.150 or later. Install
+The same screens also run as a tab in VS Code 1.105 or later. Install
 [Missionglass from the Marketplace](https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode),
 or run:
 
@@ -53,8 +53,9 @@ or run:
 code --install-extension Krishna909090.missionglass-vscode
 ```
 
-It is a preview and has only been tried on macOS, with VS Code 1.151. Its [README](apps/vscode/README.md) says
-how it works. To build it from source instead:
+Then choose **Set Up This Folder** in its sidebar. It installs the package, saves a project key and records a
+first example, after asking you. It is a preview and has only been tried on macOS. Its
+[README](apps/vscode/README.md) says how it works. To build it from source instead:
 
 ```sh
 pnpm install

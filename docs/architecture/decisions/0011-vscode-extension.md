@@ -13,12 +13,20 @@ interface of the desktop app, and adds a sidebar and a status bar item.
   use one database. The server of the extension looks for events stored by the other once a second.
 - **A newer build replaces the server of an older one**, and windows with the older version join it.
 - **Nothing starts before the first use.** After that the server starts with VS Code.
+- **One button connects a folder.** It installs the package with the folder's own package manager, creates a
+  project, writes the three settings to `.env`, and runs an example. Before that, one dialog lists every
+  command and file, and asks whether to keep message text. Neither answer is chosen in advance by a setting.
+  Installing comes first, so that a failure leaves no settings behind. A folder that is already connected
+  keeps its project and key.
+- **VS Code 1.105 is the oldest version.** It is the first one we tested that has SQLite built in.
 
 **Why.** People who build agents already have an editor open. An extension needs no signed installer, and it
 can run where the code runs, for example over SSH.
 
 **Cost.**
 
+- The setup runs code of the opened folder, such as its Python environment and the install scripts of its
+  packages. So it only works in a folder that you have told VS Code to trust.
 - The address and token of the server are in a file, `vscode-server.json`, that only your user account can
   read. The desktop app keeps its token in memory. Programs running as you can already read the database, so
   this gives them little that is new.

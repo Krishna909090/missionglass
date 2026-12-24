@@ -58,7 +58,8 @@ backups, system snapshots or exports are not affected, and an SSD may keep old b
 | Anything else     | Never                                        |
 
 In VS Code the tab has no network access at all, and the extension passes its requests to the backend. VS Code
-itself and other extensions have their own rules.
+itself and other extensions have their own rules. **Set Up This Folder** runs the package manager of the opened
+folder, which downloads the `missionglass` package from npm or PyPI. It shows the command first.
 
 There is no telemetry, account, update check or crash upload. The window's requests to other addresses are
 cancelled. The backend process opens none. Building Missionglass from

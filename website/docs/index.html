@@ -79,6 +79,7 @@
           <nav aria-label="On this page">
             <ul>
               <li><a href="#start">Quick start</a></li>
+              <li><a href="#langgraph">LangGraph and LangChain</a></li>
               <li><a href="#own">Your own agents</a></li>
               <li>
                 <a href="#calls">Functions</a>
@@ -154,16 +155,23 @@
           <section id="start">
             <h2>Quick start</h2>
             <p>
-              You need Missionglass in VS Code and one package. No account and no model is needed
-              for this first run.
-            </p>
-            <h3>1. Create a project in Missionglass</h3>
-            <p>
               Install
               <a
                 href="https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode"
                 >Missionglass for VS Code</a
-              >. Choose its icon at the side of VS Code, then <b>Connect Agents</b>. In the tab that
+              >, open the folder with your agents and choose the Missionglass icon at the side of VS
+              Code. Then choose <b>Set Up This Folder</b>. It lists what it is about to do and asks
+              you first. A moment later your first recorded mission opens. No account and no model
+              is needed.
+            </p>
+            <p>
+              Do your agents use LangGraph or LangChain? Then <a href="#langgraph">one call</a> is
+              all you add. For other agents, go on with <a href="#own">your own agents</a>.
+            </p>
+            <p>The next four steps do the same by hand.</p>
+            <h3>1. Create a project in Missionglass</h3>
+            <p>
+              Choose the Missionglass icon, then <b>Connect Agents by Hand</b>. In the tab that
               opens, choose <b>Connect existing agents</b>, or <b>New project</b> if you have played
               the demo, and give your project a name. The tab then shows three lines. Save them in a
               file called <code>.env</code>, next to your code:
@@ -260,11 +268,28 @@ with Missionglass(env_file=".env", capture_messages=True) as glass:
               captured”, turn on message text in the project’s <b>Settings</b> and run it again.
             </p>
           </section>
+          <section id="langgraph">
+            <h2>LangGraph and LangChain</h2>
+            <p>
+              Agents built with LangGraph or LangChain in Python need no other changes. Make this
+              call once, before they run:
+            </p>
+            <div class="snippet">
+              <pre tabindex="0" aria-label="Python code"><code>import missionglass.langgraph
+
+missionglass.langgraph.connect(env_file=".env", capture_messages=True)</code></pre>
+            </div>
+            <p>
+              Every run then becomes a mission, with its messages, handoffs, tool calls and errors.
+              It needs Python 3.11 or later and version 0.2.0 of the package:
+              <code>pip install "missionglass&gt;=0.2.0"</code>.
+            </p>
+          </section>
           <section id="own">
             <h2>Add it to your own agents</h2>
             <p>
-              Missionglass has no plug-ins for frameworks, and needs none. Put a call at each place
-              where your code does one of these things:
+              Agents that use another framework, or none, need a call at each place where your code
+              does one of these things:
             </p>
             <div class="scroll" tabindex="0" role="group" aria-label="Table">
               <table>
@@ -1135,7 +1160,7 @@ The
             <ul>
               <li>
                 Packages: <a href="https://www.npmjs.com/package/missionglass">npm</a> and
-                <a href="https://pypi.org/project/missionglass/">PyPI</a>, both version 0.1.0
+                <a href="https://pypi.org/project/missionglass/">PyPI</a>, version 0.1.0 and 0.2.0
               </li>
               <li>
                 Source:

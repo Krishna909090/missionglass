@@ -8,6 +8,7 @@ import { ServerLink } from './link';
 import { Model } from './model';
 import { Panel } from './panel';
 import { appDataFolders } from './record';
+import { Setup } from './setup';
 import { AlertTree, MissionTree, SHOW, statusBar } from './views';
 
 /** Set by build.mjs. */
@@ -38,6 +39,7 @@ export async function activate(context: vscode.ExtensionContext) {
   });
   const model = new Model(link);
   const panel = new Panel(context.extensionUri, link, dataFolder);
+  const setup = new Setup(link, panel, () => started(link));
 
   const missions = vscode.window.createTreeView('missionglass.missions', {
     treeDataProvider: new MissionTree(model),
@@ -76,8 +78,10 @@ export async function activate(context: vscode.ExtensionContext) {
     model,
     missions,
     alerts,
+    setup,
     statusBar(model, () => (link.state.phase === 'ready' ? link.state.endpoint : null)),
     vscode.commands.registerCommand('missionglass.open', () => open()),
+    vscode.commands.registerCommand('missionglass.setup', () => setup.start()),
     vscode.commands.registerCommand('missionglass.connect', () => open({ page: 'connect' })),
     vscode.commands.registerCommand('missionglass.demo', demo),
     vscode.commands.registerCommand(SHOW, (target: Target) => open(target)),

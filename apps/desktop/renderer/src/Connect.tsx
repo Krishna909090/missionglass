@@ -10,7 +10,7 @@ export function Connect() {
   const { project, freshKeys, keepKey, refresh, go } = useData();
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useState<'node' | 'python' | 'http'>('node');
+  const [language, setLanguage] = useState<'node' | 'python' | 'langgraph' | 'http'>('node');
   useEffect(() => {
     api.get<ServerStatus>('/api/status').then(setStatus, (e: Error) => setError(e.message));
   }, []);
@@ -32,6 +32,7 @@ export function Connect() {
       </div>
     );
 
+  const { editor } = window.missionglass;
   const key = freshKeys[project.id];
   const { endpoint } = status;
   const environment = [
@@ -46,6 +47,16 @@ export function Connect() {
         <h1>Connect agents</h1>
         <p>Your code sends the events. Missionglass cannot see an agent you have not connected.</p>
       </header>
+      {editor && (
+        <div className="offer">
+          <p>
+            Missionglass can do all of this for the folder you have open, in a project of its own.
+          </p>
+          <button type="button" className="primary" onClick={() => editor.setUpFolder()}>
+            Set up this folder
+          </button>
+        </div>
+      )}
       <ConnectionStatus project={project} />
       <Segments
         label="Language"
@@ -54,6 +65,7 @@ export function Connect() {
         options={[
           ['node', 'Node.js or TypeScript'],
           ['python', 'Python'],
+          ['langgraph', 'LangGraph or LangChain'],
           ['http', 'Any language over HTTP'],
         ]}
       />
@@ -89,8 +101,8 @@ export function Connect() {
         </li>
         {language === 'node' ? (
           <NodeSteps project={project} />
-        ) : language === 'python' ? (
-          <PythonSteps project={project} />
+        ) : language === 'python' || language === 'langgraph' ? (
+          <PythonSteps project={project} langGraph={language === 'langgraph'} />
         ) : (
           <li>
             <h2>Send events</h2>
@@ -145,18 +157,26 @@ function NodeSteps({ project }: { project: Project }) {
   );
 }
 
-function PythonSteps({ project }: { project: Project }) {
+function PythonSteps({ project, langGraph }: { project: Project; langGraph: boolean }) {
   return (
     <>
       <li>
         <h2>Install the SDK in your agent’s environment</h2>
         <p>
-          It needs Python 3.10 or later. Turn on your virtual environment first, if you use one.
+          It needs Python {langGraph ? '3.11' : '3.10'} or later. Turn on your virtual environment
+          first, if you use one.
         </p>
-        <Code label="Terminal" text="pip install missionglass" />
+        <Code
+          label="Terminal"
+          text={langGraph ? 'pip install "missionglass>=0.2.0"' : 'pip install missionglass'}
+        />
       </li>
       <CheckStep command="missionglass-check" />
-      <RecordStep project={project} label="Python" text={pythonSnippet(project)} />
+      <RecordStep
+        project={project}
+        label="Python"
+        text={langGraph ? langGraphSnippet(project) : pythonSnippet(project)}
+      />
     </>
   );
 }
@@ -233,6 +253,16 @@ with Missionglass(
         call.output = search(query)
 
     glass.complete_mission()`;
+
+const langGraphSnippet = ({ settings: { capture } }: Project) => `import missionglass.langgraph
+
+# Once, before your agents run. Every run after this becomes a mission.
+missionglass.langgraph.connect(
+    env_file=".env",
+    capture_messages=${pythonBoolean(capture.messageContent)},
+    capture_tool_inputs=${pythonBoolean(capture.toolInputs)},
+    capture_tool_outputs=${pythonBoolean(capture.toolOutputs)},
+)`;
 
 const curlSnippet = (endpoint: string, projectId: string, key = KEY_PLACEHOLDER) =>
   `curl ${endpoint}/v1/events \\

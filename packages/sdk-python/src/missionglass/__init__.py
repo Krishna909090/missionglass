@@ -3,4 +3,4 @@
 from ._client import AgentState, Missionglass, MissionglassError, ToolCall
 
 __all__ = ["AgentState", "Missionglass", "MissionglassError", "ToolCall"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

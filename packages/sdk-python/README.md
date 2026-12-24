@@ -1,15 +1,16 @@
 # missionglass
 
-Sends events from Python agents to [Missionglass](https://github.com/Krishna909090/missionglass), a desktop
-app that shows what your agents do. The app has to be running on the same machine. The package has no
-dependencies, is typed and needs Python 3.10 or later.
+Sends events from Python agents to [Missionglass](https://missionglass.in), which shows what your agents do in
+a tab of VS Code. It has to be running on the same machine. The package has no dependencies, is typed and needs
+Python 3.10 or later. LangGraph and LangChain agents need [one call](#langgraph-and-langchain).
 
 ```sh
 pip install missionglass
 ```
 
-Create a project in the app and copy its three settings into a `.env` file. Keep that file out of source
-control.
+Install [Missionglass for VS Code](https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode)
+and choose **Set Up This Folder**, which does the rest. Or choose **Connect Agents**, create a project and copy
+its three settings into a `.env` file yourself. Keep that file out of source control.
 
 ```python
 from missionglass import Missionglass
@@ -33,8 +34,6 @@ it is not counted as an agent. With it, a single agent has a conversation too:
 Check a connection without sending an event: `missionglass-check`
 
 ## LangGraph and LangChain
-
-This is not in version 0.1.0 on PyPI. It comes with the next version.
 
 Agents built with LangGraph or LangChain need no further changes. Call `connect` once, before they run:
 

@@ -132,6 +132,7 @@ function Sidebar() {
 }
 
 function DemoBanner() {
+  const { editor } = window.missionglass;
   const { go } = useData();
   const { run, busy, error } = useAction();
   return (
@@ -148,6 +149,11 @@ function DemoBanner() {
       >
         Play again
       </button>
+      {editor && (
+        <button type="button" className="small" onClick={() => editor.setUpFolder()}>
+          Set up this folder
+        </button>
+      )}
     </div>
   );
 }

@@ -482,7 +482,7 @@ nav button[aria-current] {
 .demo-banner strong {
   color: var(--amber);
 }
-.demo-banner button {
+.demo-banner button:first-of-type {
   margin-left: auto;
 }
 

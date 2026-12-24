@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { expect, test, type Editor } from './launch';
 
 const sidebar = ({ page }: Editor) =>
@@ -93,6 +93,59 @@ test('a real agent shows up live, and an alert opens its evidence', async ({ edi
   await expect(alert).toHaveCount(0);
 });
 
+test('one click sets up the open folder and shows its first mission', async ({ editor }, info) => {
+  const { page, tab, work } = editor;
+  writeFileSync(join(work, 'package.json'), '{ "name": "shop" }');
+  // As if it were installed already, so that the test needs no network.
+  for (const part of ['package.json', 'dist'])
+    cpSync(resolve('packages/sdk-node', part), join(work, 'node_modules/missionglass', part), {
+      recursive: true,
+    });
+  await sidebar(editor).click();
+  await page.getByRole('button', { name: 'Set Up This Folder' }).last().click();
+  const dialog = page.locator('.monaco-dialog-box');
+  await expect(dialog).toContainText('Add .env to .gitignore');
+  await expect(dialog).toContainText('Create and run missionglass-example.mjs');
+  await page.screenshot({ path: info.outputPath('confirm.png') });
+  expect(readdirSync(work).sort()).toEqual(['node_modules', 'package.json']);
+  await dialog.getByRole('button', { name: 'Keep Message Text' }).click();
+
+  await expect(tab.locator('.workspace h1')).toHaveText('Summarise the weekly report');
+  await expect(tab.locator('.agent-node')).toHaveCount(2);
+  await expect(view(editor, 'Missions')).toContainText('completed · 2 agents');
+  await page.screenshot({ path: info.outputPath('set-up.png') });
+  await tab
+    .getByRole('tab', { name: 'Conversation' })
+    .or(tab.getByRole('button', { name: 'Conversation' }))
+    .first()
+    .click();
+  await expect(tab.locator('main')).toContainText('Done, in 6 words.');
+  expect(readFileSync(join(work, '.gitignore'), 'utf8')).toBe('.env\n');
+  expect(readFileSync(join(work, '.env'), 'utf8')).toContain(record(editor).endpoint);
+  await page.getByRole('button', { name: 'Open the Example' }).click();
+  await expect(page.locator('.tab', { hasText: 'missionglass-example.mjs' })).toBeVisible();
+
+  // Again, it keeps the project and changes nothing in the folder.
+  const before = readFileSync(join(work, '.env'), 'utf8');
+  await editor.command('Missionglass: Set Up This Folder');
+  await expect(dialog).toContainText('Keep using the project “work”');
+  await dialog.getByRole('button', { name: 'Set Up', exact: true }).click();
+  await expect(view(editor, 'Missions').getByText('Summarise the weekly report')).toHaveCount(2);
+  expect(readFileSync(join(work, '.env'), 'utf8')).toBe(before);
+});
+
+test.describe('in a folder that is not trusted', () => {
+  test.use({ trusted: false });
+  test('the setup runs nothing', async ({ editor }) => {
+    const { page, work } = editor;
+    writeFileSync(join(work, 'package.json'), '{ "name": "shop" }');
+    await editor.command('Missionglass: Set Up This Folder');
+    await expect(page.locator('.notification-toast')).toContainText('only does it in a folder you');
+    await expect(page.locator('.monaco-dialog-box')).toHaveCount(0);
+    expect(readdirSync(work)).toEqual(['package.json']);
+  });
+});
+
 test('the tab has no network access and never sees the token', async ({ editor }) => {
   const { page, tab, dataFolder } = editor;
   await editor.command('Missionglass: Open');
@@ -157,7 +210,7 @@ test.describe('in a light theme', () => {
     const path = page.locator('.quick-input-widget input').first();
     await expect(path).toHaveValue(new RegExp(homedir()));
     await path.fill(join(dataFolder, 'shop.ndjson'));
-    await page.keyboard.press('Enter');
+    await page.locator('.quick-input-widget').getByRole('button', { name: 'OK' }).click();
     await expect.poll(() => readdirSync(dataFolder)).toContain('shop.ndjson');
     await expect
       .poll(() => readFileSync(join(dataFolder, 'shop.ndjson'), 'utf8'))

@@ -1,6 +1,6 @@
 # Threat model
 
-This covers the desktop app and the VS Code extension at version 0.1.0. It was written by the developers and has not been reviewed
+This covers the desktop app and the VS Code extension at version 0.2.0. It was written by the developers and has not been reviewed
 independently.
 
 ## What needs protection
@@ -22,6 +22,8 @@ Conversations and tool data in the database, project keys, and the truth of what
 | The window is taken over                           | Sandbox, context isolation, four desktop functions with a checked sender, no navigation, no internet   |
 | The tab in VS Code is taken over                   | No network access, no token, and only the API of the user interface through the extension              |
 | A project's settings redirect the extension        | The port and the data folder can only be set for the whole computer, not by an opened folder           |
+| A foreign folder makes the setup run its code      | The setup needs a folder that you trust in VS Code, shows every command, and asks before the first one |
+| The setup puts a key into a commit                 | `.env` is ignored before the key is written. If Git already keeps `.env`, the setup refuses            |
 | Someone starts the app as a plain Node.js program  | Switched off in release builds, along with the inspector and changes to the app's code archive         |
 
 ## What is not covered

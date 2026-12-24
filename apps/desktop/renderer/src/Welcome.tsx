@@ -8,6 +8,7 @@ export function Welcome() {
   const { go, refresh } = useData();
   const [creating, setCreating] = useState<'overview' | 'connect' | null>(null);
   const { run, busy, error } = useAction();
+  const { editor } = window.missionglass;
   return (
     <main className="welcome">
       <h1>Welcome to Missionglass</h1>
@@ -30,14 +31,19 @@ export function Welcome() {
           <dt>Where your data goes</dt>
           <dd>
             Nowhere. It stays on this computer, there is no account, and this{' '}
-            {window.missionglass.editor ? 'tab' : 'window'} is blocked from the internet.
+            {editor ? 'tab' : 'window'} is blocked from the internet.
           </dd>
         </div>
       </dl>
       <div className="actions">
+        {editor && (
+          <button type="button" className="primary" onClick={() => editor.setUpFolder()}>
+            Set up this folder
+          </button>
+        )}
         <button
           type="button"
-          className="primary"
+          className={editor ? undefined : 'primary'}
           disabled={busy}
           onClick={() =>
             void run(async () => {
@@ -56,6 +62,8 @@ export function Welcome() {
         </button>
       </div>
       <p className="hint">
+        {editor &&
+          'Setting up installs the package in the folder you have open and records a first example. It asks before it changes anything. '}
         The demo is a simulated mission in its own workspace. Connecting agents creates a project
         first and then shows the setup steps.
       </p>

@@ -103,6 +103,8 @@ export class Panel {
         return;
       case 'restart':
         return this.link.start();
+      case 'setUp':
+        return void vscode.commands.executeCommand('missionglass.setup');
       case 'showData':
         return this.showData();
       case 'request':
