@@ -2,8 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { buildMissionView, isNote, onlyAgents, type AgentView } from '@missionglass/mission-model';
 import type { CollaborationPair } from '@missionglass/shared';
 import { paths, api } from '../api';
+import { ClaudeCodeHides } from '../ClaudeCode';
 import { MAX_EVENTS, useData, useMissionEvents, useNow, useProjectAgents } from '../data';
-import { formatCount, formatDuration, missionTitle, plural } from '../format';
+import { formatCount, formatDuration, messageLine, missionTitle, plural } from '../format';
 import { DangerButton, Empty, ErrorText, Segments, StateBadge } from '../ui';
 import { avatarUrl } from '../workforce/avatars';
 import { Conversation } from './Conversation';
@@ -176,13 +177,16 @@ export function Workspace({ missionId }: { missionId: string }) {
           <span>{plural(shown.length, 'event')}</span>
         </div>
       </header>
-      {partial && (
-        <p className="notice">
-          This mission has more than {formatCount(MAX_EVENTS)} events. Only the newest{' '}
-          {formatCount(events.length)} are shown, so counts and states cover that part alone. An
-          export from Settings has all of them.
-        </p>
-      )}
+      <div className="notices">
+        {partial && (
+          <p className="notice">
+            This mission has more than {formatCount(MAX_EVENTS)} events. Only the newest{' '}
+            {formatCount(events.length)} are shown, so counts and states cover that part alone. An
+            export from Settings has all of them.
+          </p>
+        )}
+        <ClaudeCodeHides project={project!} events={events} />
+      </div>
 
       <div className="tabs">
         <Segments
@@ -203,10 +207,10 @@ export function Workspace({ missionId }: { missionId: string }) {
           <button
             type="button"
             className="now"
-            title={note.payload!.message}
+            title={messageLine(note)}
             onClick={() => setSelection({ kind: 'event', id: note.eventId })}
           >
-            <b>{nameOf(note.agentId!)}:</b> {note.payload!.message}
+            <b>{nameOf(note.agentId!)}:</b> {messageLine(note)}
           </button>
         )}
       </div>

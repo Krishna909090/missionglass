@@ -1,7 +1,8 @@
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import { useState } from 'react';
 import { api } from './api';
-import { DataProvider, useAppData, useData, type Page } from './data';
+import { DataProvider, useAppData, useData, useNow, type Page } from './data';
+import { projectLabel } from './format';
 import { startDemo } from './actions';
 import { Alerts } from './Alerts';
 import { Connect } from './Connect';
@@ -84,6 +85,7 @@ const NAV: [Page, string][] = [
 function Sidebar() {
   const { projects, project, route, go, connection } = useData();
   const [creating, setCreating] = useState(false);
+  const now = useNow(30_000);
   const current =
     route.page === 'mission' ? 'missions' : route.page === 'agent' ? 'agents' : route.page;
   return (
@@ -97,7 +99,7 @@ function Sidebar() {
         >
           {projects?.map((p) => (
             <option key={p.id} value={p.id}>
-              {p.isDemo ? `${p.name} (simulated)` : p.name}
+              {projectLabel(p, projects, now)}
             </option>
           ))}
         </select>

@@ -15,22 +15,24 @@ extension. Notes need version 0.4.1.
 3. Choose what to keep:
    - **Show Files and Commands** keeps your messages, the commands, and what Claude Code reads and changes. That
      includes parts of your code. It stays on your computer, unencrypted.
-   - **Names and Times Only** keeps which tools were used, when, and how long they took.
+   - **Names and Times Only** keeps which tools were used, when, and how long they took. You can change your mind on
+     the page of any task, with **Show files and commands**. It counts from the next step on.
 
 From then on each task opens by itself, next to your code. A session that is already open is included from its next
 step. Each folder has to be connected once.
 
 ## What you see
 
-| In Claude Code                           | In Missionglass                                            |
-| ---------------------------------------- | ---------------------------------------------------------- |
-| A message from you                       | A mission, with the message as its goal                    |
-| A command, or a file it reads or edits   | A tool call, with how long it took and whether it failed   |
-| A helper (subagent)                      | An agent of its own, with what it was asked and its report |
-| What it writes before a step             | A note. The latest one is next to the tabs while it works  |
-| A question to you                        | Claude Code is waiting                                     |
-| Esc                                      | The mission is stopped. This needs Claude Code 2.1.335     |
-| The same failing command again and again | An alert that shows the attempts                           |
+| In Claude Code                           | In Missionglass                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A message from you                       | A mission, with the message as its goal                                                          |
+| A command                                | A tool call. **Timeline** shows the command, why it was run, how long it took and a short output |
+| A file it reads or edits                 | A tool call. For an edit, the lines that were changed                                            |
+| A helper (subagent)                      | An agent of its own, with what it was asked and its report                                       |
+| What it writes before a step             | A note. The latest one is next to the tabs while it works                                        |
+| A question to you                        | Claude Code is waiting                                                                           |
+| Esc                                      | The mission is stopped. This needs Claude Code 2.1.335                                           |
+| The same failing command again and again | An alert that shows the attempts                                                                 |
 
 It does not show what Claude Code thinks, because Claude Code does not report that. The notes are what it says about
 its next step, such as “The test expects 10% off, so the price is wrong”. Helpers do not report notes. Token counts are

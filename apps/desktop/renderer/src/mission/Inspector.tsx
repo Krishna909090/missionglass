@@ -10,9 +10,12 @@ import {
   formatCount,
   formatDuration,
   formatFull,
+  isMarkdown,
+  messageLine,
   NOT_REPORTED,
 } from '../format';
 import { Ago, SeverityMark, StateBadge } from '../ui';
+import { Written } from '../Written';
 import type { Selectable } from './selection';
 
 type Props = {
@@ -151,7 +154,11 @@ function Body(props: Props) {
           {[payload.error.code, payload.error.message].filter(Boolean).join(': ')}
         </p>
       )}
-      {payload?.message !== undefined && <blockquote>{payload.message}</blockquote>}
+      {payload?.message !== undefined && (
+        <blockquote>
+          {isMarkdown(event) ? <Written text={payload.message} /> : payload.message}
+        </blockquote>
+      )}
       {payload?.toolInput !== undefined && <Json label="Input" value={payload.toolInput} />}
       {payload?.toolOutput !== undefined && <Json label="Output" value={payload.toolOutput} />}
       {payload?.withheld?.map((field) => (
@@ -227,7 +234,7 @@ function EventList({
             <time dateTime={event.occurredAt}>{formatClock(event.occurredAt)}</time>
             <span className="grow">
               {describeEvent(event, nameOf)}
-              {event.payload?.message && <small>{event.payload.message}</small>}
+              {event.payload?.message && <small>{messageLine(event)}</small>}
             </span>
           </button>
         </li>

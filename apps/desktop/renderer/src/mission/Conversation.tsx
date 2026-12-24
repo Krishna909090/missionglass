@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
 import { isNote, messageDirection, onlyAgents, type AgentView } from '@missionglass/mission-model';
-import { formatClock, plural } from '../format';
+import { formatClock, isMarkdown, plural } from '../format';
 import { Empty } from '../ui';
+import { Written } from '../Written';
 import { isSelected, type Selectable } from './selection';
 
-export function Conversation({
+/** The page around it counts the seconds. The rows only change with what they show. */
+export const Conversation = memo(function Conversation({
   events,
   agents,
   selection,
@@ -106,7 +108,13 @@ export function Conversation({
                   <time dateTime={event.occurredAt}>{formatClock(event.occurredAt)}</time>
                 </span>
                 {event.payload?.message !== undefined ? (
-                  <span className="text">{event.payload.message}</span>
+                  <span className="text">
+                    {isMarkdown(event) ? (
+                      <Written text={event.payload.message} />
+                    ) : (
+                      event.payload.message
+                    )}
+                  </span>
                 ) : (
                   <span className="text missing">
                     {event.payload?.withheld?.includes('message')
@@ -121,6 +129,6 @@ export function Conversation({
       </div>
     </div>
   );
-}
+});
 
 const threadKey = (a: string, b: string) => JSON.stringify([a, b].sort());

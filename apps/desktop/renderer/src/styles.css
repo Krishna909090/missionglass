@@ -787,7 +787,7 @@ th {
   min-height: 0;
 }
 .workspace > header,
-.workspace > .notice,
+.workspace > .notices,
 .workspace > .lanes {
   grid-column: 1 / -1;
 }
@@ -797,9 +797,30 @@ th {
   gap: 32px;
   padding: 16px 24px 14px;
 }
-.workspace > .notice {
+.workspace > .notices {
   grid-row: 2;
-  padding: 0 24px 10px;
+  display: grid;
+  gap: 8px;
+  padding: 0 24px 12px;
+}
+.workspace > .notices:empty {
+  display: none;
+}
+.names-only {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.names-only p {
+  flex: 1 1 340px;
+  max-width: 90ch;
+}
+.names-only b {
+  color: var(--ink);
+  font-weight: 600;
 }
 .goal {
   max-width: 76ch;
@@ -824,12 +845,13 @@ th {
 .tabs .notice {
   white-space: nowrap;
 }
+/* With little room next to the tabs it gets a line of its own, instead of being cut after a few words. */
 .now {
-  flex: 1 1 0;
+  flex: 1 1 420px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  min-width: 170px;
+  -webkit-line-clamp: 3;
+  min-width: 0;
   max-width: 90ch;
   padding: 0 6px;
   overflow: hidden;
@@ -967,6 +989,39 @@ th {
   overflow-wrap: anywhere;
 }
 
+/* Made of spans, because messages are inside buttons. */
+.written {
+  display: block;
+}
+.written > * {
+  display: block;
+  min-height: 1lh;
+}
+.written [data-item] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5em;
+}
+.written [data-heading],
+.written [data-bold] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.written [data-link] {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.written code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--raised);
+}
+.written code[data-block] {
+  margin: 4px 0;
+  padding: 8px 10px;
+}
+
 .timeline ol {
   margin-top: 10px;
 }
@@ -1005,6 +1060,28 @@ th {
 }
 .timeline [data-error='true'] :is(.what, .detail) {
   color: var(--red);
+}
+/* Why a command was run is part of what people read here. */
+.timeline .detail:has(~ .lines) {
+  white-space: normal;
+}
+.timeline .lines {
+  grid-column: 2 / -1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 14;
+  max-width: 110ch;
+  margin: -6px 0 4px;
+  padding: 5px 10px;
+  overflow: hidden;
+  border-left: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.timeline [data-error='true'] .lines {
+  border-color: var(--red);
 }
 /* What an agent notes is worth reading in full, so it gets a line of its own. */
 .timeline [data-note] {

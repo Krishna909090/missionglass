@@ -41,7 +41,7 @@ body {
     display: none;
   }
   .project-picker select {
-    max-width: 180px;
+    max-width: 340px;
     padding-block: 3px;
   }
   .shell > aside nav {
@@ -88,6 +88,9 @@ body {
   .tabs {
     padding: 0 16px 10px;
   }
+  .workspace > .notices {
+    padding: 0 16px 10px;
+  }
   .tabs .segments button {
     padding-inline: 9px;
   }
@@ -112,5 +115,22 @@ body {
   }
   .page {
     padding-inline: 16px;
+  }
+  /* Next to the name of a step there is only room for a word or two. */
+  .timeline li button {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 1px 10px;
+  }
+  .timeline .took {
+    grid-area: 1 / 3;
+  }
+  .timeline .detail {
+    grid-column: 2 / -1;
+  }
+  .timeline .detail:empty {
+    display: none;
+  }
+  .timeline .lines {
+    margin-top: 2px;
   }
 }

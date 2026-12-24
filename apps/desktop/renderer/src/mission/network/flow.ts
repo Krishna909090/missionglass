@@ -1,5 +1,6 @@
 import type { StoredEvent } from '@missionglass/event-protocol/core';
 import { messageDirection, missionStatusFromEvent } from '@missionglass/mission-model';
+import { messageLine } from '../../format';
 
 /** `live` follows the mission, `playing` is replay, `still` is any other position. */
 export type Mode = 'live' | 'playing' | 'still';
@@ -78,7 +79,7 @@ export function advance(flow: Flow, events: readonly StoredEvent[], mode: Mode, 
         id: event.eventId,
         ...direction,
         kind: event.eventType === 'agent.handoff' ? 'handoff' : 'message',
-        text: event.payload?.message ?? null,
+        text: messageLine(event) ?? null,
         withheld: event.payload?.withheld?.includes('message') ?? false,
       };
       flights = [...flights, flight].slice(-MOST_FLIGHTS);

@@ -1,5 +1,7 @@
 import { FITTING } from '@missionglass/claude-code/settings';
+import type { StoredEvent } from '@missionglass/event-protocol/core';
 import type { Project } from '@missionglass/shared';
+import { useMemo } from 'react';
 import { api, paths } from './api';
 import { useData } from './data';
 import { Code, Empty, ErrorText, useAction } from './ui';
@@ -16,9 +18,56 @@ export function ClaudeCodeWaits() {
   );
 }
 
-export function ClaudeCodeKeeps({ project }: { project: Project }) {
+function ShowAll({ project, className }: { project: Project; className: string }) {
   const { refresh } = useData();
   const { run, busy, error } = useAction();
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        disabled={busy}
+        onClick={() =>
+          void run(async () => {
+            await api.request('PATCH', paths.project(project.id), FITTING);
+            await refresh();
+          })
+        }
+      >
+        Show files and commands
+      </button>
+      <ErrorText text={error} />
+    </>
+  );
+}
+
+/** Why a task of Claude Code shows so little, for people who chose to keep names and times only. */
+export function ClaudeCodeHides({ project, events }: { project: Project; events: StoredEvent[] }) {
+  const hides = useMemo(
+    () => events.some((e) => e.framework === 'claude-code' && e.payload?.withheld?.length),
+    [events],
+  );
+  if (!hides) return null;
+  const { messageContent, toolInputs, toolOutputs } = project.settings.capture;
+  if (messageContent && toolInputs && toolOutputs)
+    return (
+      <p className="names-only">
+        <b>Steps without texts were recorded with names and times only.</b> What was not kept cannot
+        be shown later. New steps show everything.
+      </p>
+    );
+  return (
+    <div className="names-only">
+      <p>
+        <b>You see names and times only.</b> To read messages, commands and changed files, let this
+        project keep them. They stay on this computer, unencrypted, and include parts of your code.
+      </p>
+      <ShowAll project={project} className="small" />
+    </div>
+  );
+}
+
+export function ClaudeCodeKeeps({ project }: { project: Project }) {
   const { capture, monitor } = project.settings;
   const fits =
     capture.messageContent &&
@@ -38,21 +87,8 @@ export function ClaudeCodeKeeps({ project }: { project: Project }) {
           <b>This project keeps them.</b> You can change that in Settings.
         </p>
       ) : (
-        <button
-          type="button"
-          className="primary"
-          disabled={busy}
-          onClick={() =>
-            void run(async () => {
-              await api.request('PATCH', paths.project(project.id), FITTING);
-              await refresh();
-            })
-          }
-        >
-          Show files and commands
-        </button>
+        <ShowAll project={project} className="primary" />
       )}
-      <ErrorText text={error} />
     </li>
   );
 }

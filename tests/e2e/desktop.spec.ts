@@ -356,7 +356,7 @@ test('agents of other frameworks connect with OpenTelemetry', async ({ desktop }
   expect(response.status).toBe(200);
   await expect(page.locator('.connection')).toContainText('just now');
 
-  await page.getByRole('button', { name: 'Missions' }).click();
+  await page.getByRole('button', { name: 'Missions', exact: true }).click();
   await page.getByRole('button', { name: 'What should I pack for Pune?' }).click();
   await expect(page.locator('.agent-node')).toHaveCount(3);
   await expect(page.locator('.workspace > header .badge')).toHaveText('Completed');
@@ -389,8 +389,10 @@ test('a session of Claude Code shows up live', async ({ desktop }, info) => {
   await page.waitForTimeout(800); // The picture is drawn step by step.
   await page.screenshot({ path: info.outputPath('2-network.png') });
   await page.getByRole('button', { name: 'Conversation', exact: true }).click();
-  await expect(page.getByText(/^It checks that `total\(\)`/).first()).toBeVisible();
+  await expect(page.getByText(/^It checks that total\(\)/).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('3-conversation.png') });
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await page.screenshot({ path: info.outputPath('4-timeline.png') });
 });
 
 test('the window is sandboxed and cannot reach the internet', async ({ desktop }) => {

@@ -3,9 +3,11 @@ import {
   type MissionglassEvent,
   type ContentField,
   type StoredEvent,
+  USER_ID,
 } from '@missionglass/event-protocol/core';
 import { isNote } from '@missionglass/mission-model';
-import type { MissionSummary } from '@missionglass/shared';
+import type { MissionSummary, Project } from '@missionglass/shared';
+import { plainText } from './markdown';
 
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
 const full = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
@@ -49,6 +51,17 @@ export function formatAgo(iso: string, now: number): string {
 export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+/** What sets projects with the same name apart is when they were used. */
+export function projectLabel(project: Project, all: readonly Project[], now: number): string {
+  if (project.isDemo) return `${project.name} (simulated)`;
+  if (all.filter(({ name }) => name === project.name).length < 2) return project.name;
+  return `${project.name}, ${
+    project.lastEventAt
+      ? `used ${formatAgo(project.lastEventAt, now)}`
+      : `not used, made ${formatAgo(project.createdAt, now)}`
+  }`;
 }
 
 export const missionTitle = (mission: MissionSummary) => mission.name ?? mission.goal ?? mission.id;
@@ -112,10 +125,18 @@ export function describeEvent(event: StoredEvent, nameOf: (id: string) => string
   }
 }
 
+/** What a person wrote is shown as it is. Agents write Markdown. */
+export const isMarkdown = (event: MissionglassEvent) => event.agentId !== USER_ID;
+/** The message for places without room for its layout. */
+export function messageLine(event: MissionglassEvent): string | undefined {
+  const message = event.payload?.message;
+  return message !== undefined && isMarkdown(event) ? plainText(message) : message;
+}
+
 export function eventDetail(event: StoredEvent): string {
   const { payload } = event;
   if (payload?.error) return payload.error.message ?? payload.error.code ?? '';
-  if (payload?.message) return payload.message;
+  if (payload?.message) return messageLine(event)!;
   if (payload?.goal) return payload.goal;
   const content = payload?.toolInput ?? payload?.toolOutput;
   if (content !== undefined) return shortForm(content);
@@ -125,7 +146,49 @@ export function eventDetail(event: StoredEvent): string {
 /** A command or the name of a file says more in one line than all the data around it. */
 function shortForm(content: unknown): string {
   if (typeof content === 'string') return content;
-  const { command, file_path } = (content ?? {}) as Record<string, unknown>;
-  const name = command ?? file_path;
+  const { command, file_path, filePath } = (content ?? {}) as Record<string, unknown>;
+  const name = command ?? file_path ?? filePath;
   return typeof name === 'string' ? name : JSON.stringify(content);
+}
+
+const MOST_LINES = 8;
+/** How many of them come from the end. That is where most programs say how it went. */
+const LAST_LINES = 5;
+const COLOURS = /\u001b\[[\d;]*m/g;
+
+function shortened(text: string): string {
+  const lines = text.replace(COLOURS, '').replace(/\s+$/, '').split(/\r?\n/);
+  const left = lines.length - MOST_LINES;
+  // A line that says how much is missing takes as much room as the missing line.
+  if (left <= 1) return lines.join('\n');
+  return [
+    ...lines.slice(0, MOST_LINES - LAST_LINES),
+    `… ${plural(left, 'more line')} …`,
+    ...lines.slice(-LAST_LINES),
+  ].join('\n');
+}
+
+/**
+ * The command that was run, what it printed, or which lines a tool changed. This is what people look
+ * for in the steps of a coding agent, so it is shown in the list itself. `call` is where the step began.
+ */
+export function eventLines(event: StoredEvent, call: StoredEvent | undefined): string | null {
+  const { payload } = event;
+  const command = textOf(call, 'command');
+  if (event.eventType === 'agent.tool.called') return command && shortened(command);
+  if (event.eventType !== 'agent.tool.completed') return null;
+  if (!command && !textOf(call, 'old_string') && !textOf(call, 'content')) return null;
+  const printed = payload?.error ? payload.error.message : payload?.toolOutput;
+  return typeof printed === 'string' && printed.trim() ? shortened(printed) : null;
+}
+
+/** What stands next to the name of a step whose lines are shown below it. */
+export const eventReason = (event: StoredEvent): string =>
+  event.eventType === 'agent.tool.called' ? (textOf(event, 'description') ?? '') : '';
+
+function textOf(call: StoredEvent | undefined, name: string): string | null {
+  const input = call?.payload?.toolInput;
+  if (typeof input !== 'object' || input === null) return null;
+  const value = (input as Record<string, unknown>)[name];
+  return typeof value === 'string' && value.trim() ? value : null;
 }

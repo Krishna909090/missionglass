@@ -194,18 +194,31 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   claude.begin('Fix the price of the tea');
   await expect(tab.locator('.workspace h1')).toHaveText('Fix the price of the tea');
   const why = 'I run the tests first, to see what is wrong.';
-  claude.step('MessageDisplay', { message_id: 'm1', index: 0, final: true, delta: why });
+  const written = 'I run the **tests** first, to see what is `wrong`.';
+  claude.step('MessageDisplay', { message_id: 'm1', index: 0, final: true, delta: written });
   claude.step('PreToolUse', {
     tool_name: 'Bash',
     tool_use_id: 't1',
-    tool_input: { command: 'npm test' },
+    tool_input: { command: 'npm test', description: 'Look for the mistake' },
+  });
+  const output = Array.from({ length: 20 }, (_, i) => `tea ${i + 1}`).join('\n');
+  claude.step('PostToolUse', {
+    tool_name: 'Bash',
+    tool_use_id: 't1',
+    tool_response: { stdout: output, stderr: '' },
   });
   await expect(tab.locator('.now')).toHaveText(`Claude Code: ${why}`);
   await tab.getByRole('button', { name: 'Conversation' }).click();
   await expect(tab.locator('.messages')).toContainText('Note while working');
+  await expect(tab.locator('.messages .written code')).toHaveText('wrong');
   await tab.getByRole('button', { name: 'Timeline' }).click();
   await expect(tab.locator('.timeline li', { hasText: why })).toContainText('wrote a note');
-  await expect(tab.locator('main')).toContainText('npm test');
+  // The command and what it printed can be read without a click.
+  const ran = tab.locator('.timeline li', { hasText: 'called Bash' });
+  await expect(ran).toContainText('Look for the mistake');
+  await expect(ran.locator('.lines')).toHaveText('npm test');
+  const printed = tab.locator('.timeline li', { hasText: 'Bash finished' }).locator('.lines');
+  await expect(printed).toHaveText(/^tea 1\s.*… 12 more lines ….*\stea 20$/s);
   await page.screenshot({ path: info.outputPath('live.png') });
 
   // The next task takes the place of the last one, unless the person has gone somewhere else.
@@ -327,8 +340,30 @@ test('it notices when Claude Code works in the open folder', async ({ editor }, 
   await page.locator('.monaco-dialog-box').getByRole('button', { name: 'Names and Times' }).click();
   await expect(item).not.toContainText('Connect');
   await expect.poll(() => existsSync(join(work, SETTINGS))).toBe(true);
-  claudeCode(editor).begin('This is private');
-  await expect(editor.tab.locator('.workspace h1')).toHaveText('Work in work');
+  const { tab } = editor;
+  const claude = claudeCode(editor);
+  claude.begin('This is private');
+  await expect(tab.locator('.workspace h1')).toHaveText('Work in work');
+
+  // Whoever chose that is told why there is so little to read, and can change it on the spot.
+  const run = (id: string) =>
+    claude.step('PreToolUse', {
+      tool_name: 'Bash',
+      tool_use_id: id,
+      tool_input: { command: `echo ${id}` },
+    });
+  run('hidden');
+  const hint = tab.locator('.names-only');
+  await expect(hint).toContainText('You see names and times only.');
+  await page.screenshot({ path: info.outputPath('names-only.png') });
+  await hint.getByRole('button', { name: 'Show files and commands' }).click();
+  await expect(hint).toContainText('New steps show everything.');
+  run('shown');
+  await tab.getByRole('button', { name: 'Timeline' }).click();
+  await expect(tab.locator('.timeline .lines')).toHaveText(['echo shown']);
+  claude.begin('Everything is kept now');
+  await expect(tab.locator('.workspace h1')).toHaveText('Everything is kept now');
+  await expect(hint).toHaveCount(0);
 });
 
 test.describe('in a folder that is not trusted', () => {
