@@ -6,7 +6,7 @@
     <title>Missionglass: see what your AI agents say to each other</title>
     <meta
       name="description"
-      content="A free, open-source desktop app that records what your AI agents say, hand over and run, shows it live, and tells you when they get stuck. It runs completely on your computer."
+      content="A free, open-source VS Code extension that records what your AI agents say, hand over and run, shows it live, and tells you when they get stuck. It runs completely on your computer."
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -18,7 +18,7 @@
     <meta property="og:title" content="See what your AI agents say to each other" />
     <meta
       property="og:description"
-      content="Missionglass is a free, open-source desktop app for people who build AI agents."
+      content="Missionglass is free and open source, for people who build AI agents. Now in VS Code."
     />
     <meta property="og:image" content="https://missionglass.in/media/share.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -39,7 +39,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <aside class="notice" aria-label="About this project">
       <p class="wrap">
-        <b>Free and open source, for people who build AI agents.</b> The app for Mac and Windows is
+        <b>New: Missionglass for VS Code, free and open source.</b> The app for Mac and Windows is
         coming soon.
       </p>
     </aside>
@@ -52,7 +52,7 @@
         ><a href="#privacy">Privacy</a
         ><!-- Hidden until the app is ready: <a href="https://github.com/Krishna909090/missionglass">GitHub</a> --><a
           href="#get"
-          >Coming soon</a
+          >Install</a
         >
       </nav>
       <button type="button" id="theme" hidden>
@@ -67,13 +67,16 @@
         <div>
           <h1>See what your AI agents say to each other</h1>
           <p>
-            Missionglass is a free desktop app for people who build AI agents. It records the
+            Missionglass is a free VS Code extension for people who build AI agents. It records the
             messages, handoffs and tool calls your agents report, shows them live, and tells you
             when they get stuck.
             <b>It runs completely on your own computer, and we never see your data.</b>
           </p>
           <p class="actions">
-            <a class="button" href="#get">Coming soon for Mac and Windows</a
+            <a
+              class="button"
+              href="https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode"
+              >Install in VS Code</a
             ><a href="docs/">Read the documentation</a>
           </p>
         </div>
@@ -183,7 +186,7 @@
             <p>
               Nova writes a password reset. Sherlock reviews it and asks for an expiry on the link.
               Nova answers that the tests pass. Each is doing its job, and a log would show two busy
-              agents. This is the same mission in the app.
+              agents. This is the same mission in Missionglass.
             </p>
           </div>
           <figure>
@@ -205,7 +208,7 @@
               <button type="button" id="demo-toggle" hidden>Play</button>
             </div>
             <figcaption>
-              The demo that comes with the app. A script plays the four agents.
+              The demo that comes with Missionglass. A script plays the four agents.
             </figcaption>
           </figure>
         </div>
@@ -265,8 +268,8 @@
             package for Node.js or Python, or post events over HTTP from anything else.
           </p>
           <p>
-            Recording never throws an error into your agent and never makes it wait. If the app is
-            closed, your agents carry on.
+            Recording never throws an error into your agent and never makes it wait. If Missionglass
+            is closed, your agents carry on.
           </p>
           <p class="actions">
             <a class="button" href="docs/">Read the documentation</a>
@@ -325,9 +328,9 @@ with Missionglass(capture_messages=True) as glass:
             <h2 id="privacy-title">It stays on your computer</h2>
             <p>
               We never receive or store your data. There is no account, no cloud and no telemetry,
-              and the app contacts nothing on the internet. What it records is saved only on your
-              computer, and you can delete it at any time. Message text is kept only if you turn it
-              on, in your code and in the app.
+              and Missionglass contacts nothing on the internet. What it records is saved only on
+              your computer, and you can delete it at any time. Message text is kept only if you
+              turn it on, in your code and in the settings of your project.
             </p>
           </div>
           <dl>
@@ -346,6 +349,7 @@ with Missionglass(capture_messages=True) as glass:
             <div>
               <dt>Good to know</dt>
               <dd>Your own agents may still use a model online. Missionglass does not.</dd>
+              <dd>VS Code itself is made by Microsoft and has its own setting for telemetry.</dd>
               <dd>
                 Keys and passwords are replaced when they are recognised. Some can slip through.
               </dd>
@@ -367,26 +371,50 @@ with Missionglass(capture_messages=True) as glass:
       <section class="get" id="get" aria-labelledby="get-title">
         <div class="wrap">
           <div class="pair">
-            <h2 id="get-title">Coming soon</h2>
+            <h2 id="get-title">Get it in VS Code</h2>
             <p>
-              We want Missionglass to be truly useful for people who build AI agents before we offer
-              the download here.
+              Watch your agents in a tab next to your code. The extension is an early preview. We
+              have tested it on a Mac. It should also work on Windows and Linux, but nobody has
+              tried that yet.
             </p>
           </div>
+          <p class="actions">
+            <a
+              class="button"
+              href="https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode"
+              >Install in VS Code</a
+            >
+            <span>Needs VS Code 1.150 or later</span>
+          </p>
+          <img
+            class="editor"
+            src="media/vscode.webp"
+            width="1800"
+            height="1062"
+            loading="lazy"
+            alt="Missionglass in VS Code, with simulated data. The sidebar lists a mission and two open alerts. The tab shows four agents around the goal of their mission, and the alert that Sherlock keeps sending Nova the same message."
+          />
+          <div class="why">
+            <h3>After installing</h3>
+            <p>
+              Choose the Missionglass icon at the side of VS Code, then <b>Explore Demo</b>. To
+              connect your own agents, follow the <a href="docs/">documentation</a>.
+            </p>
+          </div>
+          <h3 class="later">The app for your desktop</h3>
           <div class="downloads">
             <div>
-              <h3>Mac</h3>
+              <h4>Mac</h4>
               <p>Apple Silicon (M1 or newer), macOS 13 or later</p>
               <p class="soon">Coming soon</p>
             </div>
             <div>
-              <h3>Windows</h3>
+              <h4>Windows</h4>
               <p>Windows 10 or 11, 64-bit</p>
               <p class="soon">Coming soon</p>
             </div>
           </div>
-          <div class="why">
-            <!-- Hidden until the app is ready.
+          <!-- Hidden until the app is ready.
 <h3>Hear when it is ready</h3>
             <p>
               Open
@@ -398,9 +426,6 @@ with Missionglass(capture_messages=True) as glass:
               >.
             </p>
 -->
-            <h3>Until then</h3>
-            <p>See how your agents will connect in the <a href="docs/">documentation</a>.</p>
-          </div>
         </div>
       </section>
 

@@ -48,6 +48,7 @@ body {
 h1,
 h2,
 h3,
+h4,
 p,
 ul,
 ol,
@@ -64,7 +65,8 @@ ol {
 }
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -641,11 +643,26 @@ code {
 .get {
   background: var(--alex);
 }
+.get .actions {
+  margin-top: 2rem;
+}
+.editor {
+  width: 100%;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-radius: 14px;
+}
+.later {
+  margin-top: var(--gap);
+}
 .downloads {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
-  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  margin-top: 2rem;
+}
+.downloads h4 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
 }
 .downloads > div {
   padding-top: 1.25rem;
@@ -665,7 +682,7 @@ code {
   font-weight: 700;
 }
 .why {
-  margin-top: clamp(2.5rem, 5vw, 4rem);
+  margin-top: 2rem;
 }
 .why h3 {
   font-size: 1.375rem;

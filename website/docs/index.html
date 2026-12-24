@@ -47,7 +47,7 @@
         ><a href="../#privacy">Privacy</a
         ><!-- Hidden until the app is ready: <a href="https://github.com/Krishna909090/missionglass">GitHub</a> --><a
           href="../#get"
-          >Coming soon</a
+          >Install</a
         >
       </nav>
       <button type="button" id="theme" hidden>
@@ -154,14 +154,19 @@
           <section id="start">
             <h2>Quick start</h2>
             <p>
-              You need the app and one package. No account and no model is needed for this first
-              run.
+              You need Missionglass in VS Code and one package. No account and no model is needed
+              for this first run.
             </p>
-            <h3>1. Create a project in the app</h3>
+            <h3>1. Create a project in Missionglass</h3>
             <p>
-              The app is <a href="../#get">coming soon</a>. Once you have it, open it and choose
-              <b>Connect existing agents</b>. The app shows three lines. Save them in a file called
-              <code>.env</code>, next to your code:
+              Install
+              <a
+                href="https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode"
+                >Missionglass for VS Code</a
+              >. Choose its icon at the side of VS Code, then <b>Connect Agents</b>. In the tab that
+              opens, choose <b>Connect existing agents</b>, or <b>New project</b> if you have played
+              the demo, and give your project a name. The tab then shows three lines. Save them in a
+              file called <code>.env</code>, next to your code:
             </p>
             <div class="snippet">
               <pre
@@ -171,7 +176,7 @@
 MISSIONGLASS_PROJECT_ID=your-project-id
 MISSIONGLASS_API_KEY=your-project-key</code></pre>
             </div>
-            <p>The key is shown only until you close the app. Do not commit this file.</p>
+            <p>The key is shown only until you close the tab. Do not commit this file.</p>
             <h3>2. Install the package</h3>
             <div class="snippet" data-for="node">
               <pre
@@ -194,7 +199,7 @@ MISSIONGLASS_API_KEY=your-project-key</code></pre>
             </p>
             <h3>3. Check the connection</h3>
             <p>
-              Keep the app open. This sends no event. It prints the name of your project and what
+              Keep VS Code open. This sends no event. It prints the name of your project and what
               the project keeps.
             </p>
             <div class="snippet" data-for="node">
@@ -251,8 +256,8 @@ with Missionglass(env_file=".env", capture_messages=True) as glass:
     glass.complete_mission()</code></pre>
             </div>
             <p>
-              Open <b>Missions</b> in the app to see it. If the messages say “Text not captured”,
-              turn on message text in the project’s <b>Settings</b> and run it again.
+              Open <b>Missions</b> in Missionglass to see it. If the messages say “Text not
+              captured”, turn on message text in the project’s <b>Settings</b> and run it again.
             </p>
           </section>
           <section id="own">
@@ -395,7 +400,7 @@ with Missionglass(env_file=".env", capture_messages=True) as glass:
             </div>
             <p>
               Also takes <code>framework</code> and <code>attributes</code>. Keep the id the same in
-              every run, so the app can show the agent’s history.
+              every run, so Missionglass can show the agent’s history.
             </p>
           </section>
           <section class="call" id="message">
@@ -428,7 +433,8 @@ with Missionglass(env_file=".env", capture_messages=True) as glass:
           <section class="call" id="handoff">
             <h3><code data-for="node">handoff</code><code data-for="python">handoff</code></h3>
             <p>
-              Records that one agent passed its work on. The app begins a new stage at each handoff.
+              Records that one agent passed its work on. Missionglass begins a new stage at each
+              handoff.
             </p>
             <div class="snippet" data-for="node">
               <pre
@@ -522,8 +528,8 @@ glass.fail_agent("reviewer", RuntimeError("The model did not answer"))</code></p
               ><code data-for="python">complete_mission, fail_mission</code>
             </h3>
             <p>
-              Ends the mission. Without one of these, the app shows it as running and later warns
-              that it has gone quiet.
+              Ends the mission. Without one of these, Missionglass shows it as running and later
+              warns that it has gone quiet.
             </p>
             <div class="snippet" data-for="node">
               <pre tabindex="0" aria-label="Node.js code"><code>try {
@@ -601,8 +607,8 @@ glass.close()  # Sends the rest and stops</code></pre>
               <code>await asyncio.to_thread(glass.flush)</code>.
             </p>
             <p>
-              Of all the functions, only <code>ping</code> raises an error when the app cannot be
-              reached.
+              Of all the functions, only <code>ping</code> raises an error when Missionglass cannot
+              be reached.
             </p>
           </section>
           <section id="several">
@@ -673,14 +679,16 @@ glass.complete_mission(mission_id=second)</code></pre>
                     <td><code>endpoint</code></td>
                     <td><code>MISSIONGLASS_ENDPOINT</code></td>
                     <td>
-                      Address of the app. Without the setting, <code>http://127.0.0.1:47318</code>.
+                      Address of Missionglass. Without the setting,
+                      <code>http://127.0.0.1:47318</code>.
                     </td>
                   </tr>
                   <tr data-for="python">
                     <td><code>endpoint</code></td>
                     <td><code>MISSIONGLASS_ENDPOINT</code></td>
                     <td>
-                      Address of the app. Without the setting, <code>http://127.0.0.1:47318</code>.
+                      Address of Missionglass. Without the setting,
+                      <code>http://127.0.0.1:47318</code>.
                     </td>
                   </tr>
                   <tr data-for="node">
@@ -751,12 +759,12 @@ glass.complete_mission(mission_id=second)</code></pre>
                   <tr data-for="node">
                     <td><code>bufferSize</code></td>
                     <td>2000</td>
-                    <td>Events held while the app cannot be reached.</td>
+                    <td>Events held while Missionglass cannot be reached.</td>
                   </tr>
                   <tr data-for="python">
                     <td><code>buffer_size</code></td>
                     <td>2000</td>
-                    <td>Events held while the app cannot be reached.</td>
+                    <td>Events held while Missionglass cannot be reached.</td>
                   </tr>
                   <tr data-for="node">
                     <td><code>flushIntervalMs</code></td>
@@ -815,8 +823,8 @@ glass.complete_mission(mission_id=second)</code></pre>
           <section id="alerts">
             <h2>Alerts</h2>
             <p>
-              The app raises these by itself from what you record. You can change the numbers in the
-              project’s <b>Settings</b>.
+              Missionglass raises these by itself from what you record. You can change the numbers
+              in the project’s <b>Settings</b>.
             </p>
             <div class="scroll" tabindex="0" role="group" aria-label="Table">
               <table>
@@ -909,7 +917,7 @@ glass.complete_mission(mission_id=second)</code></pre>
           </section>
           <section id="privacy">
             <h2>What is sent</h2>
-            <p>Events go to the app on your own computer, not to a server on the internet.</p>
+            <p>Events go to Missionglass on your own computer, not to a server on the internet.</p>
             <ul>
               <li>
                 <b>Always sent:</b> goals, agent names, roles, tool names, attributes, times and
@@ -925,7 +933,7 @@ glass.complete_mission(mission_id=second)</code></pre>
               </li>
               <li>
                 <b>Cut:</b> messages after 16,000 characters. A tool input or output above 16 KiB is
-                left out. The app shows where this happened.
+                left out. Missionglass shows where this happened.
               </li>
             </ul>
           </section>
@@ -1077,7 +1085,7 @@ The
               <div>
                 <dt>No events arrive</dt>
                 <dd>
-                  Open the app and run <code data-for="node">npx missionglass-check</code
+                  Open Missionglass and run <code data-for="node">npx missionglass-check</code
                   ><code data-for="python">missionglass-check</code>. Then look in your output for
                   lines that <span data-for="node">start with <code>[missionglass]</code></span
                   ><span data-for="python">come from the <code>missionglass</code> logger</span>.
@@ -1108,8 +1116,8 @@ The
               <div>
                 <dt>The key is unknown</dt>
                 <dd>
-                  Choose <b>Make a new key</b> under <b>Connect agents</b> in the app, and put it in
-                  your <code>.env</code> file.
+                  Choose <b>Make a new key</b> under <b>Connect agents</b> in Missionglass, and put
+                  it in your <code>.env</code> file.
                 </dd>
               </div>
             </dl>
