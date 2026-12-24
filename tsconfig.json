@@ -11,6 +11,8 @@
     "apps/server/test",
     "apps/desktop/electron",
     "apps/desktop/*.ts",
+    "apps/vscode/src",
+    "apps/vscode/test",
     "examples/*/*.ts",
     "examples/*/test",
     "tests",

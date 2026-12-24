@@ -1,6 +1,6 @@
 # Threat model
 
-This covers the desktop app at version 0.1.0. It was written by the developers and has not been reviewed
+This covers the desktop app and the VS Code extension at version 0.1.0. It was written by the developers and has not been reviewed
 independently.
 
 ## What needs protection
@@ -20,11 +20,14 @@ Conversations and tool data in the database, project keys, and the truth of what
 | An agent forges alerts or another project's events | Alert events are refused, and events must match the key's project                                      |
 | Secrets end up in the database                     | Content is off by default and secrets are replaced, both in the SDK and before storage                 |
 | The window is taken over                           | Sandbox, context isolation, four desktop functions with a checked sender, no navigation, no internet   |
+| The tab in VS Code is taken over                   | No network access, no token, and only the API of the user interface through the extension              |
+| A project's settings redirect the extension        | The port and the data folder can only be set for the whole computer, not by an opened folder           |
 | Someone starts the app as a plain Node.js program  | Switched off in release builds, along with the inspector and changes to the app's code archive         |
 
 ## What is not covered
 
-- **Other programs running as you.** They can read the database file. The app cannot prevent that.
+- **Other programs running as you.** They can read the database file, and the file with the token that the VS
+  Code extension writes. That includes other VS Code extensions. Missionglass cannot prevent that.
 - **Someone with your unlocked computer or an unencrypted disk.**
 - **An agent that lies.** Missionglass shows what it was told. A key holder can send false events to its project.
 - **A tampered download.** Builds are not signed by a registered developer yet.

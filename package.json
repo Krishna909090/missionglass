@@ -14,12 +14,15 @@
     "start": "pnpm build && pnpm --filter @missionglass/desktop start",
     "build": "pnpm --filter missionglass build && pnpm --filter @missionglass/desktop build",
     "package": "pnpm build && pnpm --filter @missionglass/desktop package",
+    "build:vscode": "pnpm --filter missionglass-vscode build",
+    "package:vscode": "pnpm build:vscode && pnpm --filter missionglass-vscode run package",
     "example": "pnpm --filter missionglass build && node --env-file=examples/node-multi-agent/.env examples/node-multi-agent/main.ts",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/desktop/renderer/tsconfig.json",
     "test": "vitest run",
     "test:e2e": "pnpm build && playwright test",
+    "test:vscode": "pnpm build:vscode && playwright test -c playwright.vscode.config.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

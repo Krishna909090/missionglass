@@ -1,0 +1,160 @@
+{
+  "name": "missionglass-vscode",
+  "displayName": "Missionglass",
+  "description": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.",
+  "version": "0.1.0",
+  "publisher": "Krishna909090",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "icon": "media/icon.png",
+  "homepage": "https://missionglass.in",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Krishna909090/missionglass.git",
+    "directory": "apps/vscode"
+  },
+  "bugs": "https://github.com/Krishna909090/missionglass/issues",
+  "categories": [
+    "AI",
+    "Debuggers",
+    "Visualization"
+  ],
+  "keywords": [
+    "agents",
+    "multi-agent",
+    "langgraph",
+    "observability",
+    "debugging"
+  ],
+  "engines": {
+    "vscode": "^1.150.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:missionglass"
+  ],
+  "files": [
+    "dist/**",
+    "media/**",
+    "README.md"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "missionglass.open",
+        "category": "Missionglass",
+        "title": "Open",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "missionglass.demo",
+        "category": "Missionglass",
+        "title": "Explore Demo"
+      },
+      {
+        "command": "missionglass.connect",
+        "category": "Missionglass",
+        "title": "Connect Agents"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "missionglass",
+          "title": "Missionglass",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "missionglass": [
+        {
+          "id": "missionglass.missions",
+          "name": "Missions",
+          "icon": "media/activity.svg"
+        },
+        {
+          "id": "missionglass.alerts",
+          "name": "Open Alerts",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "missionglass.missions",
+        "contents": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.\n[Explore Demo](command:missionglass.demo)\n[Connect Agents](command:missionglass.connect)\nThe demo is a simulated mission. Everything stays on this computer.",
+        "when": "missionglass.state != failed"
+      },
+      {
+        "view": "missionglass.missions",
+        "contents": "The local server did not start.\n[Show Details](command:missionglass.open)",
+        "when": "missionglass.state == failed"
+      },
+      {
+        "view": "missionglass.alerts",
+        "contents": "No open alerts."
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "missionglass.open",
+          "when": "view == missionglass.missions",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Missionglass",
+      "properties": {
+        "missionglass.startWithVSCode": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Start recording when VS Code opens. This only happens once Missionglass has been used on this computer. When off, recording starts when you open Missionglass."
+        },
+        "missionglass.port": {
+          "type": "integer",
+          "default": 47318,
+          "minimum": 1024,
+          "maximum": 65526,
+          "scope": "machine",
+          "description": "The first port the local server tries. If it is taken, the next nine are tried. Takes effect after all VS Code windows were closed."
+        },
+        "missionglass.dataFolder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "The full path of the folder that holds the database. Leave it empty to share the data of the Missionglass desktop app. Takes effect after a reload."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "vsce package --no-dependencies --skip-license --out dist-pack/missionglass.vsix"
+  },
+  "devDependencies": {
+    "@missionglass/server": "workspace:*",
+    "@missionglass/shared": "workspace:*",
+    "@missionglass/storage": "workspace:*",
+    "@types/vscode": "1.150.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "vite": "8.4.5",
+    "ws": "8.23.4"
+  }
+}

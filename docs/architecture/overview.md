@@ -15,6 +15,9 @@ flowchart LR
   sdk -- events over HTTP on 127.0.0.1 --> backend
 ```
 
+The VS Code extension puts the same backend and window into the editor.
+[Decision 11](decisions/0011-vscode-extension.md) explains what differs.
+
 ## The path of an event
 
 1. The SDK removes content you did not turn on, replaces secrets, buffers the event and sends it in a batch.
@@ -54,9 +57,11 @@ puts it next to what `buildAgentHistory` reads from the events of that agent ove
 | `apps/server`                | The backend: API, ingestion, live updates and the demo                  |
 | `apps/desktop/electron`      | The desktop process: window, backend supervision, network block         |
 | `apps/desktop/renderer`      | The user interface                                                      |
+| `apps/vscode`                | The VS Code extension, with the same server and user interface          |
 | `examples/`                  | Three real agents without a model, in Node.js and in Python             |
 | `website`                    | The page at missionglass.in: plain HTML, CSS and JavaScript             |
 | `tests/e2e`                  | Tests that drive the desktop app                                        |
+| `tests/vscode`               | Tests that drive the extension in a real VS Code                        |
 
 ## Limits
 

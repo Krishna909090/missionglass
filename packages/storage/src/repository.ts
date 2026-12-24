@@ -67,6 +67,12 @@ export interface Repository {
   insertEvents(events: MissionglassEvent[]): { stored: StoredEvent[]; duplicates: number };
   queryEvents(query: EventQuery): StoredEvent[];
   countEvents(projectId: string, missionId: string): number;
+  /** Events of every project stored after this position, in the order they were stored. */
+  listEventsAfter(seq: number, limit: number): StoredEvent[];
+  /** The position of the newest event, or 0 when there is none. */
+  lastSeq(): number;
+  /** Whether another process has written to this database since the last call. */
+  changedElsewhere(): boolean;
 
   listMissions(projectId: string, limit?: number): MissionSummary[];
   getMission(projectId: string, missionId: string): MissionSummary | null;

@@ -43,6 +43,19 @@ pnpm start      # build and open the app
 1. Choose **Explore demo**. It plays a simulated mission in its own workspace.
 2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
 
+### In VS Code
+
+The same screens also run as a tab in VS Code 1.150 or later. The extension is not in the Marketplace yet, so
+build and install it from source:
+
+```sh
+pnpm install
+pnpm package:vscode
+code --install-extension apps/vscode/dist-pack/missionglass.vsix
+```
+
+It is new and has only been tried on macOS, with VS Code 1.151. Its [README](apps/vscode/README.md) says how it works.
+
 ## Connect an agent
 
 ```ts

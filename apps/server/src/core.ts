@@ -8,6 +8,8 @@ import { applyPolicy } from './policy';
 
 /** Rules look at the newest events of a mission, which keeps each check cheap. */
 const RULE_WINDOW = 1000;
+/** The most events of another process that are passed on at once. The rest follow a moment later. */
+const FOLLOW_BATCH = 2000;
 
 /** The path every event takes: validate, apply the capture policy, store, publish, check. */
 export class Core {
@@ -15,8 +17,13 @@ export class Core {
   private readonly listeners = new Set<(message: LiveMessage) => void>();
   private readonly pending = new Map<string, { projectId: string; missionId: string }>();
   private flushTimer: NodeJS.Timeout | null = null;
+  private followed: { seq: number; auditId: number };
+  private behind = false;
 
-  constructor(readonly repo: Repository) {}
+  constructor(readonly repo: Repository) {
+    repo.changedElsewhere();
+    this.followed = { seq: repo.lastSeq(), auditId: this.lastAuditId() };
+  }
 
   subscribe(listener: (message: LiveMessage) => void): () => void {
     this.listeners.add(listener);
@@ -106,6 +113,35 @@ export class Core {
   publishMission(projectId: string, missionId: string) {
     const mission = this.repo.getMission(projectId, missionId);
     if (mission) this.publish({ type: 'mission', mission });
+  }
+
+  /**
+   * Publishes what another process has stored since the last call. That process has already checked
+   * the events, so this runs no rules. Some of our own events can come along, which clients ignore.
+   */
+  followOthers() {
+    // Read before asking for changes: a write in between is then found now or the next time.
+    const newest = { seq: this.repo.lastSeq(), auditId: this.lastAuditId() };
+    if (!this.repo.changedElsewhere() && !this.behind) {
+      this.followed = newest;
+      return;
+    }
+    const events = this.repo.listEventsAfter(this.followed.seq, FOLLOW_BATCH);
+    this.behind = events.length === FOLLOW_BATCH;
+    this.followed.seq = events.at(-1)?.seq ?? newest.seq;
+    const missions = new Map(events.map((e) => [JSON.stringify([e.projectId, e.missionId]), e]));
+    for (const event of events) this.publish({ type: 'event', event });
+    for (const { projectId, missionId } of missions.values())
+      this.publishMission(projectId, missionId);
+    this.publish({ type: 'projects' });
+    // Every change to an identity or a team, and every deletion, is in the audit list.
+    const auditId = this.lastAuditId();
+    if (auditId !== this.followed.auditId) this.publish({ type: 'workforce' });
+    this.followed.auditId = auditId;
+  }
+
+  private lastAuditId(): number {
+    return this.repo.listAudit(1)[0]?.id ?? 0;
   }
 
   purge(now = new Date()) {

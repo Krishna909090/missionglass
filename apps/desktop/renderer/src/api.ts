@@ -14,7 +14,7 @@ export class ApiError extends Error {}
 /** Talks to the local server and keeps one live connection to it. */
 class Api {
   private backend: BackendState = { phase: 'starting' };
-  private socket: WebSocket | null = null;
+  private closeLive: (() => void) | null = null;
   private retry: ReturnType<typeof setTimeout> | undefined;
   private wasLive = false;
   private readonly messageListeners = new Set<(message: LiveMessage) => void>();
@@ -45,6 +45,8 @@ class Api {
   get = <T>(path: string) => this.request<T>('GET', path);
 
   async download(path: string, filename: string) {
+    const { editor } = window.missionglass;
+    if (editor) return editor.save(path, filename);
     const blob = await (await this.fetch('GET', path)).blob();
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -55,16 +57,23 @@ class Api {
 
   private async fetch(method: string, path: string, body?: unknown): Promise<Response> {
     if (this.backend.phase !== 'ready') throw new ApiError('The local server is not running yet.');
+    const { editor } = window.missionglass;
     let response: Response;
     try {
-      response = await fetch(this.backend.endpoint + path, {
-        method,
-        headers: {
-          Authorization: `Bearer ${this.backend.token}`,
-          ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        },
-        ...(body !== undefined && { body: JSON.stringify(body) }),
-      });
+      if (editor) {
+        const { status, text } = await editor.request(method, path, body);
+        // A response such as 204 must not have a body, not even an empty one.
+        response = new Response(text || null, { status });
+      } else {
+        response = await fetch(this.backend.endpoint + path, {
+          method,
+          headers: {
+            Authorization: `Bearer ${this.backend.token}`,
+            ...(body !== undefined && { 'Content-Type': 'application/json' }),
+          },
+          ...(body !== undefined && { body: JSON.stringify(body) }),
+        });
+      }
     } catch {
       throw new ApiError('The local server did not answer.');
     }
@@ -92,12 +101,9 @@ class Api {
     clearTimeout(this.retry);
     if (this.backend.phase !== 'ready') return;
     const { endpoint, token } = this.backend;
-    this.socket?.close();
-    const socket = new WebSocket(`${endpoint.replace('http', 'ws')}/live`);
-    this.socket = socket;
-    socket.onopen = () => socket.send(JSON.stringify({ token }));
-    socket.onmessage = (event) => {
-      const message = JSON.parse(String(event.data)) as LiveMessage;
+    this.closeLive?.();
+    const receive = (text: string) => {
+      const message = JSON.parse(text) as LiveMessage;
       if (message.type === 'ready') {
         this.wasLive = true;
         this.generation++;
@@ -105,17 +111,35 @@ class Api {
       }
       for (const listener of this.messageListeners) listener(message);
     };
-    socket.onclose = () => {
-      if (this.socket !== socket) return;
+    const closed = () => {
+      if (this.closeLive !== close) return;
       if (this.connection !== 'failed') this.setConnection(this.wasLive ? 'lost' : 'connecting');
       this.retry = setTimeout(() => this.connect(), 1000);
     };
+    const { editor } = window.missionglass;
+    const close = editor
+      ? editor.live(receive, closed)
+      : openSocket(endpoint, token, receive, closed);
+    this.closeLive = close;
   }
 
   private setConnection(connection: Connection) {
     this.connection = connection;
     for (const listener of this.stateListeners) listener();
   }
+}
+
+function openSocket(
+  endpoint: string,
+  token: string,
+  receive: (text: string) => void,
+  closed: () => void,
+): () => void {
+  const socket = new WebSocket(`${endpoint.replace('http', 'ws')}/live`);
+  socket.onopen = () => socket.send(JSON.stringify({ token }));
+  socket.onmessage = (event) => receive(String(event.data));
+  socket.onclose = closed;
+  return () => socket.close();
 }
 
 export const api = new Api();

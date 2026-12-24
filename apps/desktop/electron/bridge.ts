@@ -9,6 +9,29 @@ export interface DesktopBridge {
   onBackend(listener: (state: BackendState) => void): () => void;
   restartBackend(): Promise<void>;
   showDataFolder(): Promise<void>;
+  /** Only in VS Code. */
+  editor?: EditorBridge;
+}
+
+/** A screen that something outside the page asks for. */
+export interface Target {
+  page: 'overview' | 'mission' | 'alerts' | 'connect';
+  projectId?: string;
+  missionId?: string;
+  alertId?: string;
+}
+
+/**
+ * In VS Code the page is a tab without any network access, not even to this computer. The extension
+ * holds the credentials and passes requests and live messages on.
+ */
+export interface EditorBridge {
+  request(method: string, path: string, body?: unknown): Promise<{ status: number; text: string }>;
+  /** Live messages as text, until `onClose` is called. Returns a function that stops them. */
+  live(onMessage: (text: string) => void, onClose: () => void): () => void;
+  /** Asks where to save the answer to a GET request, and saves it there. */
+  save(path: string, filename: string): Promise<void>;
+  onOpen(listener: (target: Target) => void): () => void;
 }
 
 export const CHANNELS = {

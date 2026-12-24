@@ -29,8 +29,8 @@ export function Welcome() {
         <div>
           <dt>Where your data goes</dt>
           <dd>
-            Nowhere. It stays on this computer, there is no account, and this window is blocked from
-            the internet.
+            Nowhere. It stays on this computer, there is no account, and this{' '}
+            {window.missionglass.editor ? 'tab' : 'window'} is blocked from the internet.
           </dd>
         </div>
       </dl>

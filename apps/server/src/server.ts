@@ -36,12 +36,16 @@ export interface ServerOptions {
   /** Turned off in tests that drive the clock themselves. */
   timers?: boolean;
   ingestRequestsPerMinute?: number;
+  /** Also show what another process stores in the same database, such as the desktop app. */
+  followOtherWriters?: boolean;
 }
 
 export interface RunningServer {
   port: number;
   endpoint: string;
   core: Core;
+  /** How many live connections are open. */
+  viewers(): number;
   close(): Promise<void>;
 }
 
@@ -397,12 +401,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     core.purge();
     timers.push(setInterval(() => core.runTimeChecks(), 5000));
     timers.push(setInterval(() => core.purge(), 3_600_000));
+    if (options.followOtherWriters) timers.push(setInterval(() => core.followOthers(), 1000));
   }
 
   return {
     port,
     endpoint,
     core,
+    viewers: () => live.size,
     async close() {
       timers.forEach(clearInterval);
       demo.stop();

@@ -179,6 +179,7 @@ export function Settings() {
 
 function AppSettings() {
   const { project } = useData();
+  const inEditor = !!window.missionglass.editor;
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -194,21 +195,23 @@ function AppSettings() {
   }, [project]);
   return (
     <>
-      <Section title="Appearance">
-        <Segments
-          label="Theme"
-          value={theme}
-          onChange={(next) => {
-            applyTheme(next);
-            setTheme(next);
-          }}
-          options={[
-            ['dark', 'Dark'],
-            ['light', 'Light'],
-            ['system', 'Match system'],
-          ]}
-        />
-      </Section>
+      {!inEditor && (
+        <Section title="Appearance">
+          <Segments
+            label="Theme"
+            value={theme}
+            onChange={(next) => {
+              applyTheme(next);
+              setTheme(next);
+            }}
+            options={[
+              ['dark', 'Dark'],
+              ['light', 'Light'],
+              ['system', 'Match system'],
+            ]}
+          />
+        </Section>
+      )}
 
       <Section title="Local server and storage">
         <ErrorText text={error} />
@@ -239,7 +242,10 @@ function AppSettings() {
       <Section title="Network">
         <p>
           Missionglass contacts nothing on the internet: no accounts, analytics, crash reports or
-          update checks. The window is blocked from any address other than this computer.
+          update checks.{' '}
+          {inEditor
+            ? 'This tab has no network access. The extension passes its requests to the local server.'
+            : 'The window is blocked from any address other than this computer.'}
         </p>
       </Section>
 

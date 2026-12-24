@@ -200,9 +200,16 @@ function searchText(event: MissionglassEvent): string {
     .toLowerCase();
 }
 
+const toEvent = (row: Row): StoredEvent => ({
+  ...(JSON.parse(String(row.body)) as MissionglassEvent),
+  receivedAt: String(row.received_at),
+  seq: Number(row.seq),
+});
+
 export class SqliteRepository implements Repository {
   private readonly db: DatabaseSync;
   private readonly statements = new Map<string, StatementSync>();
+  private dataVersion: number | null = null;
 
   /** Pass ":memory:" for a database that disappears when closed. */
   constructor(private readonly path: string) {
@@ -478,11 +485,26 @@ export class SqliteRepository implements Repository {
       )
       .all(...values, q.limit) as Row[];
     if (latest) rows.reverse();
-    return rows.map((row) => ({
-      ...(JSON.parse(String(row.body)) as MissionglassEvent),
-      receivedAt: String(row.received_at),
-      seq: Number(row.seq),
-    }));
+    return rows.map(toEvent);
+  }
+
+  listEventsAfter(seq: number, limit: number): StoredEvent[] {
+    const rows = this.sql(
+      'SELECT seq, received_at, body FROM events WHERE seq > ? ORDER BY seq LIMIT ?',
+    ).all(seq, limit) as Row[];
+    return rows.map(toEvent);
+  }
+
+  lastSeq(): number {
+    return Number((this.sql('SELECT MAX(seq) AS seq FROM events').get() as Row).seq ?? 0);
+  }
+
+  changedElsewhere(): boolean {
+    // SQLite changes this number for one connection when any other connection commits.
+    const { data_version: version } = this.sql('PRAGMA data_version').get() as Row;
+    const changed = this.dataVersion !== null && this.dataVersion !== version;
+    this.dataVersion = Number(version);
+    return changed;
   }
 
   countEvents(projectId: string, missionId: string): number {

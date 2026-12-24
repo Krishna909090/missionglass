@@ -1,0 +1,100 @@
+/* What differs from the desktop window. VS Code gives every page its own padding and fonts. */
+body {
+  padding: 0;
+  font: inherit;
+}
+:root[data-editor] * {
+  -webkit-app-region: no-drag;
+}
+
+/* A tab is often much narrower than the desktop window, for example with a chat beside it. */
+@media (max-width: 1100px) {
+  .shell {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .shell > aside {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 8px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  /* The tab already has this name, and the select says what it is by its value. */
+  .shell > aside :is(.brand, .project-picker > span) {
+    display: none;
+  }
+  .project-picker select {
+    max-width: 180px;
+    padding-block: 3px;
+  }
+  .shell > aside nav {
+    display: flex;
+    flex-wrap: wrap;
+    order: 1;
+    width: 100%;
+    margin: 0;
+  }
+  .shell > aside nav button {
+    gap: 6px;
+    padding: 3px 9px;
+  }
+  .shell > aside .health {
+    margin: 0 0 0 auto;
+    font-size: 0;
+  }
+  .demo-banner {
+    padding-block: 6px;
+  }
+  .demo-banner button {
+    flex: none;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .workspace > header {
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  .workspace h1 {
+    font-size: 18px;
+  }
+  .workspace .goal {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace > header > div {
+    max-width: 100%;
+  }
+  .tabs {
+    padding: 0 16px 10px;
+  }
+  .tabs .segments button {
+    padding-inline: 9px;
+  }
+  .conversation {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+}
+
+/* No room for two columns: the details follow below the network. */
+@media (max-width: 680px) {
+  .workspace {
+    grid-template: auto auto auto minmax(300px, 1fr) auto auto / minmax(0, 1fr);
+    flex: 1 0 auto;
+  }
+  .inspector {
+    grid-area: 5 / 1;
+    max-height: 260px;
+    border-left: 0;
+  }
+  .workspace > .lanes {
+    grid-row: 6;
+  }
+  .page {
+    padding-inline: 16px;
+  }
+}

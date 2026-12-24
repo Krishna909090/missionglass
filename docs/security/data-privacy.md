@@ -57,6 +57,9 @@ backups, system snapshots or exports are not affected, and an SSD may keep old b
 | `127.0.0.1:47318` | Your agents and the window reach the backend |
 | Anything else     | Never                                        |
 
+In VS Code the tab has no network access at all, and the extension passes its requests to the backend. VS Code
+itself and other extensions have their own rules.
+
 There is no telemetry, account, update check or crash upload. The window's requests to other addresses are
 cancelled. The backend process opens none. Building Missionglass from
 source does download packages.

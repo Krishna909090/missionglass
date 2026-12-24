@@ -233,6 +233,7 @@ export function useAppData(): AppData {
       setRoute((current) => ({ projectId: current.projectId, ...next })),
     [],
   );
+  useEffect(() => window.missionglass.editor?.onOpen(go), [go]);
   const keepKey = useCallback(
     (id: string, key: string) => setFreshKeys((current) => ({ ...current, [id]: key })),
     [],
