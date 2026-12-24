@@ -45,16 +45,22 @@ pnpm start      # build and open the app
 
 ### In VS Code
 
-The same screens also run as a tab in VS Code 1.150 or later. The extension is not in the Marketplace yet, so
-build and install it from source:
+The same screens also run as a tab in VS Code 1.150 or later. Install
+[Missionglass from the Marketplace](https://marketplace.visualstudio.com/items?itemName=Krishna909090.missionglass-vscode),
+or run:
+
+```sh
+code --install-extension Krishna909090.missionglass-vscode
+```
+
+It is a preview and has only been tried on macOS, with VS Code 1.151. Its [README](apps/vscode/README.md) says
+how it works. To build it from source instead:
 
 ```sh
 pnpm install
 pnpm package:vscode
 code --install-extension apps/vscode/dist-pack/missionglass.vsix
 ```
-
-It is new and has only been tried on macOS, with VS Code 1.151. Its [README](apps/vscode/README.md) says how it works.
 
 ## Connect an agent
 
