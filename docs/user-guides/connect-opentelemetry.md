@@ -14,6 +14,7 @@ do not have to add calls to your own code. Missionglass must be open while your 
 | Google ADK, Python                | 2.17.1     | The framework itself                          |
 | Microsoft Agent Framework, Python | 1.29.0     | The framework itself                          |
 | Strands Agents, Python            | 1.71.0     | The framework itself                          |
+| LiveKit Agents, Python            | 1.9.7      | The framework itself                          |
 | Vercel AI SDK                     | 7.1.20     | `@ai-sdk/otel`                                |
 
 LangGraph and LangChain have [a connection of their own](../../packages/sdk-python/README.md#langgraph-and-langchain),
@@ -62,7 +63,8 @@ provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
 trace.set_tracer_provider(provider)
 ```
 
-Then turn on your framework. Google ADK and Strands Agents need nothing more.
+Then turn on your framework. Google ADK and Strands Agents need nothing more, and
+[LiveKit Agents](#calls-with-livekit-agents) needs other lines.
 
 | Framework                 | Add                                                                                                                             |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -74,6 +76,43 @@ Then turn on your framework. Google ADK and Strands Agents need nothing more.
 For the Vercel AI SDK, the app shows the code for Node.js. Give each agent a name with
 `telemetry: { functionId: 'researcher' }`. Without names, Missionglass calls an agent after the tool that
 starts it.
+
+## Calls with LiveKit Agents
+
+LiveKit has a function of its own to turn on tracing. Put this at the start of your program, outside of any
+function, because LiveKit runs each call in a new process:
+
+```python
+from dotenv import load_dotenv
+from livekit.agents.telemetry import set_tracer_provider
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+load_dotenv()
+provider = TracerProvider()
+provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+set_tracer_provider(provider)
+```
+
+And this at the start of your entrypoint. Without it, the last steps of a call can get lost:
+
+```python
+async def send_last_steps():
+    provider.force_flush()
+
+ctx.add_shutdown_callback(send_last_steps)
+```
+
+Each call becomes one mission, with the caller as **User**. A turn appears when the agent has finished speaking.
+If the caller interrupts, you see only the part that was spoken.
+
+- **You need LiveKit Agents 1.4 or later.** Before that, each turn becomes a mission of its own. The names of the
+  agents need 1.8.
+- **What the caller said is what speech recognition understood.** Missionglass does not record or play sound.
+- **What the model writes after the call is not shown**, for example a summary.
+- **To keep texts out of the traces**, call `set_tracer_provider(provider, allow_pii=False)`, from version 1.8.
+- **It was tried with a model that reads and writes text**, not with one that listens and speaks by itself.
 
 ## If you already send traces to another tool
 

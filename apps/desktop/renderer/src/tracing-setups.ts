@@ -8,20 +8,25 @@ export interface TracingSetup {
   forTexts?: string[];
 }
 
-const python = (packages: string, code: TracingSetup['code'] = () => '') => ({
-  language: 'Python' as const,
-  install: `pip install python-dotenv opentelemetry-sdk opentelemetry-exporter-otlp-proto-http${packages && ` \\\n  ${packages}`}`,
-  code: (keepsTexts: boolean) =>
-    `# At the start of your program, before it creates agents:
-from dotenv import load_dotenv
-from opentelemetry import trace
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+const PYTHON_PACKAGES =
+  'pip install python-dotenv opentelemetry-sdk opentelemetry-exporter-otlp-proto-http';
+
+const PYTHON_PROVIDER = `from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 load_dotenv()
 provider = TracerProvider()
-provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))`;
+
+const python = (packages: string, code: TracingSetup['code'] = () => '') => ({
+  language: 'Python' as const,
+  install: `${PYTHON_PACKAGES}${packages && ` \\\n  ${packages}`}`,
+  code: (keepsTexts: boolean) =>
+    `# At the start of your program, before it creates agents:
+from dotenv import load_dotenv
+from opentelemetry import trace
+${PYTHON_PROVIDER}
 trace.set_tracer_provider(provider)
 ${code(keepsTexts)}`.trimEnd(),
 });
@@ -76,6 +81,22 @@ enable_instrumentation(${keepsTexts ? 'enable_sensitive_data=True' : ''})`,
     ),
   },
   strands: { name: 'Strands Agents', ...python('') },
+  livekit: {
+    name: 'LiveKit Agents',
+    language: 'Python',
+    install: PYTHON_PACKAGES,
+    code: () => `# At the start of your program, outside of any function:
+from dotenv import load_dotenv
+from livekit.agents.telemetry import set_tracer_provider
+${PYTHON_PROVIDER}
+set_tracer_provider(provider)
+
+# At the start of your entrypoint, so that the end of a call is sent too:
+async def send_last_steps():
+    provider.force_flush()
+
+ctx.add_shutdown_callback(send_last_steps)`,
+  },
   'ai-sdk': {
     name: 'Vercel AI SDK 7',
     language: 'TypeScript',

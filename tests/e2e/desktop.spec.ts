@@ -339,6 +339,8 @@ test('agents of other frameworks connect with OpenTelemetry', async ({ desktop }
   const framework = page.getByLabel('What your agents are built with');
   await framework.selectOption('Google ADK');
   await expect(page.locator('.code pre').first()).toContainText('CAPTURE_MESSAGE_CONTENT');
+  await framework.selectOption('LiveKit Agents');
+  await expect(page.getByText('ctx.add_shutdown_callback(send_last_steps)')).toBeVisible();
   await framework.selectOption('Pydantic AI');
   await expect(page.getByText('Agent.instrument_all()')).toBeVisible();
   await page.screenshot({ path: info.outputPath('1-connect.png'), fullPage: true });

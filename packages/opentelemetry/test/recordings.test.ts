@@ -51,6 +51,67 @@ const planner = (answer: string) => [
   'mission.completed',
 ];
 const stories: Record<string, string[]> = {
+  // A call with speech. The caller interrupts the third answer, and hangs up at the end.
+  'livekit.bin': [
+    'desk → User: Namaste, Asha Clinic. How can I help?',
+    'User → desk: I need an appointment.',
+    'desk → User: Which day suits you?',
+    'User → desk: Monday please.',
+    'desk uses find_slots',
+    'desk → User: One moment, I am looking.',
+    'desk → User: Monday has ten and eleven o clock',
+    'User → desk: I said Monday, ten is fine.',
+    'desk uses transfer_to_billing',
+    'desk hands over to billing',
+    'billing → User: Billing here. Do you pay by card?',
+    'User → billing: Okay, bye.',
+    'mission.completed',
+  ],
+  // The same call, with LiveKit's own setting to leave out all texts.
+  'livekit-without-texts.bin': [
+    'desk → User: (withheld)',
+    'User → desk: (withheld)',
+    'desk → User: (withheld)',
+    'User → desk: (withheld)',
+    'desk uses find_slots',
+    'User → desk: (withheld)',
+    'desk → User: (withheld)',
+    'desk uses transfer_to_billing',
+    'desk hands over to billing',
+    'billing → User: (withheld)',
+    'User → billing: (withheld)',
+    'mission.completed',
+  ],
+  // A real job, with a call that is typed instead of spoken. Its program lets the model write a summary
+  // when the call is over. In version 1.8, the job itself ends when the call begins.
+  'livekit-job-1.8.bin': [
+    'desk → User: Hello, clinic desk.',
+    'User → desk: I need an appointment (rec-v-lk18).',
+    'desk → User: Which day suits you?',
+    'User → desk: Monday please.',
+    'desk uses find_slots',
+    'desk → User: One moment, I am looking.',
+    'desk → User: Monday has ten and eleven.',
+    'User → desk: Ten is fine.',
+    'desk → User: Booked for ten. Goodbye.',
+    'mission.completed',
+  ],
+  // Version 1.4 did not say which agent spoke.
+  'livekit-1.4.bin': [
+    'User → Agent: I need an appointment.',
+    'Agent → User: Which day suits you?',
+    'User → Agent: Monday please.',
+    'Agent uses find_slots',
+    'Agent → User: One moment, I am looking.',
+    'Agent → User: Monday has ten and eleven. Which day suits you?',
+    'User → Agent: I said Monday. Ten is fine.',
+    'Agent uses transfer_to_billing',
+    'Agent → User: Billing here. Do you pay by card?',
+    'Agent → User: Thank you, goodbye.',
+    'User → Agent: Yes, by card.',
+    'Agent → User: Anything else?',
+    'mission.completed',
+  ],
   'agent-framework.bin': [
     'User → researcher: What should I pack for Pune?',
     'researcher uses lookup',
@@ -172,10 +233,14 @@ describe('recordings of real frameworks', () => {
       expect(translate([spans, spans])).toEqual(whole);
     });
 
+    it('leaves out the instructions of the agents', () => {
+      expect(JSON.stringify(whole)).not.toContain('SECRET');
+    });
+
     it('keeps the words out of the goal if the project does not store messages', () => {
       const [started] = translate([spans], false);
-      expect(started!.payload!.goal).toMatch(/ run$/);
-      expect(started!.payload!.goal).not.toMatch(/Pune|order 42|fake|invoke/);
+      expect(started!.payload!.goal).toMatch(/ run$|^Call with \w+$/);
+      expect(started!.payload!.goal).not.toMatch(/Pune|order 42|fake|invoke|appointment/);
     });
   });
 });

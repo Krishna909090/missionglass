@@ -78,6 +78,9 @@ class Mission {
   private readonly seen = new Map<string, { first: Step; about: Step }>();
   /** Every step comes after the step around it. */
   private readonly ordered: Step[] = [];
+  /** The turns of voice agents in a call, in order. */
+  private calls: Turn[] = [];
+  private callBegan = false;
   /** The runs in which a model was asked. A tool on its own does not make an agent. */
   private readonly runsWithModel = new Set<Step>();
 
@@ -120,14 +123,18 @@ class Mission {
   read(): MissionglassEvent[] {
     for (const step of this.ordered) this.places.set(step.id, this.placeOf(step));
     for (const step of this.ordered)
-      if (step.kind === 'model' && this.place(step).complete)
+      if (step.kind === 'model' && this.place(step).complete && this.rootOf(step).call !== 'job')
         this.runsWithModel.add(this.rootOf(step));
     this.findTurns();
     this.assignSteps();
     this.dropContainers();
     this.nameRunsWithoutAgents();
+    this.calls = [...this.turns.values()]
+      .filter(({ step }) => step.call)
+      .sort((a, b) => a.step.start - b.step.start);
     this.reportSteps();
     this.reportConversation();
+    this.reportCall();
     this.reportEnds();
     for (const agent of this.seen.keys()) this.reportAgent(agent);
     return this.events
@@ -253,8 +260,9 @@ class Mission {
     for (const step of this.ordered) {
       if (step.kind !== 'model' || !this.place(step).complete || this.repeated.has(step.id))
         continue;
-      const root = this.rootOf(step).id;
-      if (!named.has(root)) runs.set(root, [...(runs.get(root) ?? []), step]);
+      const root = this.rootOf(step);
+      if (root.call === 'job') continue; // As in a summary after the call. No person asks for that.
+      if (!named.has(root.id)) runs.set(root.id, [...(runs.get(root.id) ?? []), step]);
     }
     for (const [id, models] of runs) {
       const root = this.steps.get(id)!;
@@ -294,6 +302,7 @@ class Mission {
   private reportSteps() {
     const callsAgent = new Set<string>();
     for (const turn of this.turns.values()) {
+      if (turn.step.call) continue;
       const { turn: host, throughTool } = this.around(turn.step);
       const call = throughTool ?? (host ? null : this.callThatAsked(turn));
       if (call) callsAgent.add(call.id);
@@ -344,8 +353,11 @@ class Mission {
           payload: { ...call, durationMs: duration(step), ...output },
         });
       }
-      if (step.kind === 'handoff' && step.to)
-        this.add('agent.handoff', step.end, 6, 'handoff', { ...about, receiver: step.to });
+      if (step.kind === 'handoff' && step.to) {
+        // In a call, this step lasts until the next agent has begun to speak.
+        const [at, rank] = step.call ? [step.start, 3] : [step.end, 6];
+        this.add('agent.handoff', at, rank, 'handoff', { ...about, receiver: step.to });
+      }
     }
   }
 
@@ -373,13 +385,125 @@ class Mission {
   private reportConversation() {
     const rooms = new Map<string, { room: Room; turns: Turn[] }>();
     for (const turn of this.turns.values()) {
-      const room = this.roomOf(turn);
+      const room = turn.step.call ? null : this.roomOf(turn);
       if (!room) continue;
       const found = rooms.get(room.id) ?? { room, turns: [] };
       found.turns.push(turn);
       rooms.set(room.id, found);
     }
     for (const { room, turns } of rooms.values()) this.reportRoom(room, turns);
+  }
+
+  /**
+   * A call goes back and forth with a person. Each turn says itself what was said in it, so this does
+   * not have to wait for the end of the call.
+   */
+  private reportCall() {
+    this.reportCallBegan();
+    for (const { step, agent, models, tools } of this.calls) {
+      if (step.request !== undefined)
+        this.say('agent.message.sent', step.start, 2, {
+          key: 'asked',
+          step,
+          from: PERSON,
+          to: agent,
+          text: step.request,
+          hidden: false,
+        });
+      // What the agent says before it uses a tool, as in "One moment, I am looking".
+      for (const model of models) {
+        const used = tools.some((tool) => tool.callId && model.asks.includes(tool.callId));
+        const wentOn = models.some((other) => other.start >= model.end && other !== model);
+        if (!used || !wentOn || !model.answer || model.answer === step.answer) continue;
+        this.say('agent.message.sent', model.end, 6, {
+          key: 'said',
+          step: model,
+          from: agent,
+          to: PERSON,
+          text: model.answer,
+          hidden: false,
+        });
+      }
+      const text = step.answer;
+      if (text === undefined && !this.spokeWithoutText(step)) continue;
+      this.say('agent.message.sent', step.end, 6, {
+        key: 'answered',
+        step,
+        from: agent,
+        to: PERSON,
+        text,
+        hidden: true,
+      });
+    }
+    this.reportUnanswered();
+  }
+
+  /** Said once, about the first turn to arrive. A call goes on for long, so this cannot wait. */
+  private reportCallBegan() {
+    const first = this.calls[0];
+    if (!first) return;
+    const { quoteGoal } = this.input;
+    const words = this.calls.find(({ step }) => step.request !== undefined)?.step.request;
+    // The agent may speak first. Then the person's first words are still to come.
+    if (quoteGoal && words === undefined && !this.place(first.step).complete) return;
+    this.callBegan = true;
+    const goal = quoteGoal && words ? goalFrom(words) : `Call with ${short(first.agent)}`;
+    this.reportBegin({ first: first.step }, goal, 'Is on this call');
+  }
+
+  private reportBegin(where: { step: Step } | { first: Step }, goal: string, role: string | null) {
+    const { start } = 'step' in where ? where.step : where.first;
+    this.add('mission.started', start, 0, 'started', { ...where, payload: { goal } });
+    if (role !== null)
+      this.add('agent.registered', start, 1, 'person', {
+        ...('first' in where && where),
+        agent: PERSON,
+        payload: { agentName: 'User', role },
+      });
+  }
+
+  /** LiveKit can leave out all texts. Then this step still tells that the agent spoke. */
+  private spokeWithoutText(turn: Step): boolean {
+    if (this.calls.some(({ step }) => step.request ?? step.answer)) return false;
+    return this.ordered.some((step) => step.parent === turn.id && step.label === 'agent_speaking');
+  }
+
+  /** What a person said without getting a turn of the agent for it, as when they hang up. */
+  private reportUnanswered() {
+    const asked = this.calls.filter(({ step }) => step.request !== undefined);
+    const noTexts = !this.calls.some(({ step }) => step.request ?? step.answer);
+    const said = this.ordered.filter((step) => step.call === 'person' && this.place(step).complete);
+    for (const [i, step] of said.entries()) {
+      if (step.request === undefined && !noTexts) continue; // A noise, but no words.
+      const next = asked.find((turn) => turn.step.start >= step.start);
+      const later = said[i + 1];
+      const answered =
+        next &&
+        (!later || next.step.start < later.start || next.step.request!.includes(step.request!));
+      if (answered) continue;
+      const to = this.whoListens(step);
+      if (to === undefined) continue;
+      this.say('agent.message.sent', step.start, 2, {
+        key: 'asked',
+        step,
+        from: PERSON,
+        to,
+        text: step.request,
+        hidden: true,
+      });
+    }
+  }
+
+  /** The agent that spoke last or took over last, or else the first one to speak. */
+  private whoListens({ start }: Step): string | undefined {
+    const takeovers = this.ordered.filter((step) => step.kind === 'handoff' && step.call);
+    const last = [
+      ...this.calls.map(({ step, agent }) => ({ at: step.start, agent })),
+      ...takeovers.map((step) => ({ at: step.start, agent: step.to })),
+    ]
+      .sort((a, b) => a.at - b.at)
+      .findLast(({ at }) => at <= start);
+    return (last ?? this.calls[0])?.agent;
   }
 
   /** Nothing is said about an agent until it is certain what it works inside of. */
@@ -449,7 +573,7 @@ class Mission {
         if (handoff === 'reported') continue;
         this.say(handoff ? 'agent.handoff' : 'agent.message.sent', turn.step.start, 2, {
           key: `from ${speaker.step.id}`,
-          turn,
+          step: turn.step,
           from: speaker.agent,
           to: turn.agent,
           text: this.answerOf(speaker),
@@ -464,7 +588,7 @@ class Mission {
       if (handoff === 'reported') continue;
       this.say(handoff ? 'agent.handoff' : 'agent.message.sent', turn.step.start, 2, {
         key: 'asked',
-        turn,
+        step: turn.step,
         from: room.hostName,
         to: turn.agent,
         text: this.askedBy(room, turn, opening.length),
@@ -478,7 +602,7 @@ class Mission {
       if (turn.step.error || (text === undefined && hasContent(turn))) continue;
       this.say('agent.message.sent', turn.step.end, 6, {
         key: 'answered',
-        turn,
+        step: turn.step,
         from: turn.agent,
         to: this.receiverOf(room, turn),
         text,
@@ -585,7 +709,7 @@ class Mission {
     rank: number,
     message: {
       key: string;
-      turn: Turn;
+      step: Step;
       from: string;
       to: string;
       text: string | undefined;
@@ -595,7 +719,7 @@ class Mission {
   ) {
     const { text, hidden } = message;
     this.add(type, at, rank, message.key, {
-      step: message.turn.step,
+      step: message.step,
       agent: message.from,
       receiver: message.to,
       payload: text ? cutMessage(text) : hidden ? { withheld: ['message'] } : {},
@@ -620,21 +744,18 @@ class Mission {
     }
     for (const [id, turns] of roots) {
       const root = this.steps.get(id)!;
+      if (root.call === 'job' && this.callBegan) continue;
       turns.sort((a, b) => a.step.start - b.step.start);
       const first = turns[0];
       const quoted =
         this.input.quoteGoal && first ? this.askedBy(this.wholeRun(first), first, 1) : '';
-      const goal = (quoted ?? '').replace(/\s+/g, ' ').trim().slice(0, GOAL_LENGTH);
       const name = turns.find((turn) => turn.step === root)?.agent || root.label;
-      this.add('mission.started', root.start, 0, 'started', {
-        step: root,
-        payload: { goal: goal || `${short(name)} run` },
-      });
-      if (first)
-        this.add('agent.registered', root.start, 1, 'person', {
-          agent: PERSON,
-          payload: { agentName: 'User', role: 'Started this run' },
-        });
+      if (!this.callBegan)
+        this.reportBegin(
+          { step: root },
+          goalFrom(quoted ?? '') || `${short(name)} run`,
+          first ? 'Started this run' : null,
+        );
 
       const agents = new Set<string>();
       for (const [stepId, agent] of this.actors)
@@ -721,6 +842,7 @@ function closestBefore(turn: Turn, all: Turn[]): Turn[] {
 
 const digest = (text: string, length: number) =>
   createHash('sha256').update(text).digest('hex').slice(0, length);
+const goalFrom = (words: string) => words.replace(/\s+/g, ' ').trim().slice(0, GOAL_LENGTH);
 const short = (text: string) => text.slice(0, LIMITS.shortText);
 const duration = (step: Step) => Math.round(step.end - step.start);
 const plainName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');

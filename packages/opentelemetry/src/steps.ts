@@ -42,6 +42,8 @@ export interface Step {
   /** Whether the program sends texts at all. */
   hasContent: boolean;
   error: { code?: string; message?: string } | undefined;
+  /** In a call with a voice agent: a turn of the agent, words of the person, or the job around it. */
+  call: 'agent' | 'person' | 'job' | undefined;
   /** Where LangGraph runs this: the node, and a path that is unique for each time it runs. */
   graph: { node: string; path: string } | undefined;
 }
@@ -120,6 +122,7 @@ export function readStep(span: Span): Step {
     asks: messages.output.flatMap((m) => m.asks),
     hasContent: messages.input.length + messages.output.length > 0,
     error: readError(span),
+    call: undefined,
     graph: graph.node === undefined ? undefined : { node: graph.node, path: graph.path },
   };
 
@@ -173,6 +176,8 @@ export function readStep(span: Span): Step {
     step.hasContent = false;
   }
 
+  if (span.scope === 'livekit-agents') readCall(step, span.name, get);
+
   if (step.kind === 'model') {
     step.agent = from ?? (graph.node && !INNER_NODES.has(graph.node) ? graph.node : undefined);
     step.heard = messages.input
@@ -196,15 +201,46 @@ export function readStep(span: Span): Step {
   return step;
 }
 
+/**
+ * LiveKit records calls. Each turn of an agent names what the person said, and how much of the answer
+ * they heard before they interrupted it. Older versions use other names, and before 1.4 each turn had
+ * a trace of its own.
+ *
+ * A call begins and ends with its session. The job around it says little: until 1.8 it ends when the
+ * call begins, and on Linux its end is never sent.
+ */
+function readCall(step: Step, name: string, get: (...keys: string[]) => string | undefined) {
+  const said = (key: string) => get(`lk.pii.${key}`, `lk.${key}`);
+  if (name === 'agent_turn' || name === 'assistant_turn') {
+    step.kind = 'agent';
+    step.call = 'agent';
+    step.request = said('user_input');
+    step.answer = said('response.text');
+  } else if (name === 'user_turn') {
+    step.call = 'person';
+    step.request = said('user_transcript');
+  } else if (name === 'update_agent') {
+    step.kind = 'handoff';
+    step.call = 'agent';
+    step.agent = get('lk.previous_agent_label');
+    step.to = get('lk.agent_label');
+  } else if (name === 'agent_session') step.parent = null;
+  else if (name === 'job_entrypoint') step.call = 'job';
+  else if (name === 'llm_request') step.kind = 'model';
+  else if (name === 'function_tool') step.kind = 'tool';
+}
+
 function readTool(step: Step, span: Span, get: (...keys: string[]) => string | undefined) {
   const { attributes: all } = span;
   step.tool =
     get('gen_ai.tool.name', 'tool.name', 'ai.toolCall.name', 'traceloop.entity.name') ??
+    get('lk.function_tool.name') ??
     span.name.replace(/^execute_tool /, '');
   step.callId = get(
     'gen_ai.tool.call.id',
     'tool_call.id',
     'ai.toolCall.id',
+    'lk.function_tool.id',
     'traceloop.association.properties.lc_tool_call_id',
   );
   const either = (...keys: string[]) =>
@@ -213,6 +249,7 @@ function readTool(step: Step, span: Span, get: (...keys: string[]) => string | u
   let input =
     either('gen_ai.tool.call.arguments', 'ai.toolCall.args', 'traceloop.entity.input') ??
     either('input.value', 'gen_ai.prompt') ??
+    either('lk.pii.function_tool.arguments', 'lk.function_tool.arguments') ??
     structured(eventValue(span, 'gen_ai.tool.message', 'content'));
   // LangChain adds its own details to the arguments.
   if (isObject(input) && 'input_str' in input) input = input.inputs ?? input.input_str;
@@ -221,6 +258,7 @@ function readTool(step: Step, span: Span, get: (...keys: string[]) => string | u
   let output =
     either('gen_ai.tool.call.result', 'ai.toolCall.result', 'traceloop.entity.output') ??
     either('output.value', 'gen_ai.completion') ??
+    either('lk.pii.function_tool.output', 'lk.function_tool.output') ??
     structured(eventValue(span, 'gen_ai.choice', 'message'));
   // The only text of a list of parts, as in [{"text": "Sunny"}].
   if (Array.isArray(output) && output.length === 1) output = textIn(output[0], 'text') ?? output;
@@ -234,6 +272,8 @@ function readTool(step: Step, span: Span, get: (...keys: string[]) => string | u
         step.error ??= { code: 'error', ...(typeof output === 'string' && { message: output }) };
     } else if (Object.keys(output).length === 1 && 'value' in output) output = output.value;
   }
+  if (all.get('lk.function_tool.is_error') === true)
+    step.error = { code: 'tool_error', ...(typeof output === 'string' && { message: output }) };
   step.toolOutput = output;
   step.hasContent = input !== undefined || output !== undefined;
 }

@@ -98,8 +98,8 @@ Install them with `npm install missionglass` or `pip install missionglass`. The
 ### Without changing your agents
 
 LangGraph and LangChain need [one call](packages/sdk-python/README.md#langgraph-and-langchain). OpenAI Agents SDK,
-CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents and the Vercel AI SDK can send
-OpenTelemetry traces, which Missionglass turns into missions:
+CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents, LiveKit Agents and the Vercel AI SDK
+can send OpenTelemetry traces, which Missionglass turns into missions:
 [Connect agents with OpenTelemetry](docs/user-guides/connect-opentelemetry.md).
 
 ## What it cannot do

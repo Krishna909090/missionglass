@@ -23,7 +23,7 @@ The package `packages/opentelemetry` turns them into the same events that the SD
 **Why.** Most agent frameworks already write traces. One endpoint connects them all without a package of ours for
 each, and people can keep the tool they use today.
 
-**How it is tested.** With recordings of real runs of eight frameworks. Each is read in 80 random orders and
+**How it is tested.** With recordings of real runs of nine frameworks. Each is read in 80 random orders and
 batches, and must give the same conversation every time.
 
 **Cost.**

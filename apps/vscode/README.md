@@ -44,8 +44,8 @@ import missionglass.langgraph
 missionglass.langgraph.connect(env_file=".env", capture_messages=True)
 ```
 
-OpenAI Agents SDK, CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents and the Vercel AI
-SDK can report their work with OpenTelemetry. Open **Connect Agents**, choose **Other frameworks (OpenTelemetry)**
+OpenAI Agents SDK, CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents, LiveKit Agents and
+the Vercel AI SDK can report their work with OpenTelemetry. Open **Connect Agents**, choose **Other frameworks (OpenTelemetry)**
 and pick yours: it shows the lines to copy, with your key filled in. If you already send traces to another tool, you
 can keep it and
 [add Missionglass next to it](https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-opentelemetry.md).

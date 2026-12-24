@@ -375,3 +375,153 @@ describe('unusual input', () => {
     expect(performance.now() - started).toBeLessThan(5_000);
   });
 });
+
+describe('a call with a voice agent', () => {
+  const livekit = { scope: 'livekit-agents' };
+  const session = (to: number) =>
+    span(
+      1,
+      null,
+      [0, to],
+      { 'gen_ai.operation.name': 'invoke_workflow' },
+      {
+        ...livekit,
+        name: 'agent_session',
+      },
+    );
+  const turn = (id: number, at: [number, number], asked?: string, answered?: string) =>
+    span(
+      id,
+      1,
+      at,
+      agent('desk', {
+        ...(asked !== undefined && { 'lk.pii.user_input': asked }),
+        ...(answered !== undefined && { 'lk.pii.response.text': answered }),
+      }),
+      { ...livekit, name: 'agent_turn' },
+    );
+  const heard = (id: number, at: [number, number], words?: string) =>
+    span(id, 1, at, words === undefined ? {} : { 'lk.pii.user_transcript': words }, {
+      ...livekit,
+      name: 'user_turn',
+    });
+
+  it('shows each turn while the call is going on', () => {
+    const batches = [
+      [turn(2, [0, 2], undefined, 'Hello, clinic.')],
+      [turn(3, [4, 6], 'Monday please', 'Which day?')],
+      [turn(4, [8, 9], 'Monday!', 'Booked.'), session(10)],
+    ];
+    const live = translate(batches.slice(0, 2));
+    expect(story(live)).toEqual([
+      'desk → User: Hello, clinic.',
+      'User → desk: Monday please',
+      'desk → User: Which day?',
+    ]);
+    const begun = live.filter((event) => event.eventType === 'mission.started');
+    expect(begun.map((event) => event.payload?.goal)).toEqual(['Monday please']);
+    const all = translate(batches);
+    expect(all.filter((event) => event.eventType === 'mission.started')).toHaveLength(1);
+    expect(story(all).slice(3)).toEqual([
+      'User → desk: Monday!',
+      'desk → User: Booked.',
+      'mission.completed',
+    ]);
+  });
+
+  it('names a call without quoting anybody, if the project does not store messages', () => {
+    const [begun] = translate([[turn(2, [0, 2], 'It is about my knee', 'Yes?')]], false);
+    expect(begun?.payload?.goal).toBe('Call with desk');
+  });
+
+  it('shows what the person said without getting an answer, and no noises', () => {
+    const spans = [
+      heard(2, [0, 1], 'Hello?'),
+      heard(3, [2, 3]),
+      heard(4, [4, 5], 'Is anybody there?'),
+      turn(5, [4.5, 7], 'Is anybody there?', 'Yes, hello.'),
+      heard(6, [8, 9], 'Yes'),
+      session(10),
+    ];
+    expect(story(translate([spans]))).toEqual([
+      'User → desk: Hello?',
+      'User → desk: Is anybody there?',
+      'desk → User: Yes, hello.',
+      'User → desk: Yes',
+      'mission.completed',
+    ]);
+  });
+
+  it('does not repeat words that the program has changed or put together', () => {
+    const spans = [
+      heard(2, [0, 1], 'My number is'),
+      heard(3, [2, 3], 'four two'),
+      turn(4, [2.5, 5], 'My number is four two', 'Thank you.'),
+      heard(5, [6, 7], 'monday'),
+      turn(6, [6.5, 8], 'Monday (corrected)', 'Booked.'),
+      session(9),
+    ];
+    expect(story(translate([spans]))).toEqual([
+      'User → desk: My number is four two',
+      'desk → User: Thank you.',
+      'User → desk: Monday (corrected)',
+      'desk → User: Booked.',
+      'mission.completed',
+    ]);
+  });
+
+  it('ends a call with its session, whether or not the end of the job arrives', () => {
+    const job = span(9, null, [0, 1], {}, { ...livekit, name: 'job_entrypoint' });
+    const inJob = { ...session(8), parentId: job.spanId };
+    const summary = span(
+      8,
+      9,
+      [9, 10],
+      chat('Summarize this call.', 'A visit on Monday.'),
+      livekit,
+    );
+    const call = [turn(2, [2, 7], 'Monday please', 'Booked.'), inJob];
+    const expected = ['User → desk: Monday please', 'desk → User: Booked.', 'mission.completed'];
+    expect(story(translate([call]))).toEqual(expected);
+    expect(story(translate([[job], call, [summary]]))).toEqual(expected);
+  });
+
+  it('says why a tool failed', () => {
+    const failed = span(
+      3,
+      2,
+      [1, 2],
+      {
+        'lk.function_tool.name': 'book_slot',
+        'lk.function_tool.is_error': true,
+        'lk.pii.function_tool.output': 'calendar is down',
+      },
+      { ...livekit, name: 'function_tool' },
+    );
+    const events = translate([[failed, turn(2, [0, 3], 'Ten is fine', 'Sorry.'), session(4)]]);
+    const done = events.find((event) => event.eventType === 'agent.tool.completed');
+    expect(done?.payload).toMatchObject({
+      toolName: 'book_slot',
+      error: { code: 'tool_error', message: 'calendar is down' },
+    });
+  });
+
+  it('keeps an agent that works inside a tool of the call apart from the caller', () => {
+    const lookUp = { ...livekit, name: 'function_tool' };
+    const spans = [
+      span(5, 4, [2, 3], chat('Find a slot on Monday', 'Ten is free.')),
+      span(4, 3, [2, 3], agent('calendar_agent')),
+      span(3, 2, [1, 4], tool('ask_calendar', '{"question":"Find a slot on Monday"}'), lookUp),
+      turn(2, [0, 6], 'Monday please', 'Ten is free on Monday.'),
+      session(7),
+    ];
+    expect(story(translate([spans]))).toEqual([
+      'User → desk: Monday please',
+      'desk uses ask_calendar',
+      'desk → calendar_agent: Find a slot on Monday',
+      'calendar_agent → desk: Ten is free.',
+      'desk → User: Ten is free on Monday.',
+      'mission.completed',
+    ]);
+  });
+});
