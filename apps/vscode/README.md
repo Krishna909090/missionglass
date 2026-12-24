@@ -33,6 +33,7 @@ Only want to look around? **Explore Demo** plays a simulated mission and install
 | LangGraph or LangChain, Python 3.11 or later | One call. It then records every run by itself     |
 | Python 3.10 or later                         | A call where agents speak, hand over or use tools |
 | Node.js 20.12 or later, or TypeScript        | The same, with types included                     |
+| Any of the frameworks below                  | A few lines that turn on OpenTelemetry            |
 | Anything else                                | HTTP requests to your own computer                |
 
 For LangGraph and LangChain, this is all of it:
@@ -42,6 +43,13 @@ import missionglass.langgraph
 
 missionglass.langgraph.connect(env_file=".env", capture_messages=True)
 ```
+
+OpenAI Agents SDK, CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents and the Vercel AI
+SDK can report their work with OpenTelemetry. Open **Connect Agents**, choose **Other frameworks (OpenTelemetry)**
+and pick yours: it shows the lines to copy, with your key filled in. If you already send traces to another tool, you
+can keep it and
+[add Missionglass next to it](https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-opentelemetry.md).
+OpenTelemetry reports a step when it has ended, so long steps appear late.
 
 Missionglass sees only what your code sends. Agents built directly on the OpenAI or Anthropic package need
 calls of their own.

@@ -93,8 +93,10 @@ the wrong order. Late events are placed correctly and never overwrite a newer st
 
 ## Tracing
 
-`traceId`, `spanId`, `parentEventId` and `correlationId` are optional and link events to each other. Missionglass
-does not import or export OpenTelemetry data yet.
+`traceId`, `spanId`, `parentEventId` and `correlationId` are optional and link events to each other.
+
+Missionglass also takes OpenTelemetry traces, at `POST /v1/traces`, and turns them into these events. See
+[Connect agents with OpenTelemetry](../user-guides/connect-opentelemetry.md). It does not export any.
 
 ## Compatibility
 

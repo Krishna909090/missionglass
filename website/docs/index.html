@@ -80,6 +80,7 @@
             <ul>
               <li><a href="#start">Quick start</a></li>
               <li><a href="#langgraph">LangGraph and LangChain</a></li>
+              <li><a href="#opentelemetry">Other frameworks</a></li>
               <li><a href="#own">Your own agents</a></li>
               <li>
                 <a href="#calls">Functions</a>
@@ -166,7 +167,9 @@
             </p>
             <p>
               Do your agents use LangGraph or LangChain? Then <a href="#langgraph">one call</a> is
-              all you add. For other agents, go on with <a href="#own">your own agents</a>.
+              all you add. Many <a href="#opentelemetry">other frameworks</a> connect with
+              OpenTelemetry. For agents without a framework, go on with
+              <a href="#own">your own agents</a>.
             </p>
             <p>The next four steps do the same by hand.</p>
             <h3>1. Create a project in Missionglass</h3>
@@ -285,11 +288,43 @@ missionglass.langgraph.connect(env_file=".env", capture_messages=True)</code></p
               <code>pip install "missionglass&gt;=0.2.0"</code>.
             </p>
           </section>
+          <section id="opentelemetry">
+            <h2>Other frameworks, with OpenTelemetry</h2>
+            <p>
+              Missionglass takes OpenTelemetry traces and turns each run into a mission. This works
+              with the OpenAI Agents SDK, CrewAI, Pydantic AI, Google ADK, Microsoft Agent
+              Framework, Strands Agents and the Vercel AI SDK. You need version 0.3.0 of the VS Code
+              extension.
+            </p>
+            <p>
+              Open <b>Connect agents</b> in Missionglass, choose
+              <b>Other frameworks (OpenTelemetry)</b> and then your framework. It shows the lines to
+              copy, with your key filled in. If your program already sends traces, these settings
+              are enough:
+            </p>
+            <div class="snippet">
+              <pre
+                tabindex="0"
+                aria-label="Settings"
+              ><code>OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://127.0.0.1:47318/v1/traces
+OTEL_EXPORTER_OTLP_TRACES_HEADERS=x-missionglass-key=&lt;your project key&gt;
+OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf</code></pre>
+            </div>
+            <p>
+              OpenTelemetry reports a step when it has ended, so long steps appear late. The
+              <a
+                href="https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-opentelemetry.md"
+                >guide</a
+              >
+              shows how to keep another tool next to Missionglass, and what to do if nothing
+              appears.
+            </p>
+          </section>
           <section id="own">
             <h2>Add it to your own agents</h2>
             <p>
-              Agents that use another framework, or none, need a call at each place where your code
-              does one of these things:
+              Agents without such a framework need a call at each place where your code does one of
+              these things:
             </p>
             <div class="scroll" tabindex="0" role="group" aria-label="Table">
               <table>

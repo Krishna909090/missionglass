@@ -2,15 +2,30 @@ import { useEffect, useState } from 'react';
 import type { Project, ServerStatus } from '@missionglass/shared';
 import { api, paths } from './api';
 import { useData } from './data';
+import {
+  TRACING_SETUPS,
+  tracingEnvironment,
+  type TracedFramework,
+  type TracingSetup,
+} from './tracing-setups';
 import { Ago, Code, DangerButton, Empty, ErrorText, Segments } from './ui';
 
 const KEY_PLACEHOLDER = '<your project key>';
+
+const WAYS = [
+  ['node', 'Node.js'],
+  ['python', 'Python'],
+  ['langgraph', 'LangGraph or LangChain'],
+  ['opentelemetry', 'Other frameworks (OpenTelemetry)'],
+  ['http', 'HTTP'],
+] as const;
 
 export function Connect() {
   const { project, freshKeys, keepKey, refresh, go } = useData();
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [language, setLanguage] = useState<'node' | 'python' | 'langgraph' | 'http'>('node');
+  const [way, setWay] = useState<(typeof WAYS)[number][0]>('node');
+  const [framework, setFramework] = useState<TracedFramework | 'other'>('openai-agents');
   useEffect(() => {
     api.get<ServerStatus>('/api/status').then(setStatus, (e: Error) => setError(e.message));
   }, []);
@@ -35,11 +50,21 @@ export function Connect() {
   const { editor } = window.missionglass;
   const key = freshKeys[project.id];
   const { endpoint } = status;
-  const environment = [
-    `MISSIONGLASS_ENDPOINT=${endpoint}`,
-    `MISSIONGLASS_PROJECT_ID=${project.id}`,
-    `MISSIONGLASS_API_KEY=${key ?? KEY_PLACEHOLDER}`,
-  ].join('\n');
+  const setup: TracingSetup | undefined =
+    framework === 'other' ? undefined : TRACING_SETUPS[framework];
+  const environment =
+    way === 'opentelemetry'
+      ? tracingEnvironment(
+          endpoint,
+          key ?? KEY_PLACEHOLDER,
+          setup,
+          project.settings.capture.messageContent,
+        )
+      : [
+          `MISSIONGLASS_ENDPOINT=${endpoint}`,
+          `MISSIONGLASS_PROJECT_ID=${project.id}`,
+          `MISSIONGLASS_API_KEY=${key ?? KEY_PLACEHOLDER}`,
+        ].join('\n');
 
   return (
     <div className="page narrow">
@@ -58,17 +83,23 @@ export function Connect() {
         </div>
       )}
       <ConnectionStatus project={project} />
-      <Segments
-        label="Language"
-        value={language}
-        onChange={setLanguage}
-        options={[
-          ['node', 'Node.js or TypeScript'],
-          ['python', 'Python'],
-          ['langgraph', 'LangGraph or LangChain'],
-          ['http', 'Any language over HTTP'],
-        ]}
-      />
+      <Segments label="Way to connect" value={way} onChange={setWay} options={WAYS} />
+      {way === 'opentelemetry' && (
+        <label className="field">
+          What your agents are built with
+          <select
+            value={framework}
+            onChange={(event) => setFramework(event.target.value as typeof framework)}
+          >
+            {Object.entries(TRACING_SETUPS).map(([id, { name }]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+            <option value="other">Something else</option>
+          </select>
+        </label>
+      )}
 
       <ol className="steps">
         <li>
@@ -99,10 +130,12 @@ export function Connect() {
             }}
           />
         </li>
-        {language === 'node' ? (
+        {way === 'node' ? (
           <NodeSteps project={project} />
-        ) : language === 'python' || language === 'langgraph' ? (
-          <PythonSteps project={project} langGraph={language === 'langgraph'} />
+        ) : way === 'python' || way === 'langgraph' ? (
+          <PythonSteps project={project} langGraph={way === 'langgraph'} />
+        ) : way === 'opentelemetry' ? (
+          <TracingSteps project={project} setup={setup} />
         ) : (
           <li>
             <h2>Send events</h2>
@@ -177,6 +210,45 @@ function PythonSteps({ project, langGraph }: { project: Project; langGraph: bool
         label="Python"
         text={langGraph ? langGraphSnippet(project) : pythonSnippet(project)}
       />
+    </>
+  );
+}
+
+function TracingSteps({ project, setup }: { project: Project; setup: TracingSetup | undefined }) {
+  const { messageContent } = project.settings.capture;
+  return (
+    <>
+      {setup ? (
+        <>
+          <li>
+            <h2>Install OpenTelemetry in your agent’s project</h2>
+            <Code label="Terminal" text={setup.install} />
+          </li>
+          <li>
+            <h2>Turn on tracing</h2>
+            <Code label={setup.language} text={setup.code(messageContent)} />
+          </li>
+        </>
+      ) : (
+        <li>
+          <h2>Send traces</h2>
+          <p>
+            Start your program with these settings. Missionglass takes traces of agents, model calls
+            and tools from any OpenTelemetry exporter that sends them over HTTP. It does not take
+            gRPC, metrics or logs.
+          </p>
+        </li>
+      )}
+      <li>
+        <h2>Run your agents</h2>
+        <p>
+          Each run becomes a mission. OpenTelemetry reports a step when it has ended, so a long step
+          appears late.{' '}
+          {messageContent
+            ? 'This project keeps message text.'
+            : 'This project keeps metadata only: texts that arrive are dropped and never stored. To read messages here, turn on message text in Settings first.'}
+        </p>
+      </li>
     </>
   );
 }

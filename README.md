@@ -95,6 +95,13 @@ Install them with `npm install missionglass` or `pip install missionglass`. The
 [Connect a Python agent](docs/user-guides/connect-python-agent.md), or send events
 [over HTTP](docs/architecture/event-protocol.md) from any other language.
 
+### Without changing your agents
+
+LangGraph and LangChain need [one call](packages/sdk-python/README.md#langgraph-and-langchain). OpenAI Agents SDK,
+CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents and the Vercel AI SDK can send
+OpenTelemetry traces, which Missionglass turns into missions:
+[Connect agents with OpenTelemetry](docs/user-guides/connect-opentelemetry.md).
+
 ## What it cannot do
 
 - See agents you have not connected, a provider's internals, or a model's hidden reasoning.
@@ -108,6 +115,8 @@ Install them with `npm install missionglass` or `pip install missionglass`. The
 - Alert rules look at the newest 1,000 events of a mission.
 - A stall is measured from the last event received. A program that exits without ending its mission looks
   the same as a stall.
+- OpenTelemetry reports a step when it has ended, so long steps appear late. Only traces over HTTP are taken: no
+  gRPC, metrics or logs.
 - Search inside a mission works on loaded events. There is no search across missions yet.
 
 ## Privacy

@@ -29,6 +29,7 @@
     "@missionglass/event-protocol": "workspace:*",
     "@missionglass/mission-model": "workspace:*",
     "@missionglass/monitoring-engine": "workspace:*",
+    "@missionglass/opentelemetry": "workspace:*",
     "@missionglass/server": "workspace:*",
     "@missionglass/shared": "workspace:*",
     "@missionglass/storage": "workspace:*",

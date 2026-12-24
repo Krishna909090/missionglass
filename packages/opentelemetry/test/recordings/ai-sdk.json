@@ -1,0 +1,397 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "unknown_service:node" } },
+          { "key": "telemetry.sdk.language", "value": { "stringValue": "nodejs" } },
+          { "key": "telemetry.sdk.name", "value": { "stringValue": "opentelemetry" } },
+          { "key": "telemetry.sdk.version", "value": { "stringValue": "2.12.2" } }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": { "name": "gen_ai" },
+          "spans": [
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "f11f2bf35edb0a97",
+              "parentSpanId": "eccf7afde446012e",
+              "name": "chat fake-model",
+              "kind": 3,
+              "startTimeUnixNano": "1798104074518000000",
+              "endTimeUnixNano": "1798104074519401792",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What should I pack for Pune?\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"ask_weather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"question\":{\"type\":\"string\"}},\"required\":[\"question\"],\"additionalProperties\":false}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.client.operation.duration",
+                  "value": { "doubleValue": 0.000495041999999998 }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                {
+                  "key": "gen_ai.response.id",
+                  "value": { "stringValue": "aitxt-DyaWcnVAqgDDW5FTC7dPiPNT" }
+                },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 20 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 5 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-ask_weather\",\"name\":\"ask_weather\",\"arguments\":{\"question\":\"How is Pune today?\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "5a0172c50381b8dc",
+              "parentSpanId": "0f49cb2d37fce5c1",
+              "name": "chat fake-model",
+              "kind": 3,
+              "startTimeUnixNano": "1798104074521000000",
+              "endTimeUnixNano": "1798104074521327875",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How is Pune today?\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"lookup\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.client.operation.duration",
+                  "value": { "doubleValue": 0.0000786250000000166 }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                {
+                  "key": "gen_ai.response.id",
+                  "value": { "stringValue": "aitxt-FbjKvkrrllShVLTHMj32gkrs" }
+                },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 20 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 5 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-lookup\",\"name\":\"lookup\",\"arguments\":{\"city\":\"Pune\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "538224a254a0afb0",
+              "parentSpanId": "0f49cb2d37fce5c1",
+              "name": "execute_tool lookup",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074521000000",
+              "endTimeUnixNano": "1798104074521092292",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "lookup" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "c-lookup" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": { "stringValue": "{\"city\":\"Pune\"}" }
+                },
+                {
+                  "key": "gen_ai.execute_tool.duration",
+                  "value": { "doubleValue": 0.000011374999999986812 }
+                },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "\"sunny\"" } }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "0f49cb2d37fce5c1",
+              "parentSpanId": "41adf0b1d8494949",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074521000000",
+              "endTimeUnixNano": "1798104074521948500",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "89bbd635ed28aa01",
+              "parentSpanId": "f72d4de064688d8f",
+              "name": "chat fake-model",
+              "kind": 3,
+              "startTimeUnixNano": "1798104074522000000",
+              "endTimeUnixNano": "1798104074522112542",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How is Pune today?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-lookup\",\"name\":\"lookup\",\"arguments\":{\"city\":\"Pune\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"c-lookup\",\"response\":\"sunny\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"lookup\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.client.operation.duration",
+                  "value": { "doubleValue": 0.00014720800000000622 }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                {
+                  "key": "gen_ai.response.id",
+                  "value": { "stringValue": "aitxt-SboFNfty1GJrWGZ9GwA3p4Kk" }
+                },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 20 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 5 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"Sunny, 24 degrees.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "f72d4de064688d8f",
+              "parentSpanId": "41adf0b1d8494949",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074522000000",
+              "endTimeUnixNano": "1798104074522296375",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "41adf0b1d8494949",
+              "parentSpanId": "1649381c956da5f4",
+              "name": "invoke_agent fake-model",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074521000000",
+              "endTimeUnixNano": "1798104074523033250",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.agent.name", "value": { "stringValue": "weather_specialist" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"How is Pune today?\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 40 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 10 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-lookup\",\"name\":\"lookup\",\"arguments\":{\"city\":\"Pune\"}},{\"type\":\"tool_call_response\",\"id\":\"c-lookup\",\"response\":\"sunny\"},{\"type\":\"text\",\"content\":\"Sunny, 24 degrees.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "1649381c956da5f4",
+              "parentSpanId": "eccf7afde446012e",
+              "name": "execute_tool ask_weather",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074520000000",
+              "endTimeUnixNano": "1798104074522470875",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "ask_weather" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "c-ask_weather" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": { "stringValue": "{\"question\":\"How is Pune today?\"}" }
+                },
+                {
+                  "key": "gen_ai.execute_tool.duration",
+                  "value": { "doubleValue": 0.002383250000000018 }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": { "stringValue": "\"Sunny, 24 degrees.\"" }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "eccf7afde446012e",
+              "parentSpanId": "95d2173228df1570",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074516000000",
+              "endTimeUnixNano": "1798104074520789917",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "ac5d96cad2e54de9",
+              "parentSpanId": "4310af5d8a7a5aee",
+              "name": "chat fake-model",
+              "kind": 3,
+              "startTimeUnixNano": "1798104074523000000",
+              "endTimeUnixNano": "1798104074523083041",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What should I pack for Pune?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-ask_weather\",\"name\":\"ask_weather\",\"arguments\":{\"question\":\"How is Pune today?\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"c-ask_weather\",\"response\":\"Sunny, 24 degrees.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"ask_weather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"question\":{\"type\":\"string\"}},\"required\":[\"question\"],\"additionalProperties\":false}}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.client.operation.duration",
+                  "value": { "doubleValue": 0.00006483399999999051 }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                {
+                  "key": "gen_ai.response.id",
+                  "value": { "stringValue": "aitxt-Qpt6hvHPwcHQmABiXlYvCxfe" }
+                },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 20 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 5 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"Take sunglasses.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "4310af5d8a7a5aee",
+              "parentSpanId": "95d2173228df1570",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074523000000",
+              "endTimeUnixNano": "1798104074523179875",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }
+              ],
+              "status": {},
+              "flags": 257
+            },
+            {
+              "traceId": "cb7096ecf43f482f0dcb4e659fdd4acc",
+              "spanId": "95d2173228df1570",
+              "name": "invoke_agent fake-model",
+              "kind": 1,
+              "startTimeUnixNano": "1798104074514000000",
+              "endTimeUnixNano": "1798104074522921166",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "mock" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "fake-model" } },
+                { "key": "gen_ai.agent.name", "value": { "stringValue": "travel_planner" } },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What should I pack for Pune?\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 40 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 10 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"c-ask_weather\",\"name\":\"ask_weather\",\"arguments\":{\"question\":\"How is Pune today?\"}},{\"type\":\"tool_call_response\",\"id\":\"c-ask_weather\",\"response\":\"Sunny, 24 degrees.\"},{\"type\":\"text\",\"content\":\"Take sunglasses.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

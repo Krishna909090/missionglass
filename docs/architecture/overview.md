@@ -13,6 +13,7 @@ flowchart LR
     backend --> db[(SQLite file)]
   end
   sdk -- events over HTTP on 127.0.0.1 --> backend
+  agents -- or OpenTelemetry traces --> backend
 ```
 
 The VS Code extension puts the same backend and window into the editor.
@@ -26,6 +27,9 @@ The VS Code extension puts the same backend and window into the editor.
 4. The event is written to SQLite. An event id that is already known is ignored, so retries are safe.
 5. Open windows receive it over the WebSocket.
 6. The rules run on the mission's recent events. New findings are stored as alerts and pushed as well.
+
+OpenTelemetry traces enter at step 2. The backend checks the key, keeps the steps of a run in memory and turns
+them into events, which then go through steps 3 to 6. [Decision 12](decisions/0012-opentelemetry.md) explains how.
 
 Nothing before step 3 is written to disk or logged.
 
@@ -48,6 +52,7 @@ puts it next to what `buildAgentHistory` reads from the events of that agent ove
 | Folder                       | What it does                                                            |
 | ---------------------------- | ----------------------------------------------------------------------- |
 | `packages/event-protocol`    | Types, limits, validation and redaction. `core.ts` has no dependencies. |
+| `packages/opentelemetry`     | Turns OpenTelemetry traces into events                                  |
 | `packages/mission-model`     | Turns events into agents, lines, stages, totals and agent histories     |
 | `packages/monitoring-engine` | The alert rules, as pure functions                                      |
 | `packages/storage`           | The `Repository` interface and its SQLite version                       |
@@ -65,7 +70,8 @@ puts it next to what `buildAgentHistory` reads from the events of that agent ove
 
 ## Limits
 
-- Requests are limited to 2 MiB, 100 events, and 1,200 per minute.
+- Requests are limited to 2 MiB, 100 events, and 1,200 per minute. Traces may have 20 MiB, also after they are
+  unpacked.
 - A live client that falls more than 4 MiB behind is disconnected. It reconnects and loads what it missed.
 - SQLite calls are synchronous. That suits one user on one computer and would not suit a team server, which
   is why storage sits behind an interface.

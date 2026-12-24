@@ -24,6 +24,10 @@ stored, which removes what the file carried besides the picture, such as the pla
 Content needs two switches: one in the SDK, one in the project. If the project's switch is off, content that
 an SDK sends anyway reaches the local server and is dropped before it is stored.
 
+OpenTelemetry traces have only the project's switch, unless your framework has one too. Texts in them stay in the
+memory of the local server for up to an hour after the last step of a run, because the steps of a run only make
+sense together. System prompts and reasoning are left out as soon as a trace arrives.
+
 ## Redaction
 
 Common API keys, tokens, passwords, private keys, credentials in URLs and card numbers are replaced before

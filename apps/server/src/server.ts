@@ -20,7 +20,8 @@ import { SqliteRepository } from '@missionglass/storage';
 import { Core } from './core';
 import { Demo } from './demo';
 import { HttpError, parse } from './http';
-import { bearer, hashKey, newProjectKey, secretsMatch } from './keys';
+import { bearer, hashKey, newProjectKey, projectKey, secretsMatch } from './keys';
+import { Tracing } from './tracing';
 import { registerWorkforce } from './workforce';
 
 export interface ServerOptions {
@@ -44,6 +45,7 @@ export interface RunningServer {
   port: number;
   endpoint: string;
   core: Core;
+  tracing: Tracing;
   /** How many live connections are open. */
   viewers(): number;
   close(): Promise<void>;
@@ -74,6 +76,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const repo = new SqliteRepository(options.databasePath);
   const core = new Core(repo);
   const demo = new Demo(core, options.demoSpeed ?? 1);
+  const tracing = new Tracing(core);
   const startedAt = new Date().toISOString();
   let endpoint = '';
   let allowedHosts: string[] = [];
@@ -117,7 +120,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   // --- Ingestion: authenticated by project key -------------------------------------------------
 
   const keyProject = (request: FastifyRequest): Project => {
-    const secret = bearer(request.headers.authorization);
+    const secret = projectKey(request.headers);
     const project = secret ? repo.findProjectByKeyHash(hashKey(secret)) : null;
     if (!project) throw new HttpError(401, 'Missing or unknown project key');
     return project;
@@ -150,6 +153,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       const nothingUsable = result.accepted + result.duplicates === 0;
       return reply.code(nothingUsable ? 422 : 202).send(result);
     });
+    await ingestion.register((traces) => tracing.routes(traces, keyProject));
   });
 
   // --- UI API: authenticated by the admin token -------------------------------------------------
@@ -400,6 +404,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   if (options.timers !== false) {
     core.purge();
     timers.push(setInterval(() => core.runTimeChecks(), 5000));
+    timers.push(setInterval(() => tracing.read(), 250));
     timers.push(setInterval(() => core.purge(), 3_600_000));
     if (options.followOtherWriters) timers.push(setInterval(() => core.followOthers(), 1000));
   }
@@ -408,6 +413,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
     port,
     endpoint,
     core,
+    tracing,
     viewers: () => live.size,
     async close() {
       timers.forEach(clearInterval);

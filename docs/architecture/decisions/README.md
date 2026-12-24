@@ -13,3 +13,4 @@ Each record says what was decided, why, and what it costs.
 9. [An animated network that only shows what was recorded](0009-animated-network.md)
 10. [Identities describe agents and enforce nothing](0010-agent-identities.md)
 11. [A VS Code extension with the same server and screens](0011-vscode-extension.md)
+12. [OpenTelemetry traces become missions](0012-opentelemetry.md)

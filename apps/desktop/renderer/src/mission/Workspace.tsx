@@ -134,6 +134,9 @@ export function Workspace({ missionId }: { missionId: string }) {
     view.status === 'running' &&
     silentFor >= project!.settings.monitor.stallSeconds * 1000;
 
+  const goal = view.goal ?? summary?.goal ?? null;
+  const title = summary ? missionTitle(summary) : missionId;
+
   return (
     <div className="workspace">
       <header>
@@ -141,10 +144,10 @@ export function Workspace({ missionId }: { missionId: string }) {
           <button type="button" className="link" onClick={() => go({ page: 'missions' })}>
             Missions
           </button>
-          <h1>{summary ? missionTitle(summary) : missionId}</h1>
-          <p className="goal">
-            {view.goal ?? summary?.goal ?? 'This mission has not reported a goal.'}
-          </p>
+          <h1>{title}</h1>
+          {goal !== title && (
+            <p className="goal">{goal ?? 'This mission has not reported a goal.'}</p>
+          )}
         </div>
         <div className="figures">
           {teams.length > 0 && summary && (
@@ -204,7 +207,7 @@ export function Workspace({ missionId }: { missionId: string }) {
             view={view}
             everyone={everyone}
             alerts={missionAlerts}
-            goal={view.goal ?? summary?.goal ?? null}
+            goal={goal}
             mode={!replaying ? 'live' : playing ? 'playing' : 'still'}
             now={now}
             pace={playing ? speed : 1}

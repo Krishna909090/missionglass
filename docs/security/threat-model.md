@@ -1,6 +1,6 @@
 # Threat model
 
-This covers the desktop app and the VS Code extension at version 0.2.0. It was written by the developers and has not been reviewed
+This covers the desktop app and the VS Code extension at version 0.3.0. It was written by the developers and has not been reviewed
 independently.
 
 ## What needs protection
@@ -17,6 +17,7 @@ Conversations and tool data in the database, project keys, and the truth of what
 | A project key leaks                                | It can only add events to one project. It cannot read. It can be replaced, and only its hash is stored |
 | An agent sends harmful text                        | React escapes it, the content security policy blocks scripts, and the window has no Node.js access     |
 | An agent sends huge or malformed data              | Strict validation, size limits, a rate limit, and redaction patterns tested against slow input         |
+| Huge, packed or damaged OpenTelemetry traces       | The key is checked before the body is read. Size, nesting, steps and memory are limited                |
 | An agent forges alerts or another project's events | Alert events are refused, and events must match the key's project                                      |
 | Secrets end up in the database                     | Content is off by default and secrets are replaced, both in the SDK and before storage                 |
 | The window is taken over                           | Sandbox, context isolation, four desktop functions with a checked sender, no navigation, no internet   |

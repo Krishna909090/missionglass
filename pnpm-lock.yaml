@@ -20,6 +20,9 @@ importers:
       '@missionglass/monitoring-engine':
         specifier: workspace:*
         version: link:packages/monitoring-engine
+      '@missionglass/opentelemetry':
+        specifier: workspace:*
+        version: link:packages/opentelemetry
       '@missionglass/server':
         specifier: workspace:*
         version: link:apps/server
@@ -126,6 +129,9 @@ importers:
       '@missionglass/monitoring-engine':
         specifier: workspace:*
         version: link:../../packages/monitoring-engine
+      '@missionglass/opentelemetry':
+        specifier: workspace:*
+        version: link:../../packages/opentelemetry
       '@missionglass/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -198,6 +204,12 @@ importers:
       '@missionglass/shared':
         specifier: workspace:*
         version: link:../shared
+
+  packages/opentelemetry:
+    dependencies:
+      '@missionglass/event-protocol':
+        specifier: workspace:*
+        version: link:../event-protocol
 
   packages/sdk-node:
     devDependencies:

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { expect, test } from './launch';
 
@@ -326,6 +327,41 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await page.getByRole('button', { name: 'Delete project' }).click();
   await page.locator('dialog').getByRole('button', { name: 'Delete project' }).click();
   await expect(page.getByRole('heading', { name: 'Welcome to Missionglass' })).toBeVisible();
+});
+
+test('agents of other frameworks connect with OpenTelemetry', async ({ desktop }, info) => {
+  const { page } = desktop;
+  await page.getByRole('button', { name: 'Connect existing agents' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Travel agents');
+  await page.getByText('Metadata and message text').click();
+  await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Other frameworks (OpenTelemetry)' }).click();
+  const framework = page.getByLabel('What your agents are built with');
+  await framework.selectOption('Google ADK');
+  await expect(page.locator('.code pre').first()).toContainText('CAPTURE_MESSAGE_CONTENT');
+  await framework.selectOption('Pydantic AI');
+  await expect(page.getByText('Agent.instrument_all()')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('1-connect.png'), fullPage: true });
+
+  const environment = await page.locator('.code pre').first().innerText();
+  const setting = (name: string) => new RegExp(`^${name}=(.+)$`, 'm').exec(environment)![1]!;
+  const [header, key] = setting('OTEL_EXPORTER_OTLP_TRACES_HEADERS').split('=');
+  const response = await fetch(setting('OTEL_EXPORTER_OTLP_TRACES_ENDPOINT'), {
+    method: 'POST',
+    headers: { [header!]: key!, 'Content-Type': 'application/x-protobuf' },
+    body: readFileSync('packages/opentelemetry/test/recordings/pydantic-ai.bin'),
+  });
+  expect(response.status).toBe(200);
+  await expect(page.locator('.connection')).toContainText('just now');
+
+  await page.getByRole('button', { name: 'Missions' }).click();
+  await page.getByRole('button', { name: 'What should I pack for Pune?' }).click();
+  await expect(page.locator('.agent-node')).toHaveCount(3);
+  await expect(page.locator('.workspace > header .badge')).toHaveText('Completed');
+  await page.screenshot({ path: info.outputPath('2-mission.png') });
+  await page.getByRole('button', { name: 'Conversation', exact: true }).click();
+  await expect(page.getByText('How is Pune today?')).toBeVisible();
+  await expect(page.getByText('Sunny, 24 degrees.')).toBeVisible();
 });
 
 test('the window is sandboxed and cannot reach the internet', async ({ desktop }) => {
