@@ -168,8 +168,8 @@ describe('helpers', () => {
       got('Agent', '2', { agentId: 'second' }),
     ]);
     expect(story(events).slice(2)).toEqual([
-      'Claude Code → Explore 2: Find A',
       'Claude Code → Explore: Find B',
+      'Claude Code → Explore 2: Find A',
     ]);
     // The message is dated when the helper began, not when that became certain.
     const [asked] = ofType(events, 'agent.message.sent').slice(1);
@@ -213,6 +213,55 @@ describe('helpers', () => {
     const later = translate([ask(notice('b1'), { prompt_id: 'p2' }), stop('It ended.')]);
     expect(story(later)[0]).toBe('# Background work in tea-shop');
     expect(JSON.stringify(later)).not.toContain('task-notification');
+  });
+});
+
+describe('what Claude Code writes before a step', () => {
+  const write = (message_id: string, delta: string, index = 0, final = true) =>
+    step('MessageDisplay', { message_id, delta, index, final });
+  const told = (...steps: More[]) => story(translate([ask('Hi'), ...steps])).slice(2);
+  const look = [use('Read', '1', { file_path: 'a' }), step('PostToolBatch', { tool_calls: [] })];
+
+  it('is a note, whatever order its pieces come in', () => {
+    const pieces = [
+      write('m', 'three', 2),
+      write('m', 'one\n', 0, false),
+      write('m', 'two\n', 1, false),
+    ];
+    const expected = ['Claude Code notes: one\ntwo\nthree', 'Claude Code uses Read: a'];
+    expect(told(...pieces, ...look)).toEqual(expected);
+    // Also when the step has begun, or is over.
+    expect(told(look[0]!, ...pieces)).toEqual(expected);
+    expect(told(pieces[0]!, look[0]!, pieces[1]!, look[1]!, pieces[2]!)).toEqual(expected);
+  });
+
+  it('is shown once if it is the answer', () => {
+    const answer = 'Done.\n\nAll is well.';
+    const end = ['Claude Code → User: ' + answer, 'mission.completed'];
+    const first = write('m', 'Done.\n\n', 0, false);
+    const last = write('m', 'All is well.', 1);
+    expect(told(first, last, stop(answer))).toEqual(end);
+    expect(told(first, stop(answer), last)).toEqual(end);
+    expect(told(last, stop(answer), first)).toEqual(end);
+    expect(told(stop(answer), first, last)).toEqual(end);
+  });
+
+  it('is not lost when no step follows', () => {
+    const half = write('m', 'I look at the tea first', 0, false);
+    expect(told(half, step('Interrupt'))[0]).toBe('Claude Code notes: I look at the tea first');
+    expect(told(half, step('StopFailure'))[0]).toBe('Claude Code notes: I look at the tea first');
+    expect(told(...look, write('m', 'Late'), write('n', 'Done.'), stop('Done.')).slice(1)).toEqual([
+      'Claude Code notes: Late',
+      'Claude Code → User: Done.',
+      'mission.completed',
+    ]);
+  });
+
+  it('is dropped if the project keeps no messages', () => {
+    const steps = [ask('Hi'), write('m', 'secret'), ...look];
+    const events = translate(steps, { messageContent: false, toolOutputs: false });
+    expect(events).toHaveLength(translate([ask('Hi'), ...look]).length);
+    expect(JSON.stringify(events)).not.toContain('secret');
   });
 });
 

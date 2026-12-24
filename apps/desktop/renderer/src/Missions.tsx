@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MissionSummary } from '@missionglass/shared';
+import { ClaudeCodeWaits } from './ClaudeCode';
 import { useData, useNow } from './data';
 import { formatCount, formatDuration, formatFull, missionTitle } from './format';
 import { Empty, Segments, StateBadge } from './ui';
@@ -7,7 +8,7 @@ import { Empty, Segments, StateBadge } from './ui';
 const RANGES = { all: Infinity, hour: 3_600_000, day: 86_400_000, week: 604_800_000 };
 
 export function Missions() {
-  const { missions } = useData();
+  const { missions, claudeCodeHere } = useData();
   const now = useNow(60_000);
   const [text, setText] = useState('');
   const [status, setStatus] = useState<'all' | MissionSummary['status']>('all');
@@ -54,7 +55,9 @@ export function Missions() {
           <option value="week">Last 7 days</option>
         </select>
       </div>
-      {shown?.length === 0 ? (
+      {missions?.length === 0 && claudeCodeHere ? (
+        <ClaudeCodeWaits />
+      ) : shown?.length === 0 ? (
         <Empty title={missions?.length ? 'No mission matches' : 'No missions yet'}>
           <p>
             {missions?.length

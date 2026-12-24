@@ -67,6 +67,17 @@ interface Request extends Call {
   helper: string | null;
 }
 
+/** Something Claude Code writes. It comes in pieces, which can arrive in any order. */
+interface Writing {
+  id: string;
+  pieces: string[];
+  /** How many pieces there are, once that is known. */
+  length: number | null;
+  since: number;
+  /** When the first call that belongs to it began, if there is one. */
+  before: number | null;
+}
+
 /** Everything that follows from one message of the person. It is shown as one mission. */
 interface Task {
   projectId: string;
@@ -82,6 +93,12 @@ interface Task {
   running: Set<string>;
   /** When to stop waiting for the last reports, if only those are missing. */
   settleAt: number | null;
+  /** What was written last, until it is clear whether it is the answer or a note before the next step. */
+  writing: Writing | null;
+  /** The id of the text that was dealt with last. What is left of it can come late. */
+  written: string;
+  /** When the first call began since Claude Code last had to think. */
+  calledAt: number | null;
   /** How often a file was changed. Running the same tests again after that is not a loop. */
   changes: number;
   touched: number;
@@ -183,6 +200,9 @@ export class ClaudeCode {
       requests: new Map(),
       running: new Set(),
       settleAt: null,
+      writing: null,
+      written: '',
+      calledAt: null,
       changes: 0,
       touched: report.now,
     };
@@ -223,12 +243,20 @@ export class ClaudeCode {
       case 'UserPromptSubmit':
         task.state = 'running';
         task.settleAt = null;
+        task.calledAt = null;
         return state('thinking');
+      case 'MessageDisplay':
+        return this.wrote(task, hook, keeps, report);
       case 'PreToolUse':
         // Another program can make Claude Code go on after its answer.
         if (!hook.helper) {
           task.state = 'running';
           task.settleAt = null;
+          task.calledAt ??= report.now;
+          if (task.writing) {
+            task.writing.before ??= task.calledAt;
+            if (isWhole(task.writing)) this.note(task, report);
+          }
         }
         return this.called(task, hook, agent, report);
       case 'PermissionRequest':
@@ -252,12 +280,14 @@ export class ClaudeCode {
             code: 'not_run',
             message: reason(text(call.tool_response), keeps) || 'It was not run.',
           });
+        if (!hook.helper) task.calledAt = null;
         return state('thinking');
       case 'SubagentStop':
         return this.helperDone(task, hook, report);
       case 'Stop':
         return this.answered(task, hook, report);
       case 'StopFailure':
+        this.note(task, report);
         state('idle');
         task.state = 'ended';
         return report.add(task, 'mission.failed', null, {
@@ -271,6 +301,42 @@ export class ClaudeCode {
       case 'Interrupt':
         return this.end(task, report, true);
     }
+  }
+
+  /**
+   * Collects what Claude Code writes. Before a step it often says what it is about to do and why. In a
+   * terminal, that can arrive after the step has begun. Helpers do not report what they write.
+   */
+  private wrote(task: Task, hook: Hook, keeps: Keeps, report: Report) {
+    const { message_id, index, final, delta } = hook.all;
+    const id = text(message_id);
+    if (hook.helper || !keeps.messageContent || !id || typeof index !== 'number') return;
+    if (task.state !== 'running' || id === task.written) return;
+    if (task.writing && task.writing.id !== id) this.note(task, report);
+    const writing = (task.writing ??= {
+      id,
+      pieces: [],
+      length: null,
+      since: report.now,
+      before: task.calledAt,
+    });
+    writing.pieces[index] = text(delta);
+    if (final === true) writing.length = index + 1;
+    if (isWhole(writing) && writing.before !== null) this.note(task, report);
+  }
+
+  /** Shows what was written before a step, and in front of it. */
+  private note(task: Task, report: Report) {
+    const { writing } = task;
+    if (!writing) return;
+    task.writing = null;
+    task.written = writing.id;
+    const words = writing.pieces.join('').trim();
+    if (!words) return;
+    report.add(task, 'agent.status.changed', CLAUDE, {
+      at: Math.min(writing.since, (writing.before ?? Infinity) - 1),
+      payload: { status: 'thinking', ...worded(words) },
+    });
   }
 
   private called(task: Task, hook: Hook, agent: string, report: Report) {
@@ -395,6 +461,12 @@ export class ClaudeCode {
 
   private answered(task: Task, hook: Hook, report: Report) {
     const answer = text(hook.all.last_assistant_message);
+    // The answer was also written piece by piece, and is only shown once. A piece can still be missing.
+    const { writing } = task;
+    if (writing?.pieces.every((piece) => bare(answer).includes(bare(piece)))) {
+      task.writing = null;
+      task.written = writing.id;
+    } else this.note(task, report);
     if (answer) report.say(task, CLAUDE, USER_ID, answer);
     const running = helpersStillRunning(hook.all.background_tasks);
     task.running = new Set(running.filter((id) => task.helpers.get(id)?.state === 'working'));
@@ -412,6 +484,7 @@ export class ClaudeCode {
 
   private end(task: Task, report: Report, stopped = false) {
     if (task.state === 'ended') return;
+    this.note(task, report);
     const wasRunning = task.state === 'running';
     task.state = 'ended';
     task.settleAt = null;
@@ -459,17 +532,21 @@ class Report {
   }
 
   say(task: Task, from: string, receiver: string, words: string, at?: number) {
-    const cut = words.length > LIMITS.messageLength;
     this.add(task, 'agent.message.sent', from, {
       receiver,
       ...(at !== undefined && { at }),
-      payload: {
-        ...(words && { message: words.slice(0, LIMITS.messageLength) }),
-        ...(cut && { truncated: ['message'] }),
-      },
+      payload: worded(words),
     });
   }
 }
+
+const worded = (words: string): EventPayload => ({
+  ...(words && { message: words.slice(0, LIMITS.messageLength) }),
+  ...(words.length > LIMITS.messageLength && { truncated: ['message'] }),
+});
+const bare = (words: string) => words.replace(/\s+/g, '');
+const isWhole = ({ pieces, length }: Writing) =>
+  length !== null && Object.keys(pieces).length === length;
 
 /** Only the first line, if the project does not keep what tools return: the rest can be output. */
 function reason(error: string, keeps: Keeps): string {

@@ -193,12 +193,18 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   const claude = claudeCode(editor);
   claude.begin('Fix the price of the tea');
   await expect(tab.locator('.workspace h1')).toHaveText('Fix the price of the tea');
+  const why = 'I run the tests first, to see what is wrong.';
+  claude.step('MessageDisplay', { message_id: 'm1', index: 0, final: true, delta: why });
   claude.step('PreToolUse', {
     tool_name: 'Bash',
     tool_use_id: 't1',
     tool_input: { command: 'npm test' },
   });
+  await expect(tab.locator('.now')).toHaveText(`Claude Code: ${why}`);
+  await tab.getByRole('button', { name: 'Conversation' }).click();
+  await expect(tab.locator('.messages')).toContainText('Note while working');
   await tab.getByRole('button', { name: 'Timeline' }).click();
+  await expect(tab.locator('.timeline li', { hasText: why })).toContainText('wrote a note');
   await expect(tab.locator('main')).toContainText('npm test');
   await page.screenshot({ path: info.outputPath('live.png') });
 
@@ -237,6 +243,66 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   await dialog.getByRole('button', { name: 'Disconnect' }).click();
   await expect.poll(() => readFileSync(join(work, SETTINGS), 'utf8')).toBe(own);
   await expect(item).toHaveCount(0);
+});
+
+test('Claude Code keeps its project, also with a new key or a new connection', async ({
+  editor,
+}, info) => {
+  const { page, tab, work } = editor;
+  const dialog = page.locator('.monaco-dialog-box');
+  const settings = () => readFileSync(join(work, SETTINGS), 'utf8');
+  await editor.command('Missionglass: Connect Claude Code');
+  await expect(dialog).toContainText('Create a project');
+  await dialog.getByRole('button', { name: 'Show Files and Commands' }).click();
+
+  // Nothing is missing, so nothing asks for an agent to be created.
+  const waits = tab.getByRole('heading', { name: 'Claude Code is connected' });
+  await expect(waits).toBeVisible();
+  await tab.getByRole('button', { name: 'Connect agents' }).click();
+  await expect(waits).toBeVisible();
+  await expect(tab.getByRole('button', { name: 'Make a new key' })).toHaveCount(0);
+
+  await tab.getByRole('button', { name: 'Python', exact: true }).click();
+  const before = settings();
+  await tab.getByRole('button', { name: 'Make a new key' }).click();
+  await tab.locator('dialog').getByRole('button', { name: 'Make a new key' }).click();
+  await expect.poll(settings).not.toBe(before);
+
+  await tab.getByRole('button', { name: 'Agents', exact: true }).click();
+  await expect(waits).toBeVisible();
+  await expect(tab.getByRole('button', { name: 'Create agent' })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('waits.png') });
+  claudeCode(editor).begin('Count the tea');
+  await expect(tab.locator('.workspace h1')).toHaveText('Count the tea');
+
+  const item = page.locator('.statusbar').getByRole('button', { name: 'Claude Code' });
+  await item.click();
+  await dialog.getByRole('button', { name: 'Disconnect' }).click();
+  await expect.poll(settings).not.toContain('UserPromptSubmit');
+  await editor.command('Missionglass: Connect Claude Code');
+  await expect(dialog).toContainText('Go on with the project “work (Claude Code)”');
+  await dialog.getByRole('button', { name: 'Show Files and Commands' }).click();
+  await expect.poll(settings).toContain('UserPromptSubmit');
+  claudeCode(editor).begin('Count it again');
+  await expect(tab.locator('.workspace h1')).toHaveText('Count it again');
+  await expect(tab.locator('aside select option')).toHaveCount(1);
+});
+
+test('the tab starts with the project of the open folder', async ({ editor }) => {
+  const { page, tab } = editor;
+  await editor.command('Missionglass: Open');
+  await connect(editor);
+  await editor.command('Missionglass: Connect Claude Code');
+  const dialog = page.locator('.monaco-dialog-box');
+  await dialog.getByRole('button', { name: 'Names and Times Only' }).click();
+  const chosen = tab.locator('aside select option:checked');
+  await expect(chosen).toHaveText('work (Claude Code)');
+  await editor.command('View: Close Editor');
+  await expect(page.locator('.tab', { hasText: 'Missionglass' })).toHaveCount(0);
+
+  await editor.command('Missionglass: Open');
+  await expect(tab.getByRole('heading', { name: 'Claude Code is connected' })).toBeVisible();
+  await expect(chosen).toHaveText('work (Claude Code)');
 });
 
 test('it notices when Claude Code works in the open folder', async ({ editor }, info) => {

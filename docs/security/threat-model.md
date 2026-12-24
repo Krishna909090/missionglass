@@ -1,6 +1,6 @@
 # Threat model
 
-This covers the desktop app and the VS Code extension at version 0.4.0. It was written by the developers and has not been reviewed
+This covers the desktop app and the VS Code extension at version 0.4.1. It was written by the developers and has not been reviewed
 independently.
 
 ## What needs protection

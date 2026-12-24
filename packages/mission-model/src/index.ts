@@ -124,6 +124,10 @@ export function messageDirection(event: MissionglassEvent): { from: string; to: 
   return null;
 }
 
+/** What an agent says about its next step while it works. It is not sent to anyone, and is no answer. */
+export const isNote = (event: MissionglassEvent) =>
+  event.eventType === 'agent.status.changed' && event.payload?.message !== undefined;
+
 /** Registering, finishing and receiving are not work on the mission. */
 const isWork = (event: MissionglassEvent) =>
   event.eventType !== 'agent.registered' &&

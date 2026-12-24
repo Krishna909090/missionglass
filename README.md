@@ -122,7 +122,8 @@ files, helpers and problems. See [Watch Claude Code work](docs/user-guides/conne
   the same as a stall.
 - OpenTelemetry reports a step when it has ended, so long steps appear late. Only traces over HTTP are taken: no
   gRPC, metrics or logs.
-- Of Claude Code you see the steps and the answers, not what it writes in between or how many tokens it uses.
+- Of Claude Code you see the steps, what it says about them, and the answers. Its hidden thinking and token counts are not
+  shown.
 - Search inside a mission works on loaded events. There is no search across missions yet.
 
 ## Privacy

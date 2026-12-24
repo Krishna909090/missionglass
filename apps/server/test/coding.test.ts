@@ -1,15 +1,20 @@
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { createServer, type AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
+import { claudeCodeSettings } from '@missionglass/claude-code/settings';
 import type { StoredEvent } from '@missionglass/event-protocol';
 import type { MissionSummary } from '@missionglass/shared';
 import { harness } from './helpers';
 
-const steps = readFileSync(
-  new URL('../../../packages/claude-code/test/recordings/fix-a-bug.jsonl', import.meta.url),
-  'utf8',
-)
-  .trim()
-  .split('\n');
+const recording = (name: string) =>
+  readFileSync(
+    new URL(`../../../packages/claude-code/test/recordings/${name}.jsonl`, import.meta.url),
+    'utf8',
+  )
+    .trim()
+    .split('\n');
+const steps = recording('fix-a-bug');
 
 type Harness = Awaited<ReturnType<typeof harness>>;
 let app: Harness;
@@ -46,6 +51,53 @@ describe('POST /v1/claude-code', () => {
     const outputs = (await events(id)).map((event) => event.payload?.toolOutput).join();
     expect(outputs).toContain('+  return sum >= 2000');
   });
+
+  it('shows what Claude Code notes after a failed test, and does not take it for an answer', async () => {
+    app = await harness();
+    const { id, key } = await app.project(capture(true));
+    for (const step of recording('notes-in-the-editor')) await post(key, step);
+    const [last, first] = await missions(id);
+    expect([last, first]).toMatchObject([{ openAlertCount: 0 }, { openAlertCount: 0 }]);
+    const notes = (await events(id)).filter(
+      (event) => event.eventType === 'agent.status.changed' && event.payload?.message,
+    );
+    expect(notes).toHaveLength(4);
+    expect(notes[1]!.payload!.message).toContain('expects 1800 but gets 1600');
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'gets notes from the command, which does not wait for a server that hangs',
+    async () => {
+      app = await harness();
+      const { id, key } = await app.project(capture(true));
+      const run = (endpoint: string, body: string) =>
+        new Promise<string>((resolve) => {
+          const all = JSON.parse(claudeCodeSettings(endpoint, key)) as {
+            hooks: Record<string, [{ hooks: [{ command: string }] }]>;
+          };
+          const shell = spawn('/bin/sh', ['-c', all.hooks.MessageDisplay![0].hooks[0].command]);
+          let printed = '';
+          shell.stdout.on('data', (data) => (printed += data));
+          shell.on('close', (code) => resolve(`${code}${printed}`));
+          shell.stdin.end(body);
+        });
+      const [ask, note, use] = recording('notes-in-the-editor');
+      await post(key, ask!);
+      const special = JSON.stringify({ ...JSON.parse(note!), delta: "It's 100% `$HOME` \\n" });
+      expect(await run(app.server.endpoint, special)).toBe('0');
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await post(key, use!);
+      const texts = (await events(id)).map((event) => event.payload?.message);
+      expect(texts).toContain("It's 100% `$HOME` \\n");
+
+      const hangs = createServer(() => {}).listen(0, '127.0.0.1');
+      await new Promise((resolve) => hangs.once('listening', resolve));
+      const start = Date.now();
+      await run(`http://127.0.0.1:${(hangs.address() as AddressInfo).port}`, note!);
+      expect(Date.now() - start).toBeLessThan(1000);
+      hangs.unref();
+    },
+  );
 
   it('stores no texts unless the project keeps them', async () => {
     app = await harness();

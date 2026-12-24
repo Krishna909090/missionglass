@@ -2,7 +2,7 @@
   "name": "missionglass-vscode",
   "displayName": "Missionglass: AI Agent Debugger",
   "description": "See what your AI agents say to each other, which tools they use, and where they go wrong. Watch Claude Code and its subagents live. For LangGraph, CrewAI, OpenAI Agents, OpenTelemetry, Python and Node.js. Runs on your computer, without an account.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "Krishna909090",
   "license": "Apache-2.0",
   "private": true,

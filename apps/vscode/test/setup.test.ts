@@ -25,8 +25,8 @@ import {
   claudeProject,
   connectClaudeCode,
   disconnectClaudeCode,
-  followServer,
-  newClaudeProject,
+  readyClaudeProject,
+  refreshConnection,
 } from '../src/claude-code';
 import { EXAMPLES } from '../src/examples';
 import {
@@ -285,7 +285,10 @@ describe('with a local server', () => {
 
   test('Claude Code: the folder finds its project again, also at a new address', async () => {
     expect(await claudeProject(folder, host)).toBeNull();
-    const { project, key } = await newClaudeProject({ name: 'Shop', keepText: true }, host);
+    const { project, key } = await readyClaudeProject(
+      { name: 'Shop', keepText: true, earlier: null },
+      host,
+    );
     const { settings } = (await get<Project[]>('/api/projects')).find((p) => p.id === project.id)!;
     expect(settings.capture).toMatchObject({ toolInputs: true, toolOutputs: true });
     expect(settings.monitor.stallSeconds).toBe(900);
@@ -295,17 +298,29 @@ describe('with a local server', () => {
     expect((await claudeProject(folder, host))!.project.id).toBe(project.id);
     if (!windows) expect(statSync(join(folder, SETTINGS_FILE)).mode & 0o777).toBe(0o600);
     const before = text(SETTINGS_FILE);
-    expect(await followServer(folder, host)).toBe(false);
+    expect(await refreshConnection(folder, host)).toBe(false);
+
+    // An earlier version has added fewer commands.
+    const { hooks } = JSON.parse(before) as { hooks: Record<string, unknown> };
+    delete hooks.MessageDisplay;
+    put(SETTINGS_FILE, JSON.stringify({ permissions: { allow: ['Read'] }, hooks }));
+    expect(await refreshConnection(folder, host)).toBe(true);
+    expect(JSON.parse(text(SETTINGS_FILE))).toEqual({
+      permissions: { allow: ['Read'] },
+      ...(JSON.parse(before) as object),
+    });
+    expect(await refreshConnection(folder, host)).toBe(false);
+    put(SETTINGS_FILE, before);
 
     // Nobody listens at the old address any more.
     await connectClaudeCode(folder, { endpoint: 'http://127.0.0.1:1', key });
-    expect(await followServer(folder, host)).toBe(true);
+    expect(await refreshConnection(folder, host)).toBe(true);
     expect(text(SETTINGS_FILE)).toContain(`${endpoint}/v1/claude-code`);
     expect(JSON.parse(text(SETTINGS_FILE))).toEqual(JSON.parse(before));
 
     // Someone still does, for example the desktop app. Then it stays.
     const other = { ...host, endpoint: 'http://127.0.0.1:2' };
-    expect(await followServer(folder, other)).toBe(false);
+    expect(await refreshConnection(folder, other)).toBe(false);
 
     await disconnectClaudeCode(folder);
     expect(await claudeProject(folder, host)).toBeNull();
@@ -313,13 +328,21 @@ describe('with a local server', () => {
   });
 
   test('Claude Code: names and times only', async () => {
-    const { project } = await newClaudeProject({ name: 'Shop', keepText: false }, host);
-    const { settings } = (await get<Project[]>('/api/projects')).find((p) => p.id === project.id)!;
-    expect(settings.capture).toMatchObject({
-      messageContent: false,
-      toolInputs: false,
-      toolOutputs: false,
-    });
+    const none = { messageContent: false, toolInputs: false, toolOutputs: false };
+    const now = async (id: string) =>
+      (await get<Project[]>('/api/projects')).filter((project) => project.id === id);
+    const connect = (keepText: boolean, earlier: Project | null) =>
+      readyClaudeProject({ name: 'Shop', keepText, earlier }, host);
+    const { project, key } = await connect(true, null);
+
+    // The same project again, with a new key and what was chosen now.
+    const again = await connect(false, project);
+    expect(again.project.id).toBe(project.id);
+    expect(again.key).not.toBe(key);
+    const [only, ...others] = await now(project.id);
+    expect(others).toEqual([]);
+    expect(only!.settings.capture).toMatchObject(none);
+    expect(again.key.startsWith(only!.keyPrefix!)).toBe(true);
   });
 
   test('Node.js: the example becomes the first mission', async () => {

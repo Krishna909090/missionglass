@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
-import { messageDirection, type AgentView } from '@missionglass/mission-model';
+import { isNote, messageDirection, type AgentView } from '@missionglass/mission-model';
 import type { Alert } from '@missionglass/shared';
 import { describeEvent, eventKind, formatDuration, isError } from '../format';
 import { isSelected, type Selectable } from './selection';
@@ -129,6 +129,8 @@ export function Lanes(props: Props) {
                   <circle cx={at} cy={target} r={3} className="receiver" />
                 </>
               );
+            } else if (isNote(event)) {
+              mark = <circle cx={at} cy={lane} r={3.5} />;
             } else if (event.eventType === 'agent.tool.completed') {
               const from = call ? x(call.occurredAt) : at;
               mark = (

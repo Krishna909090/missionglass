@@ -1,10 +1,11 @@
+import { ClaudeCodeWaits } from './ClaudeCode';
 import { useData } from './data';
 import { formatCount, formatDuration, median, missionTitle, plural } from './format';
 import { MissionTable } from './Missions';
 import { Ago, Empty, SeverityMark, StateBadge } from './ui';
 
 export function Overview() {
-  const { project, missions, alerts, go } = useData();
+  const { project, claudeCodeHere, missions, alerts, go } = useData();
   if (!project) return null;
   const running = missions?.filter((m) => m.status === 'running') ?? [];
   const failed = missions?.filter((m) => m.status === 'failed') ?? [];
@@ -27,7 +28,9 @@ export function Overview() {
         </p>
       </header>
 
-      {missions?.length === 0 ? (
+      {missions?.length === 0 && claudeCodeHere ? (
+        <ClaudeCodeWaits />
+      ) : missions?.length === 0 ? (
         <Empty title="No missions yet">
           <p>A mission appears here as soon as a connected agent sends its first event.</p>
           <button type="button" className="primary" onClick={() => go({ page: 'connect' })}>

@@ -1,8 +1,8 @@
 # Watch Claude Code work
 
 Missionglass can show what Claude Code does while it does it: the commands it runs, the files it reads and
-changes, the helpers it starts and what they report, and where it goes round in circles. You need version 0.4.0
-of the VS Code extension.
+changes, the helpers it starts and what they report, and where it goes round in circles. You need the VS Code
+extension. Notes need version 0.4.1.
 
 ![Claude Code has started two helpers in VS Code. Missionglass shows who asked whom, and the steps of each on a timeline.](../images/vscode-claude-code.png)
 
@@ -27,11 +27,14 @@ step. Each folder has to be connected once.
 | A message from you                       | A mission, with the message as its goal                    |
 | A command, or a file it reads or edits   | A tool call, with how long it took and whether it failed   |
 | A helper (subagent)                      | An agent of its own, with what it was asked and its report |
+| What it writes before a step             | A note. The latest one is next to the tabs while it works  |
 | A question to you                        | Claude Code is waiting                                     |
 | Esc                                      | The mission is stopped. This needs Claude Code 2.1.335     |
 | The same failing command again and again | An alert that shows the attempts                           |
 
-It does not show what Claude Code is thinking, what it writes between two steps, or how many tokens it uses.
+It does not show what Claude Code thinks, because Claude Code does not report that. The notes are what it says about
+its next step, such as “The test expects 10% off, so the price is wrong”. Helpers do not report notes. Token counts are
+missing, too.
 
 ## What changes in the folder
 
@@ -55,10 +58,11 @@ them.
 ## Disconnect
 
 Choose **Claude Code** in the bar at the bottom of the window, then **Disconnect**. This takes the commands out of the file. What was recorded
-stays until you delete it.
+stays until you delete it. If you connect the folder again, it goes on with the same project.
 
 ## If nothing appears
 
+- Have you sent Claude Code a message since you connected the folder? What it did before is not shown.
 - Is the folder open in VS Code, and is it the folder Claude Code was started in?
 - Does `/hooks` in Claude Code list commands with `/v1/claude-code`? If not, connect the folder again.
 - Did you close the tab? It then stays closed until you open the folder again. The missions are in the sidebar.

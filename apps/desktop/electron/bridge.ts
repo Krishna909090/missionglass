@@ -38,6 +38,8 @@ export interface EditorBridge {
   setUpFolder(): void;
   /** Shows the work of Claude Code in the open folder. The extension asks first, too. */
   connectClaudeCode(): void;
+  /** The projects that Claude Code reports to from the open folders, now and whenever that changes. */
+  onClaudeCode(listener: (projectIds: string[]) => void): () => void;
 }
 
 export const CHANNELS = {

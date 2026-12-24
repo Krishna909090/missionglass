@@ -2,7 +2,19 @@ import { FITTING } from '@missionglass/claude-code/settings';
 import type { Project } from '@missionglass/shared';
 import { api, paths } from './api';
 import { useData } from './data';
-import { Code, ErrorText, useAction } from './ui';
+import { Code, Empty, ErrorText, useAction } from './ui';
+
+/** Before the first mission. Nothing is missing, so there is nothing to create or to set up. */
+export function ClaudeCodeWaits() {
+  return (
+    <Empty title="Claude Code is connected">
+      <p>
+        Send Claude Code a message in the folder you have open. It then appears here by itself, with
+        its helpers. What it did before you connected it is not shown.
+      </p>
+    </Empty>
+  );
+}
 
 export function ClaudeCodeKeeps({ project }: { project: Project }) {
   const { refresh } = useData();

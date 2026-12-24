@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
-import { messageDirection, onlyAgents, type AgentView } from '@missionglass/mission-model';
+import { isNote, messageDirection, onlyAgents, type AgentView } from '@missionglass/mission-model';
 import { formatClock, plural } from '../format';
 import { Empty } from '../ui';
 import { isSelected, type Selectable } from './selection';
@@ -18,15 +18,17 @@ export function Conversation({
   );
   const messages = useMemo(
     () =>
-      events.flatMap((event) => {
+      events.flatMap((event): { event: StoredEvent; from: string; to: string | null }[] => {
         const direction = messageDirection(event);
-        return direction ? [{ event, ...direction }] : [];
+        if (direction) return [{ event, ...direction }];
+        return isNote(event) ? [{ event, from: event.agentId!, to: null }] : [];
       }),
     [events],
   );
   const threads = useMemo(() => {
     const counts = new Map<string, { pair: [string, string]; count: number }>();
     for (const { from, to } of messages) {
+      if (to === null) continue;
       const key = threadKey(from, to);
       const entry = counts.get(key) ?? { pair: [from, to] as [string, string], count: 0 };
       entry.count++;
@@ -37,9 +39,9 @@ export function Conversation({
   const query = text.trim().toLowerCase();
   const shown = messages.filter(
     ({ event, from, to }) =>
-      (!thread || threadKey(from, to) === thread) &&
+      (!thread || (to !== null && threadKey(from, to) === thread)) &&
       (!query ||
-        `${nameOf(from)} ${nameOf(to)} ${event.payload?.message ?? ''}`
+        `${nameOf(from)} ${to === null ? 'note' : nameOf(to)} ${event.payload?.message ?? ''}`
           .toLowerCase()
           .includes(query)),
   );
@@ -88,7 +90,15 @@ export function Conversation({
                 onClick={() => onSelect({ kind: 'event', id: event.eventId })}
               >
                 <span className="meta">
-                  <b>{nameOf(from)}</b> to <b>{nameOf(to)}</b>
+                  <b>{nameOf(from)}</b>
+                  {to === null ? (
+                    <span className="tag">Note while working</span>
+                  ) : (
+                    <>
+                      {' to '}
+                      <b>{nameOf(to)}</b>
+                    </>
+                  )}
                   {event.eventType === 'agent.handoff' && <span className="tag">Handoff</span>}
                   {!!event.payload?.redactions && (
                     <span className="tag">{event.payload.redactions} redacted</span>

@@ -1,6 +1,7 @@
 import { m } from 'motion/react';
 import { useState } from 'react';
 import type { AgentListing } from '@missionglass/shared';
+import { ClaudeCodeWaits } from '../ClaudeCode';
 import { useData } from '../data';
 import { Ago, Empty, Segments, StateBadge } from '../ui';
 import { AgentStudio } from './AgentStudio';
@@ -25,7 +26,7 @@ const GROUPS: [Group, string][] = [
 
 /** Every agent of the workspace as a card: those with an identity and those only seen in events. */
 export function Directory() {
-  const { agents, teams, projects, project, missions, go } = useData();
+  const { agents, teams, projects, project, claudeCodeHere, missions, go } = useData();
   const [text, setText] = useState('');
   const [scope, setScope] = useState<'project' | 'all'>('project');
   const [show, setShow] = useState<Show>('all');
@@ -39,6 +40,8 @@ export function Directory() {
     a.teamIds.map((id) => teams.find((t) => t.id === id)?.name ?? '').filter(Boolean);
   const query = text.trim().toLowerCase();
   const inScope = agents.filter((a) => scope === 'all' || a.projectId === project.id);
+  // Claude Code and its helpers come by themselves, so nobody should think they have to be created.
+  const waits = claudeCodeHere && !agents.some((a) => a.projectId === project.id);
   const shown = inScope
     .filter(
       (a) =>
@@ -92,9 +95,11 @@ export function Directory() {
             It does not control it.
           </p>
         </div>
-        <button type="button" className="primary" onClick={() => setStudio({})}>
-          Create agent
-        </button>
+        {!waits && (
+          <button type="button" className="primary" onClick={() => setStudio({})}>
+            Create agent
+          </button>
+        )}
       </header>
 
       <div className="filters">
@@ -140,7 +145,9 @@ export function Directory() {
         </select>
       </div>
 
-      {shown.length === 0 ? (
+      {waits && scope === 'project' ? (
+        <ClaudeCodeWaits />
+      ) : shown.length === 0 ? (
         <Empty title={inScope.length ? 'No agent matches' : 'No agents yet'}>
           <p>
             {inScope.length

@@ -30,7 +30,8 @@ sense together. System prompts and reasoning are left out as soon as a trace arr
 
 Claude Code reports each step to the local server with everything in it, such as the content of a file it has read. If
 the project does not keep texts, they are dropped before anything is stored. If it does, that includes parts of your
-code. Your own messages to Claude Code count as message text, also where they are shown as the goal of a mission.
+code. Your own messages to Claude Code, and what it writes to you, count as message text, also where they are
+shown as the goal of a mission or as a note.
 
 ## Redaction
 

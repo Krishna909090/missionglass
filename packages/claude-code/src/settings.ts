@@ -1,6 +1,9 @@
 /** Where Claude Code keeps settings that are only for this computer. */
 export const SETTINGS_FILE = '.claude/settings.local.json';
 
+/** Claude Code reports what it writes piece by piece, and waits each time before it shows the piece. */
+const WRITES = 'MessageDisplay';
+
 /** The steps that Missionglass can show. Interrupt needs Claude Code 2.1.335. */
 const STEPS = [
   'UserPromptSubmit',
@@ -9,6 +12,7 @@ const STEPS = [
   'PostToolUseFailure',
   'PostToolBatch',
   'PermissionRequest',
+  WRITES,
   'SubagentStart',
   'SubagentStop',
   'Stop',
@@ -32,17 +36,25 @@ export interface Connection {
  * Sends each step to this computer. It prints nothing and never fails, so Claude Code works the same
  * when Missionglass is closed. Proxies are left out, because the steps must not leave the computer.
  */
-const hooks = ({ endpoint, key }: Connection) => {
-  const command =
+const hooks = (step: string, { endpoint, key }: Connection) => {
+  const send =
     `curl -s -m 2 --noproxy '*' -o /dev/null -H 'Content-Type: application/json' ` +
-    `-H 'x-missionglass-key: ${key}' --data-binary @- ${endpoint}/v1/claude-code || true`;
+    `-H 'x-missionglass-key: ${key}' --data-binary @- ${endpoint}/v1/claude-code`;
+  // In the background, a server that hangs cannot hold back what Claude Code shows. The pieces have
+  // numbers, so they may arrive in any order.
+  const command =
+    step === WRITES
+      ? `body=$(cat); (printf '%s' "$body" | ${send}) >/dev/null 2>&1 &`
+      : `${send} || true`;
   return [{ hooks: [{ type: 'command', command, timeout: 5 }] }];
 };
 const OURS = /x-missionglass-key: ([\w-]+)'.* (https?:\/\/[^\s/]+)\/v1\/claude-code/;
 
 /** The file for someone who has no such settings yet. */
 export function claudeCodeSettings(endpoint: string, key: string): string {
-  const lines = STEPS.map((step) => `    "${step}": ${JSON.stringify(hooks({ endpoint, key }))}`);
+  const lines = STEPS.map(
+    (step) => `    "${step}": ${JSON.stringify(hooks(step, { endpoint, key }))}`,
+  );
   return `{\n  "hooks": {\n${lines.join(',\n')}\n  }\n}`;
 }
 
@@ -97,13 +109,33 @@ export function readConnection(text: string): Connection | null {
   return key && endpoint ? { key, endpoint } : null;
 }
 
+/** Whether the file has every command of this version. An earlier one may have added fewer. */
+export function isComplete(text: string): boolean {
+  const connection = readConnection(text);
+  if (!connection) return false;
+  const all = (parse(text).hooks as Json | undefined) ?? {};
+  return STEPS.every((step) => {
+    const [{ hooks: [mine] = [] } = {}] = hooks(step, connection);
+    const groups = all[step];
+    return (
+      Array.isArray(groups) &&
+      groups.some(
+        (group) =>
+          isObject(group) &&
+          Array.isArray(group.hooks) &&
+          group.hooks.some((hook) => commandOf(hook) === mine?.command),
+      )
+    );
+  });
+}
+
 export function withConnection(text: string, connection: Connection): string {
   if (!text.trim()) return claudeCodeSettings(connection.endpoint, connection.key) + '\n';
   const settings = parse(text);
   const all = others((settings.hooks as Json | undefined) ?? {});
   for (const step of STEPS) {
     const present = all[step];
-    all[step] = [...(Array.isArray(present) ? present : []), ...hooks(connection)];
+    all[step] = [...(Array.isArray(present) ? present : []), ...hooks(step, connection)];
   }
   return print({ ...settings, hooks: all }, text);
 }

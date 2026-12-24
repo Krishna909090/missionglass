@@ -39,13 +39,16 @@ export interface Route {
   /** Opened by itself, so the next one that begins may take its place. */
   follow?: boolean;
 }
-/** Where someone waits for the first mission. */
+/** Where someone waits for a mission, and where they do so before the first one. */
 const WAITING = new Set<Page>(['overview', 'connect']);
+const EMPTY = new Set<Page>(['missions', 'agents']);
 
 export interface AppData {
   connection: Connection;
   projects: Project[] | null;
   project: Project | null;
+  /** Whether Claude Code reports to this project from the folder that is open in the editor. */
+  claudeCodeHere: boolean;
   missions: MissionSummary[] | null;
   alerts: Alert[];
   /** Every agent of every project: identities, agents seen in events, or both. */
@@ -105,9 +108,12 @@ export function useAppData(): AppData {
   const [teams, setTeams] = useState<Team[]>([]);
   const [route, setRoute] = useState<Route>({ page: 'overview', projectId: null });
   const [freshKeys, setFreshKeys] = useState<Record<string, string>>({});
+  const [claudeCode, setClaudeCode] = useState<string[]>([]);
 
   const project =
     projects?.find((p) => p.id === route.projectId) ??
+    // Whoever opens the tab in a folder looks for the work in that folder.
+    projects?.find((p) => claudeCode.includes(p.id)) ??
     projects?.find((p) => !p.isDemo) ??
     projects?.[0] ??
     null;
@@ -232,17 +238,29 @@ export function useAppData(): AppData {
     ];
   }, [listings, seen]);
 
-  const go = useCallback(
-    (next: Partial<Route> & { page: Page }) =>
-      setRoute((current) => ({ projectId: current.projectId, ...next })),
-    [],
-  );
+  const shownProject = useRef(projectId);
+  useEffect(() => {
+    shownProject.current = projectId;
+  });
+  const go = useCallback((next: Partial<Route> & { page: Page }) => {
+    // From here on the project stays, whatever other projects come or go.
+    const shown = shownProject.current;
+    setRoute((current) => ({ projectId: current.projectId ?? shown, ...next }));
+  }, []);
+  useEffect(() => window.missionglass.editor?.onClaudeCode(setClaudeCode), []);
+  const latestMissions = useRef(missions);
+  useEffect(() => {
+    latestMissions.current = missions;
+  });
   useEffect(
     () =>
       window.missionglass.editor?.onOpen((target) => {
         if (!target.follow) return go(target);
+        const { projectId: shown, list = [] } = latestMissions.current ?? {};
+        const isFirst =
+          shown === target.projectId && list.every((mission) => mission.id === target.missionId);
         setRoute((current) =>
-          current.follow || WAITING.has(current.page)
+          current.follow || WAITING.has(current.page) || (isFirst && EMPTY.has(current.page))
             ? { projectId: current.projectId, ...target }
             : current,
         );
@@ -258,6 +276,7 @@ export function useAppData(): AppData {
     connection,
     projects,
     project,
+    claudeCodeHere: projectId !== null && claudeCode.includes(projectId),
     missions: missions?.projectId === projectId ? missions.list : null,
     alerts,
     agents,

@@ -18,4 +18,5 @@ export type ToPage =
   | { type: 'problem'; id: number; reason: string }
   | { type: 'message'; text: string }
   | { type: 'closed' }
-  | { type: 'open'; target: Target };
+  | { type: 'open'; target: Target }
+  | { type: 'claudeCode'; projectIds: string[] };

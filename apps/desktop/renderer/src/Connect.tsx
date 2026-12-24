@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { claudeCodeSettings, SETTINGS_FILE } from '@missionglass/claude-code/settings';
 import type { Project, ServerStatus } from '@missionglass/shared';
 import { api, paths } from './api';
-import { ClaudeCodeKeeps, ClaudeCodeStart } from './ClaudeCode';
+import { ClaudeCodeKeeps, ClaudeCodeStart, ClaudeCodeWaits } from './ClaudeCode';
 import { useData } from './data';
 import {
   TRACING_SETUPS,
@@ -24,10 +24,12 @@ const WAYS = [
 ] as const;
 
 export function Connect() {
-  const { project, freshKeys, keepKey, refresh, go } = useData();
+  const { project, claudeCodeHere, freshKeys, keepKey, refresh, go } = useData();
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [way, setWay] = useState<(typeof WAYS)[number][0]>('node');
+  const [chosen, setWay] = useState<(typeof WAYS)[number][0] | null>(null);
+  const way = chosen ?? (claudeCodeHere ? 'claude-code' : 'node');
+  const done = claudeCodeHere && way === 'claude-code';
   const [framework, setFramework] = useState<TracedFramework | 'other'>('openai-agents');
   useEffect(() => {
     api.get<ServerStatus>('/api/status').then(setStatus, (e: Error) => setError(e.message));
@@ -77,7 +79,8 @@ export function Connect() {
         <h1>Connect agents</h1>
         <p>Your code sends the events. Missionglass cannot see an agent you have not connected.</p>
       </header>
-      {editor && (
+      {done && project.missionCount === 0 && <ClaudeCodeWaits />}
+      {editor && !done && (
         <div className="offer">
           <p>
             Missionglass can do all of this for the folder you have open, in a project of its own.
@@ -121,41 +124,43 @@ export function Connect() {
 
       <ol className="steps">
         {way === 'claude-code' && <ClaudeCodeKeeps project={project} />}
-        <li>
-          <h2>{way === 'claude-code' ? 'Save this file' : 'Set the project key'}</h2>
-          {way === 'claude-code' && (
-            <p>
-              Put it into the folder you work in, under this name. If the file exists, add the
-              “hooks” part to it. Claude Code then reports each step to this computer only.
-            </p>
-          )}
-          {key ? (
-            <p>
-              Copy this now. The key is shown only until you close Missionglass, because only a hash
-              of it is stored. Keep it out of source control.
-            </p>
-          ) : (
-            <p>
-              This project’s key starts with <code>{project.keyPrefix}</code> and cannot be shown
-              again. If you no longer have it, make a new one.
-            </p>
-          )}
-          <Code label={way === 'claude-code' ? SETTINGS_FILE : '.env'} text={environment} />
-          <DangerButton
-            label="Make a new key"
-            title="Replace the project key?"
-            explanation="Programs that use the current key can no longer send events until you give them the new one."
-            action={async () => {
-              const result = await api.request<{ key: string }>(
-                'POST',
-                `${paths.project(project.id)}/key`,
-              );
-              keepKey(project.id, result.key);
-              await refresh();
-            }}
-          />
-        </li>
-        {way === 'node' ? (
+        {!done && (
+          <li>
+            <h2>{way === 'claude-code' ? 'Save this file' : 'Set the project key'}</h2>
+            {way === 'claude-code' && (
+              <p>
+                Put it into the folder you work in, under this name. If the file exists, add the
+                “hooks” part to it. Claude Code then reports each step to this computer only.
+              </p>
+            )}
+            {key ? (
+              <p>
+                Copy this now. The key is shown only until you close Missionglass, because only a
+                hash of it is stored. Keep it out of source control.
+              </p>
+            ) : (
+              <p>
+                This project’s key starts with <code>{project.keyPrefix}</code> and cannot be shown
+                again. If you no longer have it, make a new one.
+              </p>
+            )}
+            <Code label={way === 'claude-code' ? SETTINGS_FILE : '.env'} text={environment} />
+            <DangerButton
+              label="Make a new key"
+              title="Replace the project key?"
+              explanation={`Programs that use the current key can no longer send events until you give them the new one.${claudeCodeHere ? ' Claude Code in the open folder gets it by itself.' : ''}`}
+              action={async () => {
+                const result = await api.request<{ key: string }>(
+                  'POST',
+                  `${paths.project(project.id)}/key`,
+                );
+                keepKey(project.id, result.key);
+                await refresh();
+              }}
+            />
+          </li>
+        )}
+        {done ? null : way === 'node' ? (
           <NodeSteps project={project} />
         ) : way === 'python' || way === 'langgraph' ? (
           <PythonSteps project={project} langGraph={way === 'langgraph'} />

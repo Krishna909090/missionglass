@@ -13,6 +13,8 @@ let lastId = 0;
 let live: { onMessage: (text: string) => void; onClose: () => void } | null = null;
 const states = new Set<(state: BackendState) => void>();
 const targets = new Set<(target: Target) => void>();
+let claudeCode: string[] = [];
+const claudeListeners = new Set<(projectIds: string[]) => void>();
 type Answer = { status: number; text: string };
 const waiting = new Map<number, { resolve(answer: Answer): void; reject(error: Error): void }>();
 
@@ -45,6 +47,11 @@ const bridge: DesktopBridge = {
     },
     setUpFolder: () => send({ type: 'setUp' }),
     connectClaudeCode: () => send({ type: 'connectClaudeCode' }),
+    onClaudeCode(listener) {
+      claudeListeners.add(listener);
+      listener(claudeCode);
+      return () => claudeListeners.delete(listener);
+    },
     onOpen(listener) {
       targets.add(listener);
       if (target) listener(target);
@@ -71,6 +78,10 @@ window.addEventListener('message', ({ data }: MessageEvent<ToPage>) => {
     case 'open':
       if (targets.size === 0) target = data.target;
       for (const listener of targets) listener(data.target);
+      return;
+    case 'claudeCode':
+      claudeCode = data.projectIds;
+      for (const listener of claudeListeners) listener(claudeCode);
       return;
     case 'answer':
       waiting.get(data.id)?.resolve(data);

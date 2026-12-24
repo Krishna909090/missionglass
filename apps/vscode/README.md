@@ -31,11 +31,11 @@ Only want to look around? **Explore Demo** plays a simulated mission and install
 When Claude Code works in the folder you have open, Missionglass notices and offers to show it. The option also
 stays in the bar at the bottom of the window and at the top of the sidebar, as **Connect Claude Code**. It shows what it is about to do and asks you first.
 
-From then on, each task you give Claude Code opens by itself, next to your code: the commands it runs, the files it
-reads and changes, its helpers and what they report, and alerts when it goes round in circles. A session that is
+From then on, each task you give Claude Code opens by itself, next to your code: what it says about each step, the
+commands it runs, the files it reads and changes, its helpers and what they report, and alerts when it goes round in circles. A session that is
 already open is included from its next step. A tab that you close stays closed until you open the folder again.
 
-It does not show what Claude Code is thinking, what it writes between two steps, or how many tokens it uses. To
+It does not show the hidden thinking of Claude Code or how many tokens it uses. To
 disconnect, choose **Claude Code** in the bar at the bottom. The
 [guide](https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-claude-code.md) has the details.
 Missionglass is not made by Anthropic.

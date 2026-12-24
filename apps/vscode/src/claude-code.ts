@@ -3,6 +3,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
   FITTING,
+  isComplete,
   readConnection,
   SETTINGS_FILE,
   withConnection,
@@ -16,16 +17,16 @@ import { answerOf, textOf, type Connected, type Host } from './steps';
 type Server = Pick<Host, 'endpoint' | 'request'>;
 
 const settingsOf = (folder: string) => join(folder, SETTINGS_FILE);
-/** Whether Claude Code reports to Missionglass in this folder. */
-export const claudeConnected = async (folder: string) =>
-  readConnection(await textOf(settingsOf(folder))) !== null;
+/** Where Claude Code reports to in this folder, or null. */
+export const claudeConnection = async (folder: string) =>
+  readConnection(await textOf(settingsOf(folder)));
 
 /** The project that Claude Code reports to in this folder, unless it is gone or has a new key. */
 export async function claudeProject(
   folder: string,
   { request }: Pick<Server, 'request'>,
 ): Promise<Connected | null> {
-  const connection = readConnection(await textOf(settingsOf(folder)));
+  const connection = await claudeConnection(folder);
   if (!connection) return null;
   const projects = await answerOf<Project[]>(await request('GET', '/api/projects'));
   // Asking with the key would count as a sign of life from Claude Code.
@@ -47,21 +48,25 @@ export async function claudeObstacle(folder: string): Promise<string | null> {
 
 export const claudeNotIgnored = (folder: string) => notIgnored(folder, [SETTINGS_FILE]);
 
-/** Makes a project that fits the way Claude Code works. */
-export async function newClaudeProject(
-  { name, keepText }: { name: string; keepText: boolean },
+/** A project with a new key and settings that fit the way Claude Code works: an earlier one, or a new one. */
+export async function readyClaudeProject(
+  { name, keepText, earlier }: { name: string; keepText: boolean; earlier: Project | null },
   { request }: Pick<Server, 'request'>,
 ): Promise<Connected> {
-  const made = await answerOf<Connected>(
-    await request('POST', '/api/projects', { name, captureMessageContent: keepText }),
-  );
-  await answerOf(
-    await request('PATCH', `/api/projects/${encodeURIComponent(made.project.id)}`, {
-      monitor: FITTING.monitor,
-      ...(keepText && { capture: FITTING.capture }),
-    }),
-  );
-  return made;
+  const pathOf = ({ id }: Project) => `/api/projects/${encodeURIComponent(id)}`;
+  const { project, key } = earlier
+    ? {
+        project: earlier,
+        ...(await answerOf<{ key: string }>(await request('POST', `${pathOf(earlier)}/key`))),
+      }
+    : await answerOf<Connected>(
+        await request('POST', '/api/projects', { name, captureMessageContent: keepText }),
+      );
+  const capture = keepText
+    ? FITTING.capture
+    : { messageContent: false, toolInputs: false, toolOutputs: false };
+  await answerOf(await request('PATCH', pathOf(project), { monitor: FITTING.monitor, capture }));
+  return { project, key };
 }
 
 /** Tells Claude Code to report each step in this folder. A session that is open does so at once. */
@@ -82,14 +87,25 @@ export async function disconnectClaudeCode(folder: string) {
   await writeFile(path, withoutConnection(await textOf(path)));
 }
 
+/** Brings the commands in a connected folder up to date. Returns whether anything had to change. */
+export async function refreshConnection(folder: string, server: Server): Promise<boolean> {
+  const path = settingsOf(folder);
+  const text = await textOf(path);
+  const connection = readConnection(text);
+  if (!connection) return false;
+  const moved = await hasMoved(folder, connection, server);
+  if (!moved && isComplete(text)) return false;
+  const endpoint = moved ? server.endpoint : connection.endpoint;
+  await writeFile(path, withConnection(await textOf(path), { endpoint, key: connection.key }));
+  return true;
+}
+
 /**
  * The server takes another port when its own is taken. Claude Code would then report to an address
- * where nobody listens, so the folder gets the new one.
+ * where nobody listens.
  */
-export async function followServer(folder: string, server: Server): Promise<boolean> {
-  const path = settingsOf(folder);
-  const connection = readConnection(await textOf(path));
-  if (!connection || connection.endpoint === server.endpoint) return false;
+async function hasMoved(folder: string, connection: Connection, server: Server): Promise<boolean> {
+  if (connection.endpoint === server.endpoint) return false;
   const answers = await fetch(`${connection.endpoint}/health`, {
     signal: AbortSignal.timeout(2000),
   }).then(
@@ -97,12 +113,7 @@ export async function followServer(folder: string, server: Server): Promise<bool
     () => false,
   );
   // The desktop app uses the same data, and may be the one that listens there.
-  if (answers || !(await claudeProject(folder, server))) return false;
-  await writeFile(
-    path,
-    withConnection(await textOf(path), { endpoint: server.endpoint, key: connection.key }),
-  );
-  return true;
+  return !answers && (await claudeProject(folder, server)) !== null;
 }
 
 /**

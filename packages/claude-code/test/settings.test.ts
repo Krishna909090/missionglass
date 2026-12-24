@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import {
   claudeCodeSettings,
+  isComplete,
   readConnection,
   withConnection,
   withoutConnection,
@@ -38,6 +39,17 @@ it('replaces an earlier connection', () => {
   const text = withConnection(withConnection(written, mine), next);
   expect(text).toBe(withConnection(written, next));
   expect(text).not.toContain(mine.key);
+});
+
+it('knows a file that an earlier version has written', () => {
+  const text = withConnection(written, mine);
+  expect(isComplete(text)).toBe(true);
+  expect(isComplete(written)).toBe(false);
+  const { hooks } = JSON.parse(text) as { hooks: Record<string, unknown> };
+  delete hooks.MessageDisplay;
+  const earlier = JSON.stringify({ hooks });
+  expect(isComplete(earlier)).toBe(false);
+  expect(isComplete(withConnection(earlier, readConnection(earlier)!))).toBe(true);
 });
 
 it('keeps a hook that a person added next to its own', () => {

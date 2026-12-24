@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
-import type { AgentView } from '@missionglass/mission-model';
+import { isNote, type AgentView } from '@missionglass/mission-model';
 import type { Alert } from '@missionglass/shared';
 import {
   describeEvent,
@@ -75,6 +75,7 @@ export function Timeline({
             <button
               type="button"
               data-error={isError(event)}
+              data-note={isNote(event) || undefined}
               aria-pressed={isSelected(selection, 'event', event.eventId)}
               onClick={() => onSelect({ kind: 'event', id: event.eventId })}
             >

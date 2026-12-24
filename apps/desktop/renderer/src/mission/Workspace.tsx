@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { buildMissionView, onlyAgents, type AgentView } from '@missionglass/mission-model';
+import { buildMissionView, isNote, onlyAgents, type AgentView } from '@missionglass/mission-model';
 import type { CollaborationPair } from '@missionglass/shared';
 import { paths, api } from '../api';
 import { MAX_EVENTS, useData, useMissionEvents, useNow, useProjectAgents } from '../data';
@@ -136,6 +136,7 @@ export function Workspace({ missionId }: { missionId: string }) {
 
   const goal = view.goal ?? summary?.goal ?? null;
   const title = summary ? missionTitle(summary) : missionId;
+  const note = view.status === 'running' ? shown.findLast(isNote) : undefined;
 
   return (
     <div className="workspace">
@@ -197,6 +198,16 @@ export function Workspace({ missionId }: { missionId: string }) {
         />
         {replaying && (
           <span className="notice">Replay of recorded events. Nothing is run again.</span>
+        )}
+        {note && (
+          <button
+            type="button"
+            className="now"
+            title={note.payload!.message}
+            onClick={() => setSelection({ kind: 'event', id: note.eventId })}
+          >
+            <b>{nameOf(note.agentId!)}:</b> {note.payload!.message}
+          </button>
         )}
       </div>
 

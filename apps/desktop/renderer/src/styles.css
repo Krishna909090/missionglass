@@ -824,6 +824,26 @@ th {
 .tabs .notice {
   white-space: nowrap;
 }
+.now {
+  flex: 1 1 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 170px;
+  max-width: 90ch;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+}
+.now b {
+  color: var(--ink);
+  font-weight: 600;
+}
 .stage {
   grid-area: 4 / 1;
   min-height: 0;
@@ -985,6 +1005,22 @@ th {
 }
 .timeline [data-error='true'] :is(.what, .detail) {
   color: var(--red);
+}
+/* What an agent notes is worth reading in full, so it gets a line of its own. */
+.timeline [data-note] {
+  row-gap: 1px;
+}
+.timeline [data-note] .detail {
+  grid-column: 2 / -1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  max-width: 90ch;
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+.timeline [data-note] .took {
+  display: none;
 }
 .metrics {
   display: grid;

@@ -25,6 +25,9 @@ export class Panel {
   private following = false;
   /** Whether the person has closed the tab in this window. */
   private closed = false;
+  private claudeCode: string[] = [];
+  /** Told when the person has made a new key for a project in the tab. */
+  onNewKey: (projectId: string, key: string) => Promise<void> = async () => {};
 
   constructor(
     private readonly extension: vscode.Uri,
@@ -75,6 +78,12 @@ export class Panel {
     this.open({ ...target, follow: true });
   }
 
+  /** Tells the page which projects Claude Code reports to from the open folders. */
+  showClaudeCode(projectIds: string[]) {
+    this.claudeCode = projectIds;
+    this.post({ type: 'claudeCode', projectIds });
+  }
+
   private open(target: Target) {
     if (this.ready) this.post({ type: 'open', target });
     else this.target = target;
@@ -118,6 +127,7 @@ export class Panel {
       case 'hello':
         this.ready = true;
         this.post({ type: 'state', state: this.state() });
+        this.post({ type: 'claudeCode', projectIds: this.claudeCode });
         if (this.target) this.post({ type: 'open', target: this.target });
         this.target = null;
         return;
@@ -148,8 +158,16 @@ export class Panel {
 
   private async pass({ id, method, path, body }: FromPage & { type: 'request' }) {
     if (!METHODS.has(method)) throw new Error('Unknown method');
-    const response = await this.link.request(method, apiPath(path), body);
-    this.post({ type: 'answer', id, status: response.status, text: await response.text() });
+    const address = apiPath(path);
+    const response = await this.link.request(method, address, body);
+    const text = await response.text();
+    const [, projectId] = /^\/api\/projects\/([^/]+)\/key$/.exec(address) ?? [];
+    if (projectId && method === 'POST' && response.ok)
+      await this.onNewKey(
+        decodeURIComponent(projectId),
+        (JSON.parse(text) as { key: string }).key,
+      ).catch(() => {});
+    this.post({ type: 'answer', id, status: response.status, text });
   }
 
   private async save({ id, path, filename }: FromPage & { type: 'save' }) {

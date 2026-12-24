@@ -4,6 +4,7 @@ import {
   type ContentField,
   type StoredEvent,
 } from '@missionglass/event-protocol/core';
+import { isNote } from '@missionglass/mission-model';
 import type { MissionSummary } from '@missionglass/shared';
 
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'medium' });
@@ -64,6 +65,7 @@ export function eventKind(event: MissionglassEvent): EventKind {
   if (event.eventType.startsWith('mission.')) return 'mission';
   if (event.eventType.startsWith('agent.message.') || event.eventType === 'agent.handoff')
     return 'message';
+  if (isNote(event)) return 'message';
   return event.eventType.startsWith('agent.tool.') ? 'tool' : 'state';
 }
 export const isError = (event: MissionglassEvent) =>
@@ -96,7 +98,7 @@ export function describeEvent(event: StoredEvent, nameOf: (id: string) => string
     case 'agent.resumed':
       return `${who} resumed`;
     case 'agent.status.changed':
-      return `${who} is now ${payload?.status}`;
+      return isNote(event) ? `${who} wrote a note` : `${who} is now ${payload?.status}`;
     case 'agent.message.sent':
       return `${who} wrote to ${other}`;
     case 'agent.message.received':
