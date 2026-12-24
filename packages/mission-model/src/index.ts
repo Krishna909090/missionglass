@@ -1,11 +1,13 @@
 import {
+  INTERRUPTED,
   USER_ID,
   type AgentState,
   type MissionglassEvent,
   type StoredEvent,
 } from '@missionglass/event-protocol/core';
 
-export type MissionStatus = 'running' | 'completed' | 'failed';
+/** "stopped": a person ended it before it was done. */
+export type MissionStatus = 'running' | 'completed' | 'failed' | 'stopped';
 
 export interface AgentView {
   id: string;
@@ -105,7 +107,8 @@ export function stateFromEvent(event: MissionglassEvent): AgentState | null {
 
 export function missionStatusFromEvent(event: MissionglassEvent): MissionStatus | null {
   if (event.eventType === 'mission.started') return 'running';
-  if (event.eventType === 'mission.completed') return 'completed';
+  if (event.eventType === 'mission.completed')
+    return event.payload?.error?.code === INTERRUPTED ? 'stopped' : 'completed';
   if (event.eventType === 'mission.failed') return 'failed';
   return null;
 }

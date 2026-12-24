@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { claudeCodeSettings, SETTINGS_FILE } from '@missionglass/claude-code/settings';
 import type { Project, ServerStatus } from '@missionglass/shared';
 import { api, paths } from './api';
+import { ClaudeCodeKeeps, ClaudeCodeStart } from './ClaudeCode';
 import { useData } from './data';
 import {
   TRACING_SETUPS,
@@ -17,6 +19,7 @@ const WAYS = [
   ['python', 'Python'],
   ['langgraph', 'LangGraph or LangChain'],
   ['opentelemetry', 'Other frameworks (OpenTelemetry)'],
+  ['claude-code', 'Claude Code'],
   ['http', 'HTTP'],
 ] as const;
 
@@ -60,11 +63,13 @@ export function Connect() {
           setup,
           project.settings.capture.messageContent,
         )
-      : [
-          `MISSIONGLASS_ENDPOINT=${endpoint}`,
-          `MISSIONGLASS_PROJECT_ID=${project.id}`,
-          `MISSIONGLASS_API_KEY=${key ?? KEY_PLACEHOLDER}`,
-        ].join('\n');
+      : way === 'claude-code'
+        ? claudeCodeSettings(endpoint, key ?? KEY_PLACEHOLDER)
+        : [
+            `MISSIONGLASS_ENDPOINT=${endpoint}`,
+            `MISSIONGLASS_PROJECT_ID=${project.id}`,
+            `MISSIONGLASS_API_KEY=${key ?? KEY_PLACEHOLDER}`,
+          ].join('\n');
 
   return (
     <div className="page narrow">
@@ -77,9 +82,22 @@ export function Connect() {
           <p>
             Missionglass can do all of this for the folder you have open, in a project of its own.
           </p>
-          <button type="button" className="primary" onClick={() => editor.setUpFolder()}>
-            Set up this folder
-          </button>
+          <div className="actions start">
+            <button
+              type="button"
+              className={way === 'claude-code' ? undefined : 'primary'}
+              onClick={() => editor.setUpFolder()}
+            >
+              Set up this folder
+            </button>
+            <button
+              type="button"
+              className={way === 'claude-code' ? 'primary' : undefined}
+              onClick={() => editor.connectClaudeCode()}
+            >
+              Connect Claude Code
+            </button>
+          </div>
         </div>
       )}
       <ConnectionStatus project={project} />
@@ -102,8 +120,15 @@ export function Connect() {
       )}
 
       <ol className="steps">
+        {way === 'claude-code' && <ClaudeCodeKeeps project={project} />}
         <li>
-          <h2>Set the project key</h2>
+          <h2>{way === 'claude-code' ? 'Save this file' : 'Set the project key'}</h2>
+          {way === 'claude-code' && (
+            <p>
+              Put it into the folder you work in, under this name. If the file exists, add the
+              “hooks” part to it. Claude Code then reports each step to this computer only.
+            </p>
+          )}
           {key ? (
             <p>
               Copy this now. The key is shown only until you close Missionglass, because only a hash
@@ -115,7 +140,7 @@ export function Connect() {
               again. If you no longer have it, make a new one.
             </p>
           )}
-          <Code label=".env" text={environment} />
+          <Code label={way === 'claude-code' ? SETTINGS_FILE : '.env'} text={environment} />
           <DangerButton
             label="Make a new key"
             title="Replace the project key?"
@@ -136,6 +161,8 @@ export function Connect() {
           <PythonSteps project={project} langGraph={way === 'langgraph'} />
         ) : way === 'opentelemetry' ? (
           <TracingSteps project={project} setup={setup} />
+        ) : way === 'claude-code' ? (
+          <ClaudeCodeStart />
         ) : (
           <li>
             <h2>Send events</h2>

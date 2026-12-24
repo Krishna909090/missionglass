@@ -11,6 +11,7 @@ const STATUS_ICON: Record<MissionSummary['status'], vscode.ThemeIcon> = {
   running: icon('play-circle', 'charts.blue'),
   completed: icon('pass', 'charts.green'),
   failed: icon('error', 'charts.red'),
+  stopped: icon('debug-pause', 'descriptionForeground'),
 };
 const SEVERITY_ICON: Record<Severity, vscode.ThemeIcon> = {
   info: icon('info', 'charts.blue'),

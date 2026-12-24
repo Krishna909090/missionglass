@@ -28,6 +28,10 @@ OpenTelemetry traces have only the project's switch, unless your framework has o
 memory of the local server for up to an hour after the last step of a run, because the steps of a run only make
 sense together. System prompts and reasoning are left out as soon as a trace arrives.
 
+Claude Code reports each step to the local server with everything in it, such as the content of a file it has read. If
+the project does not keep texts, they are dropped before anything is stored. If it does, that includes parts of your
+code. Your own messages to Claude Code count as message text, also where they are shown as the goal of a mission.
+
 ## Redaction
 
 Common API keys, tokens, passwords, private keys, credentials in URLs and card numbers are replaced before
@@ -64,6 +68,10 @@ backups, system snapshots or exports are not affected, and an SSD may keep old b
 In VS Code the tab has no network access at all, and the extension passes its requests to the backend. VS Code
 itself and other extensions have their own rules. **Set Up This Folder** runs the package manager of the opened
 folder, which downloads the `missionglass` package from npm or PyPI. It shows the command first.
+
+**Connect Claude Code** adds commands to the settings of Claude Code in one folder. They send its steps to
+`127.0.0.1`, also when your computer uses a proxy. To notice Claude Code, the extension looks at when its session
+files for the open folder changed, and never opens them.
 
 There is no telemetry, account, update check or crash upload. The window's requests to other addresses are
 cancelled. The backend process opens none. Building Missionglass from

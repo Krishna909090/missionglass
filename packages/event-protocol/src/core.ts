@@ -50,6 +50,8 @@ export const USER_ID = 'user';
 
 /** The error code of a call to a tool that the agent does not have. */
 export const UNKNOWN_TOOL = 'unknown_tool';
+/** The code of the error when a person stopped the work, on a tool, an agent or a mission. */
+export const INTERRUPTED = 'interrupted';
 
 /** Payload fields that hold user content and are only kept when capture is switched on. */
 export const CONTENT_FIELDS = ['message', 'toolInput', 'toolOutput'] as const;

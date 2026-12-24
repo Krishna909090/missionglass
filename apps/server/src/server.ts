@@ -17,6 +17,7 @@ import {
   type ServerStatus,
 } from '@missionglass/shared';
 import { SqliteRepository } from '@missionglass/storage';
+import { registerClaudeCode } from './coding';
 import { Core } from './core';
 import { Demo } from './demo';
 import { HttpError, parse } from './http';
@@ -154,6 +155,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       return reply.code(nothingUsable ? 422 : 202).send(result);
     });
     await ingestion.register((traces) => tracing.routes(traces, keyProject));
+    registerClaudeCode(ingestion, core, keyProject);
   });
 
   // --- UI API: authenticated by the admin token -------------------------------------------------

@@ -15,10 +15,12 @@ export interface DesktopBridge {
 
 /** A screen that something outside the page asks for. */
 export interface Target {
-  page: 'overview' | 'mission' | 'alerts' | 'connect';
+  page: 'overview' | 'missions' | 'mission' | 'alerts' | 'connect';
   projectId?: string;
   missionId?: string;
   alertId?: string;
+  /** Something that began by itself. It is only shown to someone who waits for it. */
+  follow?: boolean;
 }
 
 /**
@@ -34,6 +36,8 @@ export interface EditorBridge {
   onOpen(listener: (target: Target) => void): () => void;
   /** Connects the open folder. The extension asks before it changes anything. */
   setUpFolder(): void;
+  /** Shows the work of Claude Code in the open folder. The extension asks first, too. */
+  connectClaudeCode(): void;
 }
 
 export const CHANNELS = {

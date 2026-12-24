@@ -80,6 +80,7 @@
             <ul>
               <li><a href="#start">Quick start</a></li>
               <li><a href="#langgraph">LangGraph and LangChain</a></li>
+              <li><a href="#claude-code">Claude Code</a></li>
               <li><a href="#opentelemetry">Other frameworks</a></li>
               <li><a href="#own">Your own agents</a></li>
               <li>
@@ -286,6 +287,24 @@ missionglass.langgraph.connect(env_file=".env", capture_messages=True)</code></p
               Every run then becomes a mission, with its messages, handoffs, tool calls and errors.
               It needs Python 3.11 or later and version 0.2.0 of the package:
               <code>pip install "missionglass&gt;=0.2.0"</code>.
+            </p>
+          </section>
+          <section id="claude-code">
+            <h2>Claude Code</h2>
+            <p>
+              Missionglass can show what Claude Code does in a folder: its commands, the files it
+              reads and changes, its helpers and what they report. Open the folder in VS Code and
+              choose <b>Connect Claude Code</b>. It asks before it changes anything. Each task you
+              give Claude Code then opens by itself. You need version 0.4.0 of the VS Code
+              extension.
+            </p>
+            <p>
+              What Missionglass records stays on your computer. The
+              <a
+                href="https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-claude-code.md"
+                >guide</a
+              >
+              says what is stored, and how to disconnect. Missionglass is not made by Anthropic.
             </p>
           </section>
           <section id="opentelemetry">

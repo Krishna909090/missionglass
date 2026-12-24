@@ -234,6 +234,8 @@ input[type='range'] {
 }
 .segments {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   justify-self: start;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -241,6 +243,7 @@ input[type='range'] {
   padding: 2px;
 }
 .segments button {
+  white-space: nowrap;
   border: 0;
   background: none;
   padding: 4px 12px;
@@ -347,6 +350,7 @@ legend {
 [data-state='thinking'] {
   --state: var(--violet);
 }
+[data-state='stopped'],
 [data-state='paused'] {
   --state: var(--ink-2);
 }

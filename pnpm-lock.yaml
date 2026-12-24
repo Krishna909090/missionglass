@@ -11,6 +11,9 @@ importers:
 
   .:
     devDependencies:
+      '@missionglass/claude-code':
+        specifier: workspace:*
+        version: link:packages/claude-code
       '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:packages/event-protocol
@@ -65,6 +68,9 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@missionglass/claude-code':
+        specifier: workspace:*
+        version: link:../../packages/claude-code
       '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../../packages/event-protocol
@@ -120,6 +126,9 @@ importers:
       '@fastify/rate-limit':
         specifier: 11.3.1
         version: 11.3.1
+      '@missionglass/claude-code':
+        specifier: workspace:*
+        version: link:../../packages/claude-code
       '@missionglass/event-protocol':
         specifier: workspace:*
         version: link:../../packages/event-protocol
@@ -150,6 +159,9 @@ importers:
 
   apps/vscode:
     devDependencies:
+      '@missionglass/claude-code':
+        specifier: workspace:*
+        version: link:../../packages/claude-code
       '@missionglass/server':
         specifier: workspace:*
         version: link:../server
@@ -183,6 +195,12 @@ importers:
       missionglass:
         specifier: workspace:*
         version: link:../../packages/sdk-node
+
+  packages/claude-code:
+    dependencies:
+      '@missionglass/event-protocol':
+        specifier: workspace:*
+        version: link:../event-protocol
 
   packages/event-protocol:
     dependencies:

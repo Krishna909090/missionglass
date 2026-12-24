@@ -36,7 +36,11 @@ export interface Route {
   missionId?: string;
   alertId?: string;
   agentId?: string;
+  /** Opened by itself, so the next one that begins may take its place. */
+  follow?: boolean;
 }
+/** Where someone waits for the first mission. */
+const WAITING = new Set<Page>(['overview', 'connect']);
 
 export interface AppData {
   connection: Connection;
@@ -233,7 +237,18 @@ export function useAppData(): AppData {
       setRoute((current) => ({ projectId: current.projectId, ...next })),
     [],
   );
-  useEffect(() => window.missionglass.editor?.onOpen(go), [go]);
+  useEffect(
+    () =>
+      window.missionglass.editor?.onOpen((target) => {
+        if (!target.follow) return go(target);
+        setRoute((current) =>
+          current.follow || WAITING.has(current.page)
+            ? { projectId: current.projectId, ...target }
+            : current,
+        );
+      }),
+    [go],
+  );
   const keepKey = useCallback(
     (id: string, key: string) => setFreshKeys((current) => ({ ...current, [id]: key })),
     [],

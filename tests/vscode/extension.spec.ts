@@ -1,5 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, test, type Editor } from './launch';
@@ -132,6 +142,127 @@ test('one click sets up the open folder and shows its first mission', async ({ e
   await dialog.getByRole('button', { name: 'Set Up', exact: true }).click();
   await expect(view(editor, 'Missions').getByText('Summarise the weekly report')).toHaveCount(2);
   expect(readFileSync(join(work, '.env'), 'utf8')).toBe(before);
+});
+
+/** Does what Claude Code does at a step: it runs the commands that its settings have for it. */
+function claudeCode({ work }: Editor) {
+  const session = randomUUID();
+  let prompt = '';
+  const step = (name: string, more: Record<string, unknown> = {}) => {
+    const { hooks } = JSON.parse(readFileSync(join(work, SETTINGS), 'utf8')) as {
+      hooks: Record<string, { hooks: { command: string }[] }[]>;
+    };
+    const input = JSON.stringify({
+      session_id: session,
+      prompt_id: prompt,
+      cwd: work,
+      hook_event_name: name,
+      ...more,
+    });
+    for (const { command } of hooks[name]!.flatMap((group) => group.hooks))
+      expect(execFileSync('sh', ['-c', command], { input }).toString()).toBe('');
+  };
+  return {
+    begin(text: string) {
+      prompt = randomUUID();
+      step('UserPromptSubmit', { prompt: text });
+    },
+    step,
+  };
+}
+const SETTINGS = '.claude/settings.local.json';
+
+test('one click connects Claude Code, and each task shows up by itself', async ({
+  editor,
+}, info) => {
+  const { page, tab, work } = editor;
+  mkdirSync(join(work, '.claude'));
+  const own = '{\n  "permissions": {\n    "allow": [\n      "Bash(npm test *)"\n    ]\n  }\n}\n';
+  writeFileSync(join(work, SETTINGS), own);
+  await sidebar(editor).click();
+  await page.getByRole('button', { name: 'Connect Claude Code' }).last().click();
+  const dialog = page.locator('.monaco-dialog-box');
+  await expect(dialog).toContainText('Add .claude/settings.local.json to .gitignore');
+  await page.screenshot({ path: info.outputPath('ask.png') });
+  expect(readFileSync(join(work, SETTINGS), 'utf8')).toBe(own);
+  await dialog.getByRole('button', { name: 'Show Files and Commands' }).click();
+  await expect(tab.locator('aside select')).toContainText('work (Claude Code)');
+  await expect.poll(() => readFileSync(join(work, SETTINGS), 'utf8')).toContain('UserPromptSubmit');
+  expect(readFileSync(join(work, '.gitignore'), 'utf8')).toBe(`${SETTINGS}\n`);
+
+  const claude = claudeCode(editor);
+  claude.begin('Fix the price of the tea');
+  await expect(tab.locator('.workspace h1')).toHaveText('Fix the price of the tea');
+  claude.step('PreToolUse', {
+    tool_name: 'Bash',
+    tool_use_id: 't1',
+    tool_input: { command: 'npm test' },
+  });
+  await tab.getByRole('button', { name: 'Timeline' }).click();
+  await expect(tab.locator('main')).toContainText('npm test');
+  await page.screenshot({ path: info.outputPath('live.png') });
+
+  // The next task takes the place of the last one, unless the person has gone somewhere else.
+  claude.begin('Now add green tea');
+  await expect(tab.locator('.workspace h1')).toHaveText('Now add green tea');
+  await tab.getByRole('button', { name: 'Settings' }).click();
+  claude.begin('Write a test for it');
+  await expect(view(editor, 'Missions')).toContainText('Write a test for it');
+  await expect(tab.getByRole('heading', { name: 'Settings' })).toBeVisible();
+
+  // Closed by the person, the tab does not come back by itself.
+  const mine = page.locator('.tab', { hasText: 'Missionglass' });
+  await expect(mine).toHaveCount(1);
+  await editor.command('View: Close Editor');
+  await expect(mine).toHaveCount(0);
+  claude.begin('Say thanks');
+  await expect(view(editor, 'Missions')).toContainText('Say thanks');
+  await page.waitForTimeout(1000);
+  await expect(mine).toHaveCount(0);
+
+  // In a new window it opens next to the work, and the cursor stays where it is.
+  await editor.command('Developer: Reload Window');
+  await page.waitForTimeout(1000);
+  await expect(view(editor, 'Missions')).toContainText('Say thanks', { timeout: 25_000 });
+  await editor.command('File: New Untitled Text File');
+  await page.keyboard.type('tea ');
+  claude.begin('Look at the shop');
+  await expect(tab.locator('.workspace h1')).toHaveText('Look at the shop');
+  await page.keyboard.type('time');
+  await expect(page.locator('.view-lines').first()).toHaveText('tea time');
+  await page.screenshot({ path: info.outputPath('beside.png') });
+
+  const item = page.locator('.statusbar').getByRole('button', { name: 'Claude Code' });
+  await item.click();
+  await dialog.getByRole('button', { name: 'Disconnect' }).click();
+  await expect.poll(() => readFileSync(join(work, SETTINGS), 'utf8')).toBe(own);
+  await expect(item).toHaveCount(0);
+});
+
+test('it notices when Claude Code works in the open folder', async ({ editor }, info) => {
+  const { page, work, claudeFolder, dataFolder } = editor;
+  await expect(page.locator('.statusbar')).toBeVisible();
+  const sessions = join(claudeFolder, 'projects', realpathSync(work).replace(/[^A-Za-z0-9]/g, '-'));
+  mkdirSync(sessions, { recursive: true });
+  writeFileSync(join(sessions, `${randomUUID()}.jsonl`), 'not for others');
+  const toast = page.locator('.notification-toast');
+  await expect(toast).toContainText('Claude Code is working in “work”.');
+  await page.screenshot({ path: info.outputPath('offer.png') });
+  // To offer something is no reason to start the server.
+  expect(existsSync(dataFolder)).toBe(false);
+  // Whoever misses the message still finds the option in the status bar.
+  await toast.hover();
+  await toast.getByRole('button', { name: /Clear Notification/ }).click();
+  await expect(toast).toHaveCount(0);
+  const item = page.locator('.statusbar').getByRole('button', { name: 'Claude Code' });
+  await expect(item).toContainText('Connect Claude Code');
+  await page.screenshot({ path: info.outputPath('later.png') });
+  await item.click();
+  await page.locator('.monaco-dialog-box').getByRole('button', { name: 'Names and Times' }).click();
+  await expect(item).not.toContainText('Connect');
+  await expect.poll(() => existsSync(join(work, SETTINGS))).toBe(true);
+  claudeCode(editor).begin('This is private');
+  await expect(editor.tab.locator('.workspace h1')).toHaveText('Work in work');
 });
 
 test.describe('in a folder that is not trusted', () => {

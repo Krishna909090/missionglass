@@ -6,8 +6,10 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +18,16 @@ import * as esbuild from 'esbuild';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { StoredEvent } from '@missionglass/event-protocol/core';
 import type { MissionSummary, Project } from '@missionglass/shared';
+import { SETTINGS_FILE } from '@missionglass/claude-code/settings';
+import {
+  claudeLastWorked,
+  claudeObstacle,
+  claudeProject,
+  connectClaudeCode,
+  disconnectClaudeCode,
+  followServer,
+  newClaudeProject,
+} from '../src/claude-code';
 import { EXAMPLES } from '../src/examples';
 import {
   kindsIn,
@@ -174,6 +186,32 @@ describe.skipIf(windows)('Python', () => {
   });
 });
 
+test('it only sees when Claude Code worked in a folder', async () => {
+  const home = join(folder, 'claude');
+  vi.stubEnv('CLAUDE_CONFIG_DIR', home);
+  try {
+    expect(await claudeLastWorked(folder)).toBe(0);
+    const name = realpathSync(folder).replace(/[^A-Za-z0-9]/g, '-');
+    const session = put(`claude/projects/${name}/one.jsonl`);
+    put(`claude/projects/${name}/memory.md`);
+    utimesSync(session, 1000, 2000);
+    expect(await claudeLastWorked(folder)).toBe(2_000_000);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test('it says why Claude Code cannot be connected', async () => {
+  expect(await claudeObstacle(folder)).toBeNull();
+  put(SETTINGS_FILE, '{ "hooks": ');
+  expect(await claudeObstacle(folder)).toContain('is not valid');
+  put(SETTINGS_FILE, '{}');
+  git('init', '-q');
+  expect(await claudeObstacle(folder)).toBeNull();
+  git('add', '-f', SETTINGS_FILE);
+  expect(await claudeObstacle(folder)).toContain('end up in your commits');
+});
+
 describe('with a local server', () => {
   let built: string;
   let link: ServerLink;
@@ -244,6 +282,45 @@ describe('with a local server', () => {
     cpSync(join(built, 'missionglass'), join(folder, 'node_modules/missionglass'), {
       recursive: true,
     });
+
+  test('Claude Code: the folder finds its project again, also at a new address', async () => {
+    expect(await claudeProject(folder, host)).toBeNull();
+    const { project, key } = await newClaudeProject({ name: 'Shop', keepText: true }, host);
+    const { settings } = (await get<Project[]>('/api/projects')).find((p) => p.id === project.id)!;
+    expect(settings.capture).toMatchObject({ toolInputs: true, toolOutputs: true });
+    expect(settings.monitor.stallSeconds).toBe(900);
+
+    const { endpoint } = host;
+    await connectClaudeCode(folder, { endpoint, key });
+    expect((await claudeProject(folder, host))!.project.id).toBe(project.id);
+    if (!windows) expect(statSync(join(folder, SETTINGS_FILE)).mode & 0o777).toBe(0o600);
+    const before = text(SETTINGS_FILE);
+    expect(await followServer(folder, host)).toBe(false);
+
+    // Nobody listens at the old address any more.
+    await connectClaudeCode(folder, { endpoint: 'http://127.0.0.1:1', key });
+    expect(await followServer(folder, host)).toBe(true);
+    expect(text(SETTINGS_FILE)).toContain(`${endpoint}/v1/claude-code`);
+    expect(JSON.parse(text(SETTINGS_FILE))).toEqual(JSON.parse(before));
+
+    // Someone still does, for example the desktop app. Then it stays.
+    const other = { ...host, endpoint: 'http://127.0.0.1:2' };
+    expect(await followServer(folder, other)).toBe(false);
+
+    await disconnectClaudeCode(folder);
+    expect(await claudeProject(folder, host)).toBeNull();
+    expect(text('.gitignore')).toBe(`${SETTINGS_FILE}\n`);
+  });
+
+  test('Claude Code: names and times only', async () => {
+    const { project } = await newClaudeProject({ name: 'Shop', keepText: false }, host);
+    const { settings } = (await get<Project[]>('/api/projects')).find((p) => p.id === project.id)!;
+    expect(settings.capture).toMatchObject({
+      messageContent: false,
+      toolInputs: false,
+      toolOutputs: false,
+    });
+  });
 
   test('Node.js: the example becomes the first mission', async () => {
     put('package.json', '{}');

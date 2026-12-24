@@ -558,6 +558,7 @@
 .core[data-status='failed'] {
   --tone: var(--red);
 }
+.core[data-status='stopped'],
 .core[data-quiet='true'] {
   --tone: #97a4b2;
 }

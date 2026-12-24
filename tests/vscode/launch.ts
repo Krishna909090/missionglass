@@ -26,6 +26,8 @@ export interface Editor {
   /** The folder that is open. */
   work: string;
   dataFolder: string;
+  /** Where Claude Code would keep its sessions. Nothing of the person's own is looked at. */
+  claudeFolder: string;
   port: number;
   command(title: string): Promise<void>;
   resize(width: number, height: number): Promise<void>;
@@ -70,6 +72,7 @@ export const test = base.extend<{
     const env = Object.fromEntries(
       Object.entries(process.env).filter(([key]) => !/^(VSCODE_|ELECTRON_)/.test(key)),
     ) as Record<string, string>;
+    env.CLAUDE_CONFIG_DIR = join(root, 'claude');
     const folders = [
       `--user-data-dir=${join(root, 'user')}`,
       `--extensions-dir=${join(root, 'extensions')}`,
@@ -98,6 +101,7 @@ export const test = base.extend<{
       tab: page.frameLocator('iframe.webview.ready').frameLocator('iframe#active-frame'),
       work: join(root, 'work'),
       dataFolder,
+      claudeFolder: env.CLAUDE_CONFIG_DIR,
       port,
       resize: (width, height) =>
         app.evaluate(
@@ -108,7 +112,7 @@ export const test = base.extend<{
         await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Shift+P' : 'F1');
         await page.locator('.quick-input-widget input').first().fill(`>${title}`);
         // The list takes a moment to follow the text, so the row is chosen by its name.
-        await page.locator('.quick-input-list').getByText(title, { exact: true }).click();
+        await page.locator('.quick-input-list').getByText(title, { exact: true }).first().click();
       },
     });
     await app.close();

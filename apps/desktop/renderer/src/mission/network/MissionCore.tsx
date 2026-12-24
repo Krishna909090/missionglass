@@ -38,11 +38,13 @@ export function MissionCore({
       ? `Completed${took ? ` in ${took}` : ''}`
       : status === 'failed'
         ? `Failed${took ? ` after ${took}` : ''}`
-        : quiet
-          ? 'No recent events'
-          : stages.length > 0
-            ? `Stage ${stages.length}`
-            : 'Starting';
+        : status === 'stopped'
+          ? `Stopped${took ? ` after ${took}` : ''}`
+          : quiet
+            ? 'No recent events'
+            : stages.length > 0
+              ? `Stage ${stages.length}`
+              : 'Starting';
   const size = (goal?.length ?? 0) <= 42 ? 'large' : (goal?.length ?? 0) <= 96 ? 'medium' : 'small';
   return (
     <div className="core" data-status={status} data-quiet={quiet}>

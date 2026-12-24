@@ -1,0 +1,14 @@
+{
+  "name": "@missionglass/claude-code",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./settings": "./src/settings.ts"
+  },
+  "dependencies": {
+    "@missionglass/event-protocol": "workspace:*"
+  }
+}

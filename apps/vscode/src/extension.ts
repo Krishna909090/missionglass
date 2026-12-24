@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import * as vscode from 'vscode';
 import type { Target } from '../../desktop/electron/bridge';
+import { Coding } from './coding';
 import { DATABASE } from './database';
 import { ServerLink } from './link';
 import { Model } from './model';
@@ -40,6 +41,7 @@ export async function activate(context: vscode.ExtensionContext) {
   const model = new Model(link);
   const panel = new Panel(context.extensionUri, link, dataFolder);
   const setup = new Setup(link, panel, () => started(link));
+  const coding = new Coding(link, panel, () => started(link), context.workspaceState);
 
   const missions = vscode.window.createTreeView('missionglass.missions', {
     treeDataProvider: new MissionTree(model),
@@ -79,9 +81,11 @@ export async function activate(context: vscode.ExtensionContext) {
     missions,
     alerts,
     setup,
+    coding,
     statusBar(model, () => (link.state.phase === 'ready' ? link.state.endpoint : null)),
     vscode.commands.registerCommand('missionglass.open', () => open()),
     vscode.commands.registerCommand('missionglass.setup', () => setup.start()),
+    vscode.commands.registerCommand('missionglass.connectClaudeCode', () => coding.start()),
     vscode.commands.registerCommand('missionglass.connect', () => open({ page: 'connect' })),
     vscode.commands.registerCommand('missionglass.demo', demo),
     vscode.commands.registerCommand(SHOW, (target: Target) => open(target)),

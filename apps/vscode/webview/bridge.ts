@@ -44,6 +44,7 @@ const bridge: DesktopBridge = {
       };
     },
     setUpFolder: () => send({ type: 'setUp' }),
+    connectClaudeCode: () => send({ type: 'connectClaudeCode' }),
     onOpen(listener) {
       targets.add(listener);
       if (target) listener(target);

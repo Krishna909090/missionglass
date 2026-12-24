@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@missionglass/claude-code": "workspace:*",
     "@missionglass/event-protocol": "workspace:*",
     "@missionglass/mission-model": "workspace:*",
     "@missionglass/monitoring-engine": "workspace:*",

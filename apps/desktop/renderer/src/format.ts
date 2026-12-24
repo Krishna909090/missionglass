@@ -1,7 +1,8 @@
-import type {
-  MissionglassEvent,
-  ContentField,
-  StoredEvent,
+import {
+  INTERRUPTED,
+  type MissionglassEvent,
+  type ContentField,
+  type StoredEvent,
 } from '@missionglass/event-protocol/core';
 import type { MissionSummary } from '@missionglass/shared';
 
@@ -79,7 +80,7 @@ export function describeEvent(event: StoredEvent, nameOf: (id: string) => string
     case 'mission.started':
       return 'Mission started';
     case 'mission.completed':
-      return 'Mission completed';
+      return payload?.error?.code === INTERRUPTED ? 'Mission stopped' : 'Mission completed';
     case 'mission.failed':
       return 'Mission failed';
     case 'agent.registered':
@@ -115,6 +116,14 @@ export function eventDetail(event: StoredEvent): string {
   if (payload?.message) return payload.message;
   if (payload?.goal) return payload.goal;
   const content = payload?.toolInput ?? payload?.toolOutput;
-  if (content !== undefined) return JSON.stringify(content);
+  if (content !== undefined) return shortForm(content);
   return payload?.role ?? '';
+}
+
+/** A command or the name of a file says more in one line than all the data around it. */
+function shortForm(content: unknown): string {
+  if (typeof content === 'string') return content;
+  const { command, file_path } = (content ?? {}) as Record<string, unknown>;
+  const name = command ?? file_path;
+  return typeof name === 'string' ? name : JSON.stringify(content);
 }

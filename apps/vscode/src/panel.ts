@@ -23,6 +23,8 @@ export class Panel {
   private target: Target | null = null;
   /** Whether the page has asked for live messages since they last ended. */
   private following = false;
+  /** Whether the person has closed the tab in this window. */
+  private closed = false;
 
   constructor(
     private readonly extension: vscode.Uri,
@@ -40,6 +42,7 @@ export class Panel {
   }
 
   show(target?: Target) {
+    this.closed = false;
     if (this.panel) this.panel.reveal();
     else
       this.adopt(
@@ -50,7 +53,29 @@ export class Panel {
           Panel.options,
         ),
       );
-    if (!target) return;
+    if (target) this.open(target);
+  }
+
+  /**
+   * Shows something that has just begun, next to what the person is doing. It takes neither the cursor
+   * nor the place of another tab, and does not bring back a tab that the person has closed.
+   */
+  follow(target: Target) {
+    if (!this.panel) {
+      if (this.closed) return;
+      this.adopt(
+        vscode.window.createWebviewPanel(
+          Panel.type,
+          'Missionglass',
+          { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
+          Panel.options,
+        ),
+      );
+    }
+    this.open({ ...target, follow: true });
+  }
+
+  private open(target: Target) {
     if (this.ready) this.post({ type: 'open', target });
     else this.target = target;
   }
@@ -68,6 +93,7 @@ export class Panel {
     panel.onDidDispose(() => {
       if (this.panel !== panel) return;
       this.panel = null;
+      this.closed = true;
       this.ready = false;
       this.following = false;
     });
@@ -105,6 +131,8 @@ export class Panel {
         return this.link.start();
       case 'setUp':
         return void vscode.commands.executeCommand('missionglass.setup');
+      case 'connectClaudeCode':
+        return void vscode.commands.executeCommand('missionglass.connectClaudeCode');
       case 'showData':
         return this.showData();
       case 'request':

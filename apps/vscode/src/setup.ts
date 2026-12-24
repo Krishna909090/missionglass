@@ -43,7 +43,12 @@ export class Setup {
   }
 
   private async ask() {
-    const folder = await chooseFolder();
+    const folder = await chooseFolder({
+      open: 'Open the folder with your agents first, then set it up.',
+      trust:
+        'Setting up installs a package and runs an example, so Missionglass only does it in a folder you trust.',
+      which: 'Which folder are your agents in?',
+    });
     if (!folder) return;
     const path = folder.uri.fsPath;
     const problem = await obstacle(path);
@@ -142,32 +147,32 @@ const isUnsaved = (folder: string) =>
     ({ isDirty, uri }) => isDirty && uri.fsPath === join(folder, '.env'),
   );
 
-async function chooseFolder(): Promise<vscode.WorkspaceFolder | undefined> {
-  // A folder that is only shown, for example from GitHub, has no place to install anything.
-  const folders = (vscode.workspace.workspaceFolders ?? []).filter(
-    ({ uri }) => uri.scheme === 'file',
-  );
+/** The open folders, without those that are only shown, for example from GitHub. */
+export const localFolders = () =>
+  (vscode.workspace.workspaceFolders ?? []).filter(({ uri }) => uri.scheme === 'file');
+
+/** @param say What to tell the person when no folder is open, it is not trusted, or there are several. */
+export async function chooseFolder(say: {
+  open: string;
+  trust: string;
+  which: string;
+}): Promise<vscode.WorkspaceFolder | undefined> {
+  const folders = localFolders();
   if (!folders.length) {
     const open = 'Open Folder';
-    const answer = await vscode.window.showInformationMessage(
-      'Open the folder with your agents first, then set it up.',
-      open,
-    );
+    const answer = await vscode.window.showInformationMessage(say.open, open);
     if (answer === open) await vscode.commands.executeCommand('vscode.openFolder');
     return;
   }
   if (!vscode.workspace.isTrusted) {
     const manage = 'Manage Trust';
-    const answer = await vscode.window.showWarningMessage(
-      'Setting up installs a package and runs an example, so Missionglass only does it in a folder you trust.',
-      manage,
-    );
+    const answer = await vscode.window.showWarningMessage(say.trust, manage);
     if (answer === manage) await vscode.commands.executeCommand('workbench.trust.manage');
     return;
   }
   return folders.length === 1
     ? folders[0]
-    : vscode.window.showWorkspaceFolderPick({ placeHolder: 'Which folder are your agents in?' });
+    : vscode.window.showWorkspaceFolderPick({ placeHolder: say.which });
 }
 
 async function chooseKind(found: Kind[]): Promise<Kind | undefined> {

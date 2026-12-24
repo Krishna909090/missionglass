@@ -30,13 +30,14 @@ export interface Connected {
   key: string;
 }
 
-const textOf = (path: string) =>
+/** The text of a file, or nothing if it does not exist. */
+export const textOf = (path: string) =>
   readFile(path, 'utf8').catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return '';
     throw error;
   });
 
-async function answerOf<T>(response: Response): Promise<T> {
+export async function answerOf<T>(response: Response): Promise<T> {
   if (!response.ok) throw new Error(`The local server answered with ${response.status}.`);
   return (await response.json()) as T;
 }

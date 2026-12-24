@@ -61,6 +61,7 @@ event ids make that safe.
 - In `agent.message.received`, `agentId` is the agent that received the message and `receiverAgentId` is the
   other party. It is a receipt: it does not count as another message.
 - A failed tool call is `agent.tool.completed` with `payload.error`.
+- A mission that a person has stopped is `mission.completed` with the `payload.error.code` `interrupted`.
 - States are starting, working, thinking, communicating, waiting, idle, completed, failed, paused and unknown.
 - `thinking` means that the agent waits for its model. Send it with `agent.status.changed`. It carries no
   content, and Missionglass never shows it unless it was sent.
@@ -97,6 +98,8 @@ the wrong order. Late events are placed correctly and never overwrite a newer st
 
 Missionglass also takes OpenTelemetry traces, at `POST /v1/traces`, and turns them into these events. See
 [Connect agents with OpenTelemetry](../user-guides/connect-opentelemetry.md). It does not export any.
+The steps of Claude Code arrive at `POST /v1/claude-code`. See
+[Watch Claude Code work](../user-guides/connect-claude-code.md).
 
 ## Compatibility
 

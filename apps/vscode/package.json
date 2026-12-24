@@ -1,8 +1,8 @@
 {
   "name": "missionglass-vscode",
   "displayName": "Missionglass: AI Agent Debugger",
-  "description": "See what your AI agents say to each other, which tools they use, and where they go wrong. For LangGraph, CrewAI, OpenAI Agents, OpenTelemetry, Python and Node.js. Runs on your computer, without an account.",
-  "version": "0.3.1",
+  "description": "See what your AI agents say to each other, which tools they use, and where they go wrong. Watch Claude Code and its subagents live. For LangGraph, CrewAI, OpenAI Agents, OpenTelemetry, Python and Node.js. Runs on your computer, without an account.",
+  "version": "0.4.0",
   "publisher": "Krishna909090",
   "license": "Apache-2.0",
   "private": true,
@@ -33,6 +33,9 @@
     "observability",
     "monitoring",
     "debugging",
+    "claude code",
+    "subagents",
+    "coding agent",
     "langgraph",
     "langchain",
     "opentelemetry",
@@ -86,6 +89,12 @@
         "icon": "$(plug)"
       },
       {
+        "command": "missionglass.connectClaudeCode",
+        "category": "Missionglass",
+        "title": "Connect Claude Code",
+        "icon": "$(hubot)"
+      },
+      {
         "command": "missionglass.demo",
         "category": "Missionglass",
         "title": "Explore Demo"
@@ -122,7 +131,7 @@
     "viewsWelcome": [
       {
         "view": "missionglass.missions",
-        "contents": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.\n[Set Up This Folder](command:missionglass.setup)\nInstalls the package and records a first example. It asks before it changes anything.\n[Explore Demo](command:missionglass.demo)\nPlays a simulated mission. Nothing is installed.\n[Connect Agents by Hand](command:missionglass.connect)\nEverything stays on this computer.",
+        "contents": "See what your AI agents say to each other, which tools they use, and where a mission goes wrong.\n[Set Up This Folder](command:missionglass.setup)\nInstalls the package and records a first example. It asks before it changes anything.\n[Connect Claude Code](command:missionglass.connectClaudeCode)\nShows what Claude Code does in this folder. It asks first, too.\n[Explore Demo](command:missionglass.demo)\nPlays a simulated mission. Nothing is installed.\n[Connect Agents by Hand](command:missionglass.connect)\nEverything stays on this computer.",
         "when": "missionglass.state != failed"
       },
       {
@@ -143,9 +152,14 @@
           "group": "navigation@1"
         },
         {
-          "command": "missionglass.open",
+          "command": "missionglass.connectClaudeCode",
           "when": "view == missionglass.missions",
           "group": "navigation@2"
+        },
+        {
+          "command": "missionglass.open",
+          "when": "view == missionglass.missions",
+          "group": "navigation@3"
         }
       ]
     },
@@ -157,6 +171,18 @@
           "default": true,
           "scope": "application",
           "description": "Start recording when VS Code opens. This only happens once Missionglass has been used on this computer. When off, recording starts when you open Missionglass."
+        },
+        "missionglass.detectClaudeCode": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Offer to show the work of Claude Code when it runs in the open folder, in a message and in the status bar. Missionglass only looks at when its session files changed, and never opens them."
+        },
+        "missionglass.openForClaudeCode": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Open Missionglass beside the editor when Claude Code begins a task in a connected folder. A tab that you close stays closed until VS Code opens the folder again."
         },
         "missionglass.port": {
           "type": "integer",
@@ -180,6 +206,7 @@
     "package": "vsce package --no-dependencies --skip-license --out dist-pack/missionglass.vsix"
   },
   "devDependencies": {
+    "@missionglass/claude-code": "workspace:*",
     "@missionglass/server": "workspace:*",
     "@missionglass/shared": "workspace:*",
     "@missionglass/storage": "workspace:*",

@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { expect, test } from './launch';
@@ -364,6 +364,33 @@ test('agents of other frameworks connect with OpenTelemetry', async ({ desktop }
   await page.getByRole('button', { name: 'Conversation', exact: true }).click();
   await expect(page.getByText('How is Pune today?')).toBeVisible();
   await expect(page.getByText('Sunny, 24 degrees.')).toBeVisible();
+});
+
+test('a session of Claude Code shows up live', async ({ desktop }, info) => {
+  const { page } = desktop;
+  await page.getByRole('button', { name: 'Connect existing agents' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Tea shop');
+  await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('button', { name: 'Claude Code' }).click();
+  await page.getByRole('button', { name: 'Show files and commands' }).click();
+  await expect(page.getByText('This project keeps them.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('1-connect.png'), fullPage: true });
+
+  // The settings that people copy are used here as they are.
+  const settings = JSON.parse(await page.locator('.code pre').first().innerText());
+  const recorded = readFileSync('packages/claude-code/test/recordings/two-helpers.jsonl', 'utf8');
+  for (const step of recorded.trim().split('\n')) {
+    const [hook] = settings.hooks[JSON.parse(step).hook_event_name] ?? [];
+    if (hook) execFileSync('sh', ['-c', hook.hooks[0].command], { input: step });
+  }
+  await page.getByRole('button', { name: 'Open missions' }).click();
+  await page.getByText('Start two general-purpose subagents').first().click();
+  await expect(page.getByRole('group', { name: 'general-purpose 2, completed' })).toBeVisible();
+  await page.waitForTimeout(800); // The picture is drawn step by step.
+  await page.screenshot({ path: info.outputPath('2-network.png') });
+  await page.getByRole('button', { name: 'Conversation', exact: true }).click();
+  await expect(page.getByText(/^It checks that `total\(\)`/).first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath('3-conversation.png') });
 });
 
 test('the window is sandboxed and cannot reach the internet', async ({ desktop }) => {

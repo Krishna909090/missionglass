@@ -102,6 +102,11 @@ CrewAI, Pydantic AI, Google ADK, Microsoft Agent Framework, Strands Agents, Live
 can send OpenTelemetry traces, which Missionglass turns into missions:
 [Connect agents with OpenTelemetry](docs/user-guides/connect-opentelemetry.md).
 
+### Claude Code
+
+The VS Code extension notices when Claude Code works in the open folder and shows it live after one click: commands,
+files, helpers and problems. See [Watch Claude Code work](docs/user-guides/connect-claude-code.md).
+
 ## What it cannot do
 
 - See agents you have not connected, a provider's internals, or a model's hidden reasoning.
@@ -117,6 +122,7 @@ can send OpenTelemetry traces, which Missionglass turns into missions:
   the same as a stall.
 - OpenTelemetry reports a step when it has ended, so long steps appear late. Only traces over HTTP are taken: no
   gRPC, metrics or logs.
+- Of Claude Code you see the steps and the answers, not what it writes in between or how many tokens it uses.
 - Search inside a mission works on loaded events. There is no search across missions yet.
 
 ## Privacy
@@ -134,6 +140,7 @@ signed release and how it is built.
 
 - [Install the desktop app](docs/user-guides/desktop-installation.md)
 - [Agents and teams](docs/user-guides/agents-and-teams.md)
+- [Watch Claude Code work](docs/user-guides/connect-claude-code.md)
 - [Architecture](docs/architecture/overview.md) and [decisions](docs/architecture/decisions/)
 - [Threat model](docs/security/threat-model.md)
 

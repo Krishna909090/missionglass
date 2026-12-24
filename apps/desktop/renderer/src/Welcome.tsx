@@ -19,7 +19,7 @@ export function Welcome() {
       <dl>
         <div>
           <dt>What it sees</dt>
-          <dd>Only events your own code sends with the SDK or over HTTP.</dd>
+          <dd>Only what your own code sends, and Claude Code in a folder that you connect.</dd>
         </div>
         <div>
           <dt>What it cannot see</dt>
@@ -39,6 +39,11 @@ export function Welcome() {
         {editor && (
           <button type="button" className="primary" onClick={() => editor.setUpFolder()}>
             Set up this folder
+          </button>
+        )}
+        {editor && (
+          <button type="button" onClick={() => editor.connectClaudeCode()}>
+            Connect Claude Code
           </button>
         )}
         <button

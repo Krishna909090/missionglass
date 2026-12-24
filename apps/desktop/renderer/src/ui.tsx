@@ -19,7 +19,7 @@ export const STATE_LABELS: Record<AgentState, string> = {
 };
 
 export function StateBadge({ state }: { state: AgentState | MissionStatus }) {
-  const label = state === 'running' ? 'Running' : STATE_LABELS[state];
+  const label = { ...STATE_LABELS, running: 'Running', stopped: 'Stopped' }[state];
   return (
     <span className="badge" data-state={state}>
       <i aria-hidden />

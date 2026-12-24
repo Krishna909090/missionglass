@@ -26,6 +26,22 @@ runs a small example that calls no model. You can also do each step by hand with
 
 Only want to look around? **Explore Demo** plays a simulated mission and installs nothing.
 
+## Watch Claude Code work
+
+When Claude Code works in the folder you have open, Missionglass notices and offers to show it. The option also
+stays in the bar at the bottom of the window and at the top of the sidebar, as **Connect Claude Code**. It shows what it is about to do and asks you first.
+
+From then on, each task you give Claude Code opens by itself, next to your code: the commands it runs, the files it
+reads and changes, its helpers and what they report, and alerts when it goes round in circles. A session that is
+already open is included from its next step. A tab that you close stays closed until you open the folder again.
+
+It does not show what Claude Code is thinking, what it writes between two steps, or how many tokens it uses. To
+disconnect, choose **Claude Code** in the bar at the bottom. The
+[guide](https://github.com/Krishna909090/missionglass/blob/main/docs/user-guides/connect-claude-code.md) has the details.
+Missionglass is not made by Anthropic.
+
+![Claude Code has started two helpers in VS Code. Missionglass shows who asked whom, and the steps of each on a timeline.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-claude-code.png)
+
 ## Works with
 
 | Your agents                                  | What you add                                      |
@@ -33,6 +49,7 @@ Only want to look around? **Explore Demo** plays a simulated mission and install
 | LangGraph or LangChain, Python 3.11 or later | One call. It then records every run by itself     |
 | Python 3.10 or later                         | A call where agents speak, hand over or use tools |
 | Node.js 20.12 or later, or TypeScript        | The same, with types included                     |
+| Claude Code                                  | Nothing. One click connects the open folder       |
 | Any of the frameworks below                  | A few lines that turn on OpenTelemetry            |
 | Anything else                                | HTTP requests to your own computer                |
 
@@ -73,13 +90,19 @@ extension passes requests to the local server, which only this computer can reac
 only, unless you choose to keep message text. The database is not encrypted. The setup downloads the package
 from npm or PyPI, with the package manager you already use.
 
+To notice Claude Code, the extension looks at when its session files for the open folder changed. It never opens them.
+Connecting adds commands to `.claude/settings.local.json` that send each step to the local server, and to nowhere
+else. If you choose to show files and commands, parts of your code are stored in the database.
+
 ## Settings
 
-| Setting                        | What it does                                                              |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `missionglass.startWithVSCode` | Start recording when VS Code opens, once Missionglass has been used       |
-| `missionglass.port`            | The first port to try                                                     |
-| `missionglass.dataFolder`      | Keep the data in a folder of its own instead of sharing the desktop app's |
+| Setting                          | What it does                                                              |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `missionglass.startWithVSCode`   | Start recording when VS Code opens, once Missionglass has been used       |
+| `missionglass.detectClaudeCode`  | Offer to show the work of Claude Code when it runs in the open folder     |
+| `missionglass.openForClaudeCode` | Open the tab when Claude Code begins a task in a connected folder         |
+| `missionglass.port`              | The first port to try                                                     |
+| `missionglass.dataFolder`        | Keep the data in a folder of its own instead of sharing the desktop app's |
 
 ## Licence
 

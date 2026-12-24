@@ -152,3 +152,11 @@ it('shows the person who asked without treating them as an agent', () => {
   expect(view.edges).toHaveLength(2);
   expect(view.stages).toMatchObject([{ leads: ['a'], contributors: ['a'], turns: ['a'] }]);
 });
+
+it('tells a mission that a person stopped from one that is done', () => {
+  const end = (code: string) =>
+    event(2, { eventType: 'mission.completed', payload: { error: { code, message: 'Why' } } });
+  const status = (last: StoredEvent) => buildMissionView([events[0]!, last]).status;
+  expect(status(end('interrupted'))).toBe('stopped');
+  expect(status(event(2, { eventType: 'mission.completed' }))).toBe('completed');
+});

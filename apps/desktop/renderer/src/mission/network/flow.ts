@@ -84,7 +84,8 @@ export function advance(flow: Flow, events: readonly StoredEvent[], mode: Mode, 
       flights = [...flights, flight].slice(-MOST_FLIGHTS);
     }
     const status = missionStatusFromEvent(event);
-    if (status) finale = status === 'running' ? null : { id: event.eventId, status };
+    if (status)
+      finale = status === 'completed' || status === 'failed' ? { id: event.eventId, status } : null;
   }
   return { events, mode, flights, finale };
 }

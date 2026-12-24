@@ -8,6 +8,7 @@ export type FromPage =
   | { type: 'save'; id: number; path: string; filename: string }
   | { type: 'restart' }
   | { type: 'setUp' }
+  | { type: 'connectClaudeCode' }
   | { type: 'showData' };
 
 /** From the extension to the tab. */
