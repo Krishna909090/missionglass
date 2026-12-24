@@ -3,6 +3,10 @@
 See what your AI agents say to each other, which tools they use, and where a mission goes wrong, in a tab
 next to your code. Missionglass records events that your own agents send, and keeps them on your computer.
 
+**Early version.** It has been tested on macOS with VS Code 1.151. It should also work on Windows, on Linux and
+over SSH, but nobody has tried that yet. Please report problems as
+[issues](https://github.com/Krishna909090/missionglass/issues).
+
 ## Start
 
 1. Open **Missionglass** in the activity bar.

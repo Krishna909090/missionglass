@@ -6,6 +6,7 @@
   "publisher": "Krishna909090",
   "license": "Apache-2.0",
   "private": true,
+  "preview": true,
   "type": "module",
   "main": "./dist/extension.cjs",
   "icon": "media/icon.png",
