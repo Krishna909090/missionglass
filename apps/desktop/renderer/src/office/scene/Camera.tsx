@@ -67,7 +67,7 @@ export function Camera({
   const follows = useRef(false);
   /** Whether a person has moved the camera, and what was shown when they did. */
   const held = useRef(false);
-  const grabbed = useRef<{ from: Goal; held: boolean } | null>(null);
+  const grabbed = useRef<{ from: Goal; goal: Goal | null; held: boolean } | null>(null);
   const asked = useRef('');
   const invalidate = useThree((state) => state.invalidate);
   const camera = useThree((state) => state.camera as OrthographicCamera);
@@ -160,6 +160,7 @@ export function Camera({
   const onStart = useCallback(() => {
     grabbed.current = {
       from: current(camera, controls.current?.target),
+      goal: goal.current,
       held: held.current,
     };
     goal.current = null;
@@ -167,18 +168,21 @@ export function Camera({
     held.current = true;
     onDrag();
   }, [camera, onDrag]);
-  // A click on the floor is no drag.
   const onEnd = useCallback(() => {
     const now = current(camera, controls.current?.target);
-    const { from, held: wasHeld } = grabbed.current ?? {};
-    if (!from) return;
+    if (!grabbed.current) return;
+    const { from, goal: wasGoingTo, held: wasHeld } = grabbed.current;
     const moved =
       now.target.distanceTo(from.target) +
       Math.abs(now.zoom - from.zoom) +
       Math.abs(now.azimuth - from.azimuth) +
       Math.abs(now.polar - from.polar);
-    held.current = wasHeld || moved > 0.001;
-  }, [camera]);
+    if (moved > 0.001) return;
+    // A click on the floor is no drag, so the camera goes on to where it was going.
+    held.current = wasHeld;
+    goal.current ??= wasGoingTo;
+    invalidate();
+  }, [camera, invalidate]);
   return (
     <MapControls
       ref={controls}

@@ -224,16 +224,27 @@ test('the office shows the agents of a mission at work', async ({ desktop }, inf
     };
     await whole.click();
     const home = (await settled()).place;
-    const { x, y, width, height } = (await picture.boundingBox())!;
-    const free = { x: x + width * 0.3, y: y + height * 0.9 };
+    // A place without a name or a button on it. In a small window there are fewer of them.
+    const free = await picture.evaluate((canvas) => {
+      const { left, top, width, height } = canvas.getBoundingClientRect();
+      for (const down of [0.9, 0.75, 0.6, 0.45, 0.3])
+        for (const across of [0.3, 0.15, 0.45, 0.6]) {
+          const place = { x: left + width * across, y: top + height * down };
+          if (canvas.ownerDocument.elementFromPoint(place.x, place.y) === canvas) return place;
+        }
+      throw new Error('There is no free place in the picture');
+    });
     for (const button of ['left', 'right'] as const) {
       await page.mouse.move(free.x, free.y);
       await page.mouse.down({ button });
       await page.mouse.move(free.x + 120, free.y - 40, { steps: 5 });
       await page.mouse.up({ button });
-      expect((await settled(home)).distance).toBeGreaterThan(40);
+      // Without a graphics card, the next picture can take a while.
+      await expect.poll(async () => (await settled(home)).distance).toBeGreaterThan(40);
       await whole.click();
-      expect((await settled(home)).distance).toBeLessThan(4);
+      // A click on the floor does not stop the camera halfway.
+      await page.mouse.click(free.x, free.y);
+      await expect.poll(async () => (await settled(home)).distance).toBeLessThan(4);
     }
 
     await page.getByRole('button', { name: 'From above' }).click();

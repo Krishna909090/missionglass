@@ -25,6 +25,22 @@ const resize = async (app: ElectronApplication) => {
   );
 };
 
+/**
+ * The windows open on the screen of whoever runs the tests. On a Mac, what that person clicks and types
+ * goes to their own windows and not into a test. Playwright does not use the real mouse and keyboard.
+ */
+const keepApart = async (app: ElectronApplication) => {
+  if (process.platform !== 'darwin') return;
+  await app.firstWindow();
+  await app.evaluate(({ BrowserWindow }) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.setIgnoreMouseEvents(true);
+      window.setFocusable(false);
+      window.blur();
+    }
+  });
+};
+
 /** Every test gets its own app with an empty data folder and its own port. */
 export const test = base.extend<{ desktop: Desktop }>({
   desktop: async ({}, use, info) => {
@@ -45,6 +61,7 @@ export const test = base.extend<{ desktop: Desktop }>({
         ],
       });
     const app = await launch();
+    await keepApart(app);
     await resize(app);
     const desktop: Desktop = {
       app,
@@ -52,6 +69,7 @@ export const test = base.extend<{ desktop: Desktop }>({
       async reopen() {
         await desktop.app.close();
         desktop.app = await launch();
+        await keepApart(desktop.app);
         await resize(desktop.app);
         desktop.page = await desktop.app.firstWindow();
         return desktop.page;
