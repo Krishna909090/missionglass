@@ -11,6 +11,8 @@ export type DepartmentId = (typeof DEPARTMENTS)[number]['id'];
 /** Where agents sit whose department nobody knows. */
 export const OPEN_DESKS = { id: 'open', name: 'Open desks', color: '#9fb0c3' } as const;
 export type RoomId = DepartmentId | (typeof OPEN_DESKS)['id'];
+/** Rooms without desks: where a mission begins, and where agents go that have nothing to do. */
+export type HallId = 'mission' | 'cafe' | 'cinema';
 export const ROOMS = [...DEPARTMENTS, OPEN_DESKS];
 export const roomName = (id: RoomId) => ROOMS.find((room) => room.id === id)!.name;
 

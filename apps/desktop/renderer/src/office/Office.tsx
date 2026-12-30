@@ -34,7 +34,7 @@ import {
   type Presence,
 } from './crew';
 import { CrewList } from './CrewList';
-import { ROOMS, type RoomId } from './departments';
+import { ROOMS, type HallId, type RoomId } from './departments';
 import { Feeds } from './Feeds';
 import { isActive } from './look';
 import type { CameraOrder } from './scene/Camera';
@@ -152,7 +152,7 @@ export function Office() {
 
   const onSelect = useCallback((id: string | null) => set({ selected: id, tour: false }), [set]);
   const onRoom = useCallback(
-    (id: RoomId | 'mission') => set({ focus: id, selected: null, tour: false }),
+    (id: RoomId | HallId) => set({ focus: id, selected: null, tour: false }),
     [set],
   );
   const onDrag = useCallback(() => set({ tour: false }), [set]);

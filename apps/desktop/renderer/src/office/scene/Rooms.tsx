@@ -1,11 +1,23 @@
 import { RoundedBoxGeometry } from '@react-three/drei';
 import { useMemo } from 'react';
-import { commandSeat, missionTable, type Floor, type Room } from '../floor';
+import {
+  cafeTables,
+  cinemaSofas,
+  commandSeat,
+  isDepartment,
+  missionTable,
+  SOFA_SEATS,
+  type Floor,
+  type Room,
+} from '../floor';
 import { chair, mix } from './Building';
 import { Copies, type Copy } from './Copies';
 import { Energy, type Lit } from './Energy';
 import type { Palette } from './palette';
 
+/** Both are the same in the light and in the dark. */
+const CUP = '#eef1f2';
+const SCREEN = '#070b0f';
 const FLAT: [number, number, number] = [-Math.PI / 2, 0, 0];
 
 /** Where the display of a room hangs, or stands where there is only glass behind it. */
@@ -152,7 +164,7 @@ function furnish(floor: Floor, palette: Palette) {
     const { id, back } = room;
     const start = room.left + 0.35;
     const accent = (share: number) => mix(furniture, room.color, share);
-    if (id !== 'mission') {
+    if (isDepartment(id)) {
       const { x, y, z, w, h } = displayOf(room);
       boxes.push({ at: [x, y, z - 0.035], size: [w + 0.08, h + 0.08, 0.05], color: furniture });
       if (room.row === 'front')
@@ -402,6 +414,8 @@ function furnish(floor: Floor, palette: Palette) {
         const table = missionTable(floor);
         const seat = commandSeat(floor);
         const { w, h, y, z } = MISSION_DISPLAY;
+        // On the side of the person, because the others come in on the right.
+        const desk = { x: table.x - 2.1, z: table.z - 1.6 };
         boxes.push(
           { at: [table.x, y, back + z - 0.04], size: [w + 0.12, h + 0.12, 0.07], color: furniture },
           { at: [table.x, 0.71, table.z], size: [3.1, 0.09, 1.3], color: palette.desk },
@@ -411,9 +425,9 @@ function furnish(floor: Floor, palette: Palette) {
           { at: [seat.x - 0.02, 0.6, seat.z - 0.33], size: [0.42, 0.06, 0.07], color: furniture },
           { at: [seat.x - 0.02, 0.6, seat.z + 0.33], size: [0.42, 0.06, 0.07], color: furniture },
           // Here a lamp says that an agent waits for the person.
-          { at: [table.x + 2.1, 0.45, table.z - 1.3], size: [0.5, 0.9, 0.42], color: accent(0.1) },
+          { at: [desk.x, 0.45, desk.z], size: [0.5, 0.9, 0.42], color: accent(0.1) },
           {
-            at: [table.x + 2.1, 0.93, table.z - 1.3],
+            at: [desk.x, 0.93, desk.z],
             size: [0.58, 0.05, 0.5],
             tilt: 0.2,
             color: metal,
@@ -442,7 +456,7 @@ function furnish(floor: Floor, palette: Palette) {
           {
             room: id,
             kind: 'code',
-            at: [table.x + 2.1, 0.966, table.z - 1.295],
+            at: [desk.x, 0.966, desk.z + 0.005],
             size: [0.44, 0.34, 1],
             turn: [-1.37, 0, 0],
           },
@@ -456,10 +470,75 @@ function furnish(floor: Floor, palette: Palette) {
         lamps.push({
           room: id,
           kind: 'lamp',
-          at: [table.x + 2.3, 1.06, table.z - 1.45],
+          at: [desk.x + 0.2, 1.06, desk.z - 0.15],
           size: [0.15, 0.15, 0.15],
         });
         plant(room.left + 0.5, room.back + 0.5, 1.1);
+        break;
+      }
+      case 'cafe': {
+        // A counter with a coffee machine, and high tables to stand at.
+        const [x, z] = [room.left + 1.25, back + 0.5];
+        boxes.push(
+          { at: [x, 0.5, z], size: [2.05, 1.0, 0.5], color: accent(0.16) },
+          { at: [x, 1.03, z], size: [2.17, 0.06, 0.62], color: palette.desk },
+          { at: [x - 0.62, 1.29, z - 0.04], size: [0.62, 0.46, 0.38], color: metal },
+          { at: [x - 0.62, 1.24, z + 0.14], size: [0.5, 0.2, 0.08], color: furniture },
+          { at: [x + 0.42, 1.72, z - 0.24], size: [0.92, 0.92, 0.05], color: furniture },
+        );
+        plain.push({ at: [x + 0.42, 1.16, z - 0.24], size: [0.05, 0.3, 0.05], color: metal });
+        planes.push({
+          room: id,
+          kind: 'cup',
+          at: [x + 0.42, 1.72, z - 0.2],
+          size: [0.84, 0.84, 1],
+        });
+        bars.push(
+          { room: id, kind: 'strip', at: [x, 0.96, z + 0.256], size: [1.9, 0.018, 0.012] },
+          { room: id, kind: 'strip', at: [x - 0.62, 1.42, z + 0.156], size: [0.46, 0.02, 0.012] },
+        );
+        const cup = (at: Copy['at']) => rounds.push({ at, size: [0.08, 0.09, 0.08], color: CUP });
+        for (const dx of [-0.82, -0.68, -0.54, -0.4]) cup([x + dx, 1.565, z - 0.04]);
+        for (const dx of [0.3, 0.42, 0.54]) cup([x + dx, 1.105, z + 0.12]);
+        cup([x - 0.62, 1.105, z + 0.2]);
+        for (const table of cafeTables(room)) {
+          rounds.push(
+            { at: [table.x, 1.0, table.z], size: [0.78, 0.05, 0.78], color: palette.desk },
+            { at: [table.x, 0.5, table.z], size: [0.08, 0.98, 0.08], color: metal },
+            { at: [table.x, 0.03, table.z], size: [0.46, 0.04, 0.46], color: metal },
+          );
+          rings.push({
+            at: [table.x, 0.98, table.z],
+            size: [0.78, 0.78, 0.4],
+            tilt: Math.PI / 2,
+            color: accent(0.5),
+          });
+        }
+        plant(room.left + 0.34, back + 3.22, 0.95);
+        break;
+      }
+      case 'cinema': {
+        const [x, y, z] = [room.left + 1.55, 1.68, room.front - 4.38];
+        boxes.push({ at: [x, y, z], size: [2.86, 1.64, 0.06], color: SCREEN });
+        for (const side of [-1.15, 1.15])
+          plain.push({ at: [x + side, 0.44, z], size: [0.07, 0.88, 0.07], color: metal });
+        planes.push({ room: id, kind: 'film', at: [x, y, z + 0.04], size: [2.72, 1.5, 1] });
+        // They stand with their backs to the corridor, so the film is seen from there as well.
+        const cushion = mix(soft, room.color, 0.42);
+        for (const sofa of cinemaSofas(room)) {
+          boxes.push(
+            { at: [sofa.x, 0.23, sofa.z], size: [2.3, 0.3, 0.68], color: soft },
+            { at: [sofa.x, 0.5, sofa.z + 0.3], size: [2.3, 0.62, 0.18], color: soft },
+            { at: [sofa.x - 1.12, 0.36, sofa.z], size: [0.15, 0.44, 0.7], color: soft },
+            { at: [sofa.x + 1.12, 0.36, sofa.z], size: [0.15, 0.44, 0.7], color: soft },
+          );
+          for (const dx of SOFA_SEATS)
+            boxes.push({
+              at: [sofa.x + dx, 0.41, sofa.z - 0.05],
+              size: [0.66, 0.1, 0.54],
+              color: cushion,
+            });
+        }
       }
     }
   }

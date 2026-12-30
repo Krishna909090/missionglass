@@ -22,6 +22,12 @@ Nothing goes back. The stage cannot change what the app says about an agent, and
 - The figures on the screens are counted from events. There is no progress in percent, because no event reports it.
 - Only new events cause movement. Loading a mission moves nobody. Characters that have nothing to do may look
   around now and then. Their sign still says "Idle" or "Waiting".
+- When a mission begins, its agents meet the person at the table before they go to their desks. It happens once per
+  mission and takes about four seconds after the last one has sat down, ten at most. No text is shown there, because
+  nobody recorded such a talk. Work does not wait for it: signs, activity and messages go on as they are reported.
+- Agents that are idle or completed go to the cafeteria or the cinema after a short pause. These are the two states
+  that say "nothing to do". Whoever waits, is paused, has failed or is silent stays at the desk, since that may
+  need a person. New work turns an agent round on its way.
 - The person has a seat in the mission room, but no buttons to approve, pause or stop. Missionglass records agents
   and cannot control them, so such a button would do nothing. When an agent is paused, a lamp lights up there, and
   the name of the person leads to the agent.
@@ -35,7 +41,9 @@ and then in its name decide, and the panel says so. Whoever fits nowhere sits at
 
 **The building follows the team.**
 
-- Only departments with somebody in them have a room. The mission room is always there.
+- Only departments with somebody in them have a room. The mission room and the cafeteria are always there, and the
+  cinema as soon as there is a department in front of it. Both are next to the entrance and never move. They have
+  14 places, and the table has 12. Whoever finds none stays at the desk, so the rooms need not grow with the team.
 - The rooms are placed from the door outwards, in the order in which they are needed. So an office that grows does
   not move the people in it. A room that is no longer needed is given to another department.
 - A project remembers every agent that it has ever seen. So the office shows those whose mission runs, or ended
@@ -43,7 +51,9 @@ and then in its name decide, and the panel says so. Whoever fits nowhere sits at
   The others are off duty, and one tick shows them as well.
 - A person who has moved the camera keeps it, also when the building grows.
 
-**Names do not cover each other.** They make room to both sides, or go up. While somebody walks, each name starts
+**Names do not cover each other, nor the agents.** From afar a tag is one short line with the name and a sign. In a
+large team, in a narrow window and at the table, only the sign is left. The words come back when the camera or the
+pointer comes closer. Names make room to both sides, or go up. While somebody walks, each name starts
 from where it was in the picture before, because the best places change too fast to follow.
 
 **How it stays light.**
@@ -52,7 +62,8 @@ from where it was in the picture before, because the best places change too fast
   computer shows the menu and the activity before the picture.
 - Everything is built from simple shapes in code. There are no models, pictures or fonts to download.
 - Equal parts are drawn together. A picture is only drawn when something changes, at 30 per second for work at a
-  desk and 60 for walking, and not at all while nothing moves.
+  desk and 60 for walking, and not at all while nothing moves. For the same reason the film in the cinema stops two
+  minutes after the last one has come in.
 - The events of at most eight missions are read at the same time.
 - The list shows the same agents without a picture. It appears by itself where 3D is missing or too slow. With less
   motion asked for, everyone is where they belong at once.

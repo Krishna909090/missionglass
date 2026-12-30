@@ -20,16 +20,21 @@ import {
 import { cuesFrom } from '../src/office/cues';
 import { assignRoom, ROOMS, type RoomId } from '../src/office/departments';
 import {
+  breakSpots,
   chairOf,
   chooseRooms,
   commandSeat,
   CORRIDOR,
   desksNeeded,
+  isDepartment,
   planFloor,
   seat,
+  tableSpots,
   visitorOf,
   walkBetween,
   walkHome,
+  walkTo,
+  wayFrom,
   type Floor,
   type Point,
   type Seating,
@@ -505,16 +510,20 @@ describe('floor', () => {
       const { left, right, back, front } = floorFor(n);
       return (right - left) * (front - back);
     };
-    expect(floorFor(0).rooms.map((r) => r.id)).toEqual(['mission']);
-    expect(floorFor(1).rooms).toHaveLength(2);
-    expect(floorFor(3).rooms).toHaveLength(4);
-    expect(floorFor(7).rooms).toHaveLength(ROOMS.length + 1);
+    const departments = (n: number) => floorFor(n).rooms.filter((r) => isDepartment(r.id));
+    expect(floorFor(0).rooms.map((r) => r.id)).toEqual(['mission', 'cafe']);
+    for (const n of [1, 3, 7]) expect(departments(n)).toHaveLength(n);
+    expect(
+      floorFor(1)
+        .rooms.map((r) => r.id)
+        .slice(-2),
+    ).toEqual(['cafe', 'cinema']);
     for (const n of [0, 1, 3, 5, 7, 30]) expect(size(n)).toBeLessThan(size(n + 20));
-    expect(size(1) / size(7)).toBeLessThan(0.3);
+    expect(size(1) / size(7)).toBeLessThan(0.4);
     // A room for one agent has no row of empty desks.
     expect(floorFor(1).desks).toHaveLength(2);
     const one = planFloor({ testing: 9 });
-    expect(one.rooms.map((r) => r.id)).toEqual(['mission', 'testing']);
+    expect(one.rooms.map((r) => r.id)).toEqual(['mission', 'testing', 'cafe', 'cinema']);
     expect(one.desks).toHaveLength(9);
   });
   it('has no hole in it, whatever the number of rooms', () => {
@@ -539,6 +548,9 @@ describe('floor', () => {
       const after = plan(order);
       for (const desk of before.desks) expect(after.desks).toContainEqual(desk);
       expect(commandSeat(after)).toEqual(commandSeat(before));
+      expect(tableSpots(after)).toEqual(tableSpots(before));
+      // The cinema opens with the first department.
+      if (before.desks.length > 0) expect(breakSpots(after)).toEqual(breakSpots(before));
       expect(after.entrance).toEqual(before.entrance);
       before = after;
     }
@@ -557,6 +569,20 @@ describe('floor', () => {
     ]);
     expect(chooseRooms(before, {})).toEqual([]);
     expect(chooseRooms([], { open: 1, management: 2 })).toEqual(['management', 'open']);
+  });
+  it('has places to meet and to rest, next to each other and not inside each other', () => {
+    for (const n of [1, 7, 50]) {
+      const floor = floorFor(n);
+      const spots = [...tableSpots(floor), ...breakSpots(floor)];
+      expect(tableSpots(floor)).toHaveLength(12);
+      expect(breakSpots(floor).filter((s) => s.room === 'cinema')).toHaveLength(6);
+      expect(breakSpots(floor).filter((s) => s.room === 'cafe')).toHaveLength(8);
+      for (const [i, a] of spots.entries()) {
+        expect(roomAt(floor, a)).toBe(a.room);
+        for (const b of [...spots.slice(i + 1), commandSeat(floor)])
+          expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(0.6);
+      }
+    }
   });
   it('gives up desks when people leave', () => {
     const team = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, room: 'open' as const }));
@@ -606,6 +632,16 @@ describe('floor', () => {
       }
     for (const desk of floor.desks)
       expect(walkHome(floor, floor.entrance, desk).at(-1)).toEqual(chairOf(desk));
+    // To the table, to the coffee and to the film, and back to work.
+    const desk = floor.desks.at(-1)!;
+    for (const spot of [...tableSpots(floor), ...breakSpots(floor)]) {
+      const there = walkTo(floor, wayFrom(floor, desk), spot);
+      expect(there.at(-1)).toMatchObject({ x: spot.x, z: spot.z });
+      expect(crossings(there)).toEqual(['corridor', spot.room]);
+      const back = walkTo(floor, wayFrom(floor, spot), desk);
+      expect(back.at(-1)).toEqual(chairOf(desk));
+      expect(crossings(back)).toEqual(['corridor', desk.room]);
+    }
   });
 });
 

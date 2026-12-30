@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { CrewFilter, MissionFeed } from './crew';
 import type { Cue } from './cues';
-import type { RoomId } from './departments';
+import type { HallId, RoomId } from './departments';
 
 export type OfficeView = 'office' | 'above' | 'list';
 
@@ -21,7 +21,7 @@ interface OfficeStore extends CrewFilter {
   offDuty: boolean;
   selected: string | null;
   /** Someone wanted to see one room from close up. */
-  focus: RoomId | 'mission' | null;
+  focus: RoomId | HallId | null;
   /** The camera walks through the office by itself. */
   tour: boolean;
   open: (projectId: string) => void;

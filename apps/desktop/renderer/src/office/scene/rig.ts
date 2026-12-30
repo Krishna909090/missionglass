@@ -1,4 +1,5 @@
 import { Object3D } from 'three';
+import type { Spot } from '../floor';
 import type { Look } from '../look';
 
 /** The joints of a character. Angles are in radians, `hips` is a height in metres. */
@@ -115,6 +116,46 @@ const POSES: Record<Look, Pose> = {
   unknown: SEATED,
 };
 export const poseOf = (look: Look): Pose => POSES[look];
+
+const LISTENING: Pose = { ...SEATED, lean: 0.06, nod: 0.02, armL: 0.72, armR: 0.72 };
+const SPEAKING: Pose = { ...LISTENING, nod: -0.02, bendL: 1.25, armR: 0.8, bendR: 1.4, sideR: 0.2 };
+/** Sunk into a sofa, with the head up to the film. */
+const WATCHING: Pose = {
+  ...SEATED,
+  hips: 0.5,
+  lean: -0.2,
+  nod: 0.02,
+  armL: 0.35,
+  bendL: 0.95,
+  armR: 0.35,
+  bendR: 0.95,
+};
+/** With a cup in the right hand. */
+const WITH_CUP: Pose = { ...STANDING, armR: 0.5, bendR: 1.55, sideR: 0, armL: 0.1 };
+export const speakPose = (stands: boolean): Pose =>
+  stands ? { ...SPEAKING, ...legsOf(STANDING) } : SPEAKING;
+const legsOf = ({ hips, legL, kneeL, legR, kneeR }: Pose) => ({ hips, legL, kneeL, legR, kneeR });
+
+/** How somebody is there who is not at a desk. */
+export function spotPose({ room, stands }: Spot, look: Look): Pose {
+  if (room === 'cafe') return WITH_CUP;
+  if (room === 'mission') return stands ? STANDING : LISTENING;
+  // With the hands behind the head, like everyone whose work is done.
+  return look === 'done' ? { ...POSES.done, ...legsOf(WATCHING) } : WATCHING;
+}
+/** A sip of coffee, or a look at the neighbour. `t` runs from 0 to `FIDGET_SECONDS`. */
+export function breakPose(spot: Spot, look: Look, t: number, seed: number): Pose {
+  const pose = spotPose(spot, look);
+  if (spot.room !== 'cafe') return fidgetPose(pose, t, seed);
+  const up = Math.min(1, Math.sin((t / FIDGET_SECONDS) * Math.PI) * 1.6);
+  return {
+    ...pose,
+    armR: pose.armR + 0.45 * up,
+    bendR: pose.bendR + 0.55 * up,
+    sideR: pose.sideR - 0.22 * up,
+    nod: pose.nod - 0.12 * up,
+  };
+}
 
 /** Movement on top of a pose. `t` is in seconds, `seed` keeps characters out of step. */
 export function livePose(look: Look, t: number, seed: number): Partial<Pose> {

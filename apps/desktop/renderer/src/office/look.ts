@@ -93,6 +93,9 @@ export const LOOK_TONES: Record<Look, AgentState | 'stopped'> = {
 const ACTIVE = new Set<Look>(['starting', 'working', 'tool', 'thinking', 'talking']);
 export const isActive = (look: Look) => ACTIVE.has(look);
 
+/** Nothing is expected of these agents for now, so they may take a break. */
+export const isFree = (look: Look) => look === 'resting' || look === 'done';
+
 /** The light of a room. It says how the agents in it are doing, and is off when nobody works there. */
 export type Mood = 'off' | 'active' | 'done' | 'alarm';
 export function moodOf(looks: readonly Look[]): Mood {

@@ -20,7 +20,12 @@ import type { Palette } from './palette';
 import type { Stage } from './stage';
 
 /** The number by which the shader knows a room. */
-export const ROOM_IDS: Room['id'][] = [...ROOMS.map((room) => room.id), 'mission'];
+export const ROOM_IDS: Room['id'][] = [
+  ...ROOMS.map((room) => room.id),
+  'mission',
+  'cafe',
+  'cinema',
+];
 
 /** What a lit surface shows. The numbers are used by the shader below. */
 const KINDS = {
@@ -37,6 +42,8 @@ const KINDS = {
   lamp: 10,
   table: 11,
   notes: 12,
+  film: 13,
+  cup: 14,
 } as const;
 
 export interface Lit {
@@ -49,8 +56,8 @@ export interface Lit {
 }
 
 const vertexShader = /* glsl */ `
-uniform vec4 lights[8];
-uniform vec2 clocks[8];
+uniform vec4 lights[${ROOM_IDS.length}];
+uniform vec2 clocks[${ROOM_IDS.length}];
 attribute float room;
 attribute float kind;
 attribute float seed;
@@ -111,6 +118,44 @@ float hexagons(vec2 p) {
   p = abs(fract(p) - 0.5);
   return abs(max(p.x * 1.5 + p.y, p.y * 2.0) - 1.0);
 }
+float hill(vec2 p, float high, float wide, float moved) {
+  float x = p.x * wide + moved;
+  float top = high + 0.07 * sin(x) + 0.035 * sin(x * 2.3 + 1.0);
+  return smoothstep(top + 0.012, top, p.y);
+}
+/** Three scenes that nobody has filmed: a sunset, a flight past a planet, and a boat in the moonlight. */
+vec3 film(vec2 p, float at) {
+  float shot = mod(floor(at / 7.0), 3.0);
+  float t = mod(at, 7.0);
+  vec2 q = vec2((p.x - 0.5) * 1.8, p.y - 0.5);
+  if (shot < 0.5) {
+    vec3 sky = mix(vec3(1.0, 0.52, 0.2), vec3(0.28, 0.14, 0.42), smoothstep(0.2, 0.95, p.y));
+    sky = mix(sky, vec3(1.0, 0.9, 0.55), smoothstep(0.17, 0.15, length(q - vec2(0.2, 0.06 - t * 0.02))));
+    sky = mix(sky, vec3(0.46, 0.2, 0.32), hill(p, 0.42, 6.0, t * 0.12));
+    sky = mix(sky, vec3(0.24, 0.1, 0.24), hill(p, 0.32, 8.0, 2.0 + t * 0.3));
+    return mix(sky, vec3(0.07, 0.04, 0.1), hill(p, 0.2, 11.0, 5.0 + t * 0.7));
+  }
+  if (shot < 1.5) {
+    vec2 cell = floor(vec2(p.x + t * 0.012, p.y) * vec2(46.0, 26.0));
+    vec3 sky = vec3(0.02, 0.03, 0.09) + vec3(0.75) * step(0.965, hash(cell.x + cell.y * 53.0));
+    vec2 o = q - vec2(0.36 - t * 0.02, 0.05);
+    vec3 planet = mix(vec3(0.12, 0.3, 0.5), vec3(0.35, 0.85, 0.85), smoothstep(-0.2, 0.25, o.y - o.x));
+    sky = mix(sky, planet, smoothstep(0.265, 0.25, length(o)));
+    float ring = abs(length(vec2(o.x, (o.y + o.x * 0.25) * 4.2)) - 0.42);
+    sky = mix(sky, vec3(1.0, 0.8, 0.5), smoothstep(0.035, 0.02, ring) * (1.0 - step(length(o), 0.25) * step(0.0, o.y + o.x * 0.25)));
+    vec2 ship = q - vec2(-0.75 + t * 0.13, -0.18 + t * 0.03);
+    sky = mix(sky, vec3(0.95), step(abs(ship.y), 0.035 * smoothstep(0.08, -0.08, ship.x)) * step(abs(ship.x), 0.08));
+    return sky + vec3(0.2, 0.6, 1.0) * smoothstep(0.0, 1.0, 1.0 - abs(ship.y) * 45.0) * smoothstep(-0.4, -0.08, ship.x) * step(ship.x, -0.08);
+  }
+  vec3 night = mix(vec3(0.08, 0.2, 0.36), vec3(0.03, 0.05, 0.14), p.y);
+  night = mix(night, vec3(1.0, 0.97, 0.85), smoothstep(0.115, 0.1, length(q - vec2(-0.3, 0.24))));
+  float sea = 0.36 + 0.012 * sin(p.x * 30.0 + t * 2.0);
+  float glint = step(0.62, fract(p.y * 24.0 + sin(p.x * 18.0 + t) * 0.3)) * smoothstep(0.24, 0.0, abs(q.x + 0.3));
+  if (p.y < sea) night = vec3(0.03, 0.12, 0.2) + vec3(0.6, 0.62, 0.55) * glint;
+  vec2 boat = q - vec2(-0.25 + t * 0.07, -0.11 + 0.01 * sin(t * 2.0));
+  night = mix(night, vec3(0.02, 0.03, 0.05), step(abs(boat.y + 0.03), 0.028) * step(abs(boat.x), 0.13 + boat.y));
+  return mix(night, vec3(0.95, 0.4, 0.35), step(0.0, boat.y) * step(0.01, boat.x) * step(boat.x, 0.13 * (1.0 - boat.y / 0.26)));
+}
 float is(float kind) { return step(abs(vKind - kind), 0.5); }
 
 void main() {
@@ -167,6 +212,26 @@ void main() {
     float ticks = step(0.86, d) * step(d, 0.93) * step(0.55, fract(angle * 36.0 / PI));
     a = near(d, 0.975, 0.02) + ticks * 0.5 + near(d, 0.6, 0.008) * 0.5 + near(d, 0.3, 0.008) * 0.4;
     a = (a + 0.1 * (1.0 - d)) * mix(0.3, 1.0, level);
+  } else if (is(13.0) > 0.5) {
+    // Bars above and below, as in every cinema.
+    float inside = step(0.07, p.y) * step(p.y, 0.93);
+    colour = film(p, clock) * inside;
+    a = level > 0.3 ? smoothstep(0.3, 0.9, level) : 0.0;
+    float edge = frame(p, vec2(0.006, 0.01)) * 0.35;
+    colour = mix(colour, vLight.rgb, edge);
+    a = max(a, edge);
+  } else if (is(14.0) > 0.5) {
+    vec2 q = p - vec2(0.46, 0.36);
+    float body = step(abs(q.y), 0.17) * step(abs(q.x), 0.2 - 0.05 * smoothstep(0.0, -0.17, q.y));
+    float handle = near(length((q - vec2(0.2, 0.02)) * vec2(1.0, 0.85)), 0.085, 0.022) * step(0.19, q.x);
+    float plate = step(abs(q.y + 0.215), 0.014) * step(abs(q.x), 0.28);
+    float steam = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float x = (float(i) - 1.0) * 0.12 + 0.022 * sin(p.y * 22.0 - clock * 2.4 + float(i));
+      steam = max(steam, near(q.x, x, 0.018) * smoothstep(0.22, 0.28, q.y) * smoothstep(0.52, 0.36, q.y));
+    }
+    a = max(max(body, handle), max(plate, steam * 0.7)) * mix(0.35, 0.95, level);
+    a = max(a, 0.4 * frame(p, vec2(0.016)));
   } else {
     // Cards on a plan, in four columns.
     vec2 cell = floor(p * vec2(4.0, 5.0));

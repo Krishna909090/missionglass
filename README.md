@@ -17,7 +17,8 @@ See [known limits](#known-limits).
   reported: working, thinking, waiting, completed or failed. A message travels along its line from sender to
   receiver, with its text beside it. Nothing moves unless an event says so.
 - **See everyone at work.** The office shows each agent at a desk in its department, in 3D or as a list. Agents
-  type, think, walk over to hand work on, or raise a hand, and only when an event says so.
+  meet you at the table when a mission begins, type, think, walk over to hand work on, or raise a hand, and only
+  when an event says so. Those with nothing to do have a coffee or watch a film.
   See [the guide](docs/user-guides/agent-office.md).
 - **Follow the work.** A new stage begins each time work is handed over. The bar above the network shows
   who worked in each stage and in which order.

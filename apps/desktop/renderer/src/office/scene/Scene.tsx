@@ -4,7 +4,7 @@ import { PCFShadowMap, PMREMGenerator, Vector3, type DirectionalLight } from 'th
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { MissionStatus, MissionView } from '@missionglass/mission-model';
 import type { CrewMember, MissionReport, RoomReport } from '../crew';
-import type { RoomId } from '../departments';
+import type { HallId, RoomId } from '../departments';
 import {
   chooseRooms,
   desksNeeded,
@@ -40,7 +40,7 @@ export interface SceneProps {
   missionView: MissionView | null;
   above: boolean;
   /** The room that fills the picture. */
-  room: RoomId | 'mission' | null;
+  room: RoomId | HallId | null;
   order: CameraOrder | null;
   tour: boolean;
   inset: Inset;
@@ -270,6 +270,10 @@ function Light({ palette, floor }: { palette: Palette; floor: Floor }) {
 }
 
 const spot = new Vector3();
+/** From here on, a name also says in words what its agent does. */
+const CLOSE = 60;
+/** Below this, as in a narrow window, a name would be larger than its agent. */
+const FAR = 22;
 /** Keeps each name tag above the head it belongs to, and next to the others instead of over them. */
 function Tags({ stage, tags, still }: Pick<SceneProps, 'tags' | 'still'> & { stage: Stage }) {
   const shifts = useRef(new Map<string, Shift>());
@@ -282,7 +286,8 @@ function Tags({ stage, tags, still }: Pick<SceneProps, 'tags' | 'still'> & { sta
       // A tag that says more under the pointer covers its neighbours, instead of pushing them away.
       if (!sizes.current.has(id) || !tag.querySelector('[data-hovered]'))
         sizes.current.set(id, { width: tag.offsetWidth, height: tag.offsetHeight });
-      const height = body.look === 'absent' ? 1.1 : body.walk ? 2.1 : 1.75;
+      const isUp = body.walk !== null || body.spot?.stands === true;
+      const height = body.look === 'absent' ? 1.1 : isUp ? 2.14 : 1.8;
       spot.set(body.x, height, body.z).project(camera);
       const x = ((spot.x + 1) / 2) * size.width;
       const y = ((1 - spot.y) / 2) * size.height;
@@ -295,7 +300,7 @@ function Tags({ stage, tags, still }: Pick<SceneProps, 'tags' | 'still'> & { sta
     const someoneWalks = placed.some((tag) => tag.isWalking);
     let moved = 0;
     spreadOn(placed, last, stays, someoneWalks).forEach((next, i) => {
-      const { id, tag, x, y, width, depth } = placed[i]!;
+      const { id, tag, x, y, width, depth, isWalking } = placed[i]!;
       const before = last[i] ?? next;
       moved = Math.max(moved, Math.abs(next.x - before.x), Math.abs(next.y - before.y));
       known.set(id, next);
@@ -309,8 +314,13 @@ function Tags({ stage, tags, still }: Pick<SceneProps, 'tags' | 'still'> & { sta
       tag.style.setProperty('--arrow', `${arrow.toFixed(1)}px`);
       const isAside = String(Math.hypot(next.x, next.y) > 6);
       if (tag.dataset.aside !== isAside) tag.setAttribute('data-aside', isAside);
-      const close = String(camera.zoom >= 26);
+      // Around the table everyone is close together, and their names would hide them.
+      const meets = String(stage.find(id)?.spot?.room === 'mission' && !isWalking);
+      if (tag.dataset.meets !== meets) tag.setAttribute('data-meets', meets);
+      const close = String(camera.zoom >= CLOSE);
       if (tag.dataset.close !== close) tag.setAttribute('data-close', close);
+      const far = String(camera.zoom < FAR);
+      if (tag.dataset.far !== far) tag.setAttribute('data-far', far);
     });
     for (const id of known.keys())
       if (!tags.current.has(id)) {

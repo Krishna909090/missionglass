@@ -14,6 +14,7 @@ import {
   InstancedBufferAttribute,
   Matrix4,
   SphereGeometry,
+  Vector3,
   type BufferGeometry,
   type InstancedMesh,
   type Mesh,
@@ -67,6 +68,7 @@ const color = new Color();
 const other = new Color();
 const hidden = new Matrix4().makeScale(0, 0, 0);
 const matrix = new Matrix4();
+const place = new Vector3();
 
 export interface CrewProps {
   stage: Stage;
@@ -91,6 +93,7 @@ export function Crew({ stage, palette, shown, selected, size, onSelect, onHover 
   }, []);
   const targets = useRef<InstancedMesh>(null);
   const folders = useRef<InstancedMesh>(null);
+  const cups = useRef<InstancedMesh>(null);
   const order = useRef<Body[]>([]);
 
   useLayoutEffect(() => {
@@ -176,6 +179,16 @@ export function Crew({ stage, palette, shown, selected, size, onSelect, onHover 
         body?.carries && body.walk ? matrix.copy(body.rig.parts.handR.matrixWorld) : hidden,
       );
     }
+    for (let i = 0; i < size; i++) {
+      const body = bodies[i];
+      if (body?.spot?.room === 'cafe' && !body.walk) {
+        // Held upright, whatever the hand does.
+        place.setFromMatrixPosition(body.rig.parts.handR.matrixWorld);
+        matrix.makeTranslation(place.x, place.y + 0.05, place.z);
+        cups.current?.setMatrixAt(i, matrix);
+      } else cups.current?.setMatrixAt(i, hidden);
+    }
+    if (cups.current) cups.current.instanceMatrix.needsUpdate = true;
     if (targets.current) {
       targets.current.instanceMatrix.needsUpdate = true;
       targets.current.computeBoundingSphere();
@@ -265,6 +278,16 @@ export function Crew({ stage, palette, shown, selected, size, onSelect, onHover 
       >
         <boxGeometry args={[0.3, 0.03, 0.22]} />
         <meshBasicMaterial color={palette.dark ? '#bff1ff' : '#2f7f99'} toneMapped={false} />
+      </instancedMesh>
+      <instancedMesh
+        ref={cups}
+        args={[undefined, undefined, size]}
+        frustumCulled={false}
+        castShadow
+        raycast={() => null}
+      >
+        <cylinderGeometry args={[0.052, 0.042, 0.12, 16]} />
+        <meshStandardMaterial color="#f4f6f7" roughness={0.4} />
       </instancedMesh>
       <instancedMesh
         ref={targets}
@@ -411,7 +434,8 @@ function Marks({
     const body = selected === null ? undefined : stage.bodies.get(selected);
     if (ring.current) {
       ring.current.visible = body !== undefined;
-      if (body) ring.current.position.set(body.x, 0.03, body.z + (body.walk ? 0 : 0.3));
+      if (body)
+        ring.current.position.set(body.x, 0.03, body.z + (body.walk || body.spot ? 0 : 0.3));
     }
   });
 
