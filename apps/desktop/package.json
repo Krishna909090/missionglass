@@ -23,7 +23,7 @@
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
-    "vite": "8.4.5"
+    "vite": "8.4.6"
   },
   "dependencies": {
     "@missionglass/claude-code": "workspace:*",

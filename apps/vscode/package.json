@@ -214,7 +214,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "ws": "8.23.4"
   }
 }
