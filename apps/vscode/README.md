@@ -3,12 +3,13 @@
 Your agents talk to each other, call tools and sometimes go round in circles. Missionglass shows you all of it
 live, in a tab next to your code.
 
-![Four agents at work in a 3D office in VS Code. Each has a desk in the room of its department, with its name and what it is doing above it. A light flies from Athena to Alex, because Athena has answered a question. A list on the right says what just happened.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-office.png)
+![Five agents in a 3D office in VS Code. Nova, Echo and Sherlock work at their desks, and a light flies from Nova to Sherlock, because Nova has sent a message. Vega has completed its work and has a coffee in the cafeteria. Orion is idle and watches a film in the cinema. A list on the right says what just happened.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-agents-at-work.png)
 
-_This is the demo that comes with the extension. It is simulated, and says so._
+_The agents in this picture are simulated. **Explore Demo** plays a similar mission in your VS Code._
 
-- **Who is at work.** Every agent has a desk in a 3D office. It types, thinks, walks over to hand work on or raises a
-  hand, and only when an event says so. A list shows the same without a picture.
+- **Who is at work.** When a mission begins, its agents meet you at the table and then go to their desks. There they
+  type, think, walk over to hand work on or raise a hand, and only when an event says so. Whoever has nothing to do
+  has a coffee or watches a film. A list shows the same without a picture.
 - **Who said what to whom.** As a network, a conversation, and a timeline you can replay.
 - **Which tools they used.** How long each call took, and which ones failed.
 - **Where it goes wrong.** Alerts for agents that repeat themselves, retry too often, pass work in circles,

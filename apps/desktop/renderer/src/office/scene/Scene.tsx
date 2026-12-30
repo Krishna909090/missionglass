@@ -273,7 +273,7 @@ const spot = new Vector3();
 /** From here on, a name also says in words what its agent does. */
 const CLOSE = 60;
 /** Below this, as in a narrow window, a name would be larger than its agent. */
-const FAR = 22;
+const FAR = 18;
 /** Keeps each name tag above the head it belongs to, and next to the others instead of over them. */
 function Tags({ stage, tags, still }: Pick<SceneProps, 'tags' | 'still'> & { stage: Stage }) {
   const shifts = useRef(new Map<string, Shift>());
