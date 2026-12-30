@@ -95,6 +95,16 @@ export const test = base.extend<{
       ],
     });
     const page = await app.firstWindow();
+    // What the person at this Mac clicks and types goes to their own windows, as in the tests of the app.
+    if (process.platform === 'darwin')
+      await app.evaluate(({ app: electron, BrowserWindow }) => {
+        const keepApart = (window: Electron.BrowserWindow) => {
+          window.setIgnoreMouseEvents(true);
+          window.setFocusable(false);
+        };
+        BrowserWindow.getAllWindows().forEach(keepApart);
+        electron.on('browser-window-created', (_, window) => keepApart(window));
+      });
     await page.locator('.monaco-workbench').waitFor();
     await use({
       page,

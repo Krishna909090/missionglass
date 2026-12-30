@@ -5,7 +5,7 @@ department, and does there what its events say. From every other page, **Office*
 
 The mission stands above the **Activity**. Click it to see its network, conversation and timeline.
 
-In VS Code, the office comes with the first version after 0.4.2.
+In VS Code, the office needs version 0.5.0.
 
 | You see                                    | It means                                              |
 | ------------------------------------------ | ----------------------------------------------------- |

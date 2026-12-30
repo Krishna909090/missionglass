@@ -3,15 +3,21 @@
 Your agents talk to each other, call tools and sometimes go round in circles. Missionglass shows you all of it
 live, in a tab next to your code.
 
-![Four agents work on a mission in VS Code. A network shows who speaks to whom, an alert appears, and opening it shows the messages it is based on.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-demo.gif)
+![Four agents at work in a 3D office in VS Code. Each has a desk in the room of its department, with its name and what it is doing above it. A light flies from Athena to Alex, because Athena has answered a question. A list on the right says what just happened.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-office.png)
 
 _This is the demo that comes with the extension. It is simulated, and says so._
 
+- **Who is at work.** Every agent has a desk in a 3D office. It types, thinks, walks over to hand work on or raises a
+  hand, and only when an event says so. A list shows the same without a picture.
 - **Who said what to whom.** As a network, a conversation, and a timeline you can replay.
 - **Which tools they used.** How long each call took, and which ones failed.
 - **Where it goes wrong.** Alerts for agents that repeat themselves, retry too often, pass work in circles,
   call a tool that does not exist, or go quiet. Each alert opens the events it is based on.
 - **On your computer only.** No account, no telemetry, no cloud.
+
+Click a mission in the office to follow it step by step:
+
+![Four agents work on a mission in VS Code. A network shows who speaks to whom, an alert appears, and opening it shows the messages it is based on.](https://raw.githubusercontent.com/Krishna909090/missionglass/main/docs/images/vscode-demo.gif)
 
 ## Start
 

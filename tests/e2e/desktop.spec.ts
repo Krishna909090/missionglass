@@ -293,6 +293,38 @@ test('the office shows the agents of a mission at work', async ({ desktop }, inf
   expect(problems).toEqual([]);
 });
 
+test('without a graphics card the office starts as a list', async ({ desktop }) => {
+  const { page } = desktop;
+  // What Windows says when a program draws instead of a graphics card.
+  const canDraw = await page.evaluate<boolean>(`(() => {
+    const { prototype } = WebGL2RenderingContext;
+    const { getParameter } = prototype;
+    prototype.getParameter = function (name) {
+      return name === 0x9246
+        ? 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)'
+        : getParameter.call(this, name);
+    };
+    return document.createElement('canvas').getContext('webgl2') !== null;
+  })()`);
+  const picture = page.locator('.office canvas');
+  const rows = page.locator('.crew-list li');
+  await page.getByRole('button', { name: 'Explore demo' }).click();
+  await expect(rows).toHaveCount(4);
+  await expect(picture).toHaveCount(0);
+  if (!canDraw) {
+    await expect(page.getByText('This computer cannot draw the 3D office')).toBeVisible();
+    return;
+  }
+  await expect(page.getByText('Drawing the 3D office is slow on this computer')).toBeVisible();
+  // Whoever asks for the picture gets it, also after a visit to another page.
+  await page.getByRole('button', { name: 'Show it in 3D' }).click();
+  await expect(picture).toBeVisible();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Office', exact: true }).click();
+  await expect(picture).toBeVisible();
+  await expect(rows).toHaveCount(0);
+});
+
 test('the office follows real events, and says when it is cut off', async ({ desktop }) => {
   const { app, page } = desktop;
   await page.getByRole('button', { name: 'Connect existing agents' }).click();

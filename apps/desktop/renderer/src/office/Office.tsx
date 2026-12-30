@@ -56,15 +56,24 @@ const TROUBLE: Record<Trouble, string> = {
   lost: 'The 3D office stopped drawing, so the agents are shown as a list.',
 };
 
-let canDraw: boolean | undefined;
+/** Names of programs that draw without a graphics card. Everything waits while they do. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software/i;
+
+let known: Trouble | null | undefined;
 /** Asked once, because every answer costs one of the few drawing contexts that a window has. */
-function hasWebGL(): boolean {
-  if (canDraw === undefined) {
+function troubleWith3D(): Trouble | null {
+  if (known === undefined) {
     const context = document.createElement('canvas').getContext('webgl2');
-    canDraw = context !== null;
+    const info = context?.getExtension('WEBGL_debug_renderer_info');
+    const drawnBy = info ? String(context!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    known = !context ? 'missing' : SOFTWARE.test(drawnBy) ? 'slow' : null;
     context?.getExtension('WEBGL_lose_context')?.loseContext();
   }
-  return canDraw;
+  return known;
+}
+/** Whoever asks for the picture gets it, also where it is slow, and also the next time. */
+function drawAnyway() {
+  if (known === 'slow') known = null;
 }
 
 export function Office() {
@@ -73,7 +82,7 @@ export function Office() {
   const { open, close, set, feeds, view, names, signs, presence, room, text, focus, tour } = office;
   const { offDuty } = office;
   const projectId = project!.id;
-  const [trouble, setTrouble] = useState<Trouble | null>(() => (hasWebGL() ? null : 'missing'));
+  const [trouble, setTrouble] = useState(troubleWith3D);
   const [order, setOrder] = useState<CameraOrder | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const tags = useRef(new Map<string, HTMLElement>());
@@ -148,6 +157,10 @@ export function Office() {
   );
   const onDrag = useCallback(() => set({ tour: false }), [set]);
   const onTrouble = useCallback((kind: 'slow' | 'lost') => setTrouble(kind), []);
+  const showIn3D = () => {
+    drawAnyway();
+    setTrouble(null);
+  };
 
   useEffect(() => {
     if (!office.selected) return;
@@ -350,8 +363,7 @@ export function Office() {
             label="View"
             value={asList ? 'list' : view}
             onChange={(value) => {
-              // Whoever asks for the picture gets it, also where it is slow.
-              if (value !== 'list' && trouble !== 'missing') setTrouble(null);
+              if (value !== 'list' && trouble !== 'missing') showIn3D();
               set({ view: value });
             }}
             options={[
@@ -370,7 +382,7 @@ export function Office() {
           <p className="notice">
             {TROUBLE[trouble]}{' '}
             {trouble !== 'missing' && (
-              <button type="button" className="link" onClick={() => setTrouble(null)}>
+              <button type="button" className="link" onClick={showIn3D}>
                 Show it in 3D
               </button>
             )}
