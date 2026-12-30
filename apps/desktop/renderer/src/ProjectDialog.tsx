@@ -9,7 +9,7 @@ export function ProjectDialog({
   next = 'connect',
 }: {
   onClose: () => void;
-  next?: 'overview' | 'connect';
+  next?: 'office' | 'connect';
 }) {
   const { go, keepKey, refresh } = useData();
   const [name, setName] = useState('');

@@ -21,7 +21,8 @@ it into the same events that the SDKs send.
   not open them, and it does not start the server for this. The message comes once in a window. The option stays in
   the status bar.
 - **The tab opens by itself, but only once.** It does not take the cursor, and it stays closed after a person has
-  closed it. It moves on to the next task only while nobody has gone to another page.
+  closed it. It shows the office, which goes on to the next task by itself. Whoever has gone to another page, or to
+  the office of another project, stays there.
 - **A person who stops the work has not failed.** `mission.completed` with the error code `interrupted` is shown
   as stopped.
 

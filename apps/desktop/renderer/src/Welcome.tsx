@@ -6,7 +6,7 @@ import { ErrorText, useAction } from './ui';
 
 export function Welcome() {
   const { go, refresh } = useData();
-  const [creating, setCreating] = useState<'overview' | 'connect' | null>(null);
+  const [creating, setCreating] = useState<'office' | 'connect' | null>(null);
   const { run, busy, error } = useAction();
   const { editor } = window.missionglass;
   return (
@@ -59,7 +59,7 @@ export function Welcome() {
         >
           Explore demo
         </button>
-        <button type="button" onClick={() => setCreating('overview')}>
+        <button type="button" onClick={() => setCreating('office')}>
           Create project
         </button>
         <button type="button" onClick={() => setCreating('connect')}>

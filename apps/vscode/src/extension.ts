@@ -69,8 +69,8 @@ export async function activate(context: vscode.ExtensionContext) {
         await started(link);
         const response = await link.request('POST', '/api/demo');
         if (!response.ok) throw new Error(`The local server answered with ${response.status}.`);
-        const { projectId, missionId } = (await response.json()) as Record<string, string>;
-        panel.show({ page: 'mission', projectId: projectId!, missionId: missionId! });
+        const { projectId } = (await response.json()) as { projectId: string };
+        panel.show({ page: 'office', projectId });
       },
     );
   };

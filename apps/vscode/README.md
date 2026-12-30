@@ -31,8 +31,9 @@ Only want to look around? **Explore Demo** plays a simulated mission and install
 When Claude Code works in the folder you have open, Missionglass notices and offers to show it. The option also
 stays in the bar at the bottom of the window and at the top of the sidebar, as **Connect Claude Code**. It shows what it is about to do and asks you first.
 
-From then on, each task you give Claude Code opens by itself, next to your code: what it says about each step, the
-commands it runs, the files it reads and changes, its helpers and what they report, and alerts when it goes round in circles. A session that is
+From then on, the office opens by itself, next to your code, when you give Claude Code a task. Claude Code and its
+helpers sit at their desks and do what they report. Click the task to read all of it: what Claude Code says about each step,
+the commands it runs, the files it reads and changes, what its helpers report, and alerts when it goes round in circles. A session that is
 already open is included from its next step. A tab that you close stays closed until you open the folder again.
 
 It does not show the hidden thinking of Claude Code or how many tokens it uses. To

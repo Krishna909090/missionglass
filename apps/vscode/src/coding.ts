@@ -142,7 +142,7 @@ export class Coding {
     );
     await this.memory.update(projectOf(path), project.id);
     // First, because a task that is under way shows up as soon as the folder is connected.
-    this.panel.show({ page: 'overview', projectId: project.id });
+    this.panel.show({ page: 'office', projectId: project.id });
     await connectClaudeCode(path, { endpoint: host.endpoint, key });
     void vscode.window.showInformationMessage(
       'Claude Code is connected. Give it a task in this folder, and Missionglass shows it live.',
@@ -295,7 +295,7 @@ export class Coding {
     for (const { uri } of localFolders()) {
       const connected = await claudeProject(uri.fsPath, this.host());
       if (connected?.project.id === projectId)
-        return this.panel.follow({ page: 'mission', projectId, missionId: id });
+        return this.panel.follow({ page: 'office', projectId, missionId: id });
     }
   }
 }

@@ -36,7 +36,8 @@ Closing the window ends Missionglass. While it is closed, it receives no events.
 
 ## First start
 
-- **Explore demo** plays a simulated mission. Its workspace is separate and takes no real events.
+- **Explore demo** plays a simulated mission in the [office](agent-office.md). Its workspace is separate and takes no
+  real events.
 - **Create project** makes an empty project.
 - **Connect existing agents** makes a project and shows the [setup steps](connect-node-agent.md).
 

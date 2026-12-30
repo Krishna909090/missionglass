@@ -15,7 +15,7 @@ export interface DesktopBridge {
 
 /** A screen that something outside the page asks for. */
 export interface Target {
-  page: 'overview' | 'missions' | 'mission' | 'alerts' | 'connect';
+  page: 'office' | 'missions' | 'mission' | 'alerts' | 'connect';
   projectId?: string;
   missionId?: string;
   alertId?: string;

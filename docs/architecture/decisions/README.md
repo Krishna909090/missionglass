@@ -15,3 +15,4 @@ Each record says what was decided, why, and what it costs.
 11. [A VS Code extension with the same server and screens](0011-vscode-extension.md)
 12. [OpenTelemetry traces become missions](0012-opentelemetry.md)
 13. [Claude Code reports its steps through hooks](0013-claude-code.md)
+14. [An office in 3D that only shows what was recorded](0014-agent-office.md)

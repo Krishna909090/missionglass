@@ -12,6 +12,7 @@ import { ProjectDialog } from './ProjectDialog';
 import { Settings } from './Settings';
 import { Welcome } from './Welcome';
 import { Workspace } from './mission/Workspace';
+import { Office } from './office/Office';
 import { useAction } from './ui';
 import { Directory } from './workforce/Directory';
 import { Profile } from './workforce/Profile';
@@ -47,11 +48,12 @@ function Shell() {
       <Sidebar />
       <main>
         {project.isDemo && <DemoBanner />}
+        {route.page === 'office' && <Office />}
         {route.page === 'overview' && <Overview />}
         {route.page === 'missions' && <Missions key={project.id} />}
         {route.page === 'mission' && route.missionId && (
           <Workspace
-            key={`${project.id}/${route.missionId}/${route.alertId ?? ''}`}
+            key={[project.id, route.missionId, route.alertId, route.eventId, route.tab].join('/')}
             missionId={route.missionId}
           />
         )}
@@ -73,6 +75,7 @@ function Shell() {
 }
 
 const NAV: [Page, string][] = [
+  ['office', 'Office'],
   ['overview', 'Overview'],
   ['missions', 'Missions'],
   ['agents', 'Agents'],
@@ -95,7 +98,7 @@ function Sidebar() {
         <span>Project</span>
         <select
           value={project?.id}
-          onChange={(event) => go({ page: 'overview', projectId: event.target.value })}
+          onChange={(event) => go({ page: 'office', projectId: event.target.value })}
         >
           {projects?.map((p) => (
             <option key={p.id} value={p.id}>
@@ -135,7 +138,7 @@ function Sidebar() {
 
 function DemoBanner() {
   const { editor } = window.missionglass;
-  const { go } = useData();
+  const { route, go } = useData();
   const { run, busy, error } = useAction();
   return (
     <div className="demo-banner">
@@ -147,7 +150,9 @@ function DemoBanner() {
         type="button"
         className="small"
         disabled={busy}
-        onClick={() => void run(() => startDemo(go))}
+        onClick={() =>
+          void run(() => startDemo(go, route.page === 'mission' ? 'mission' : 'office'))
+        }
       >
         Play again
       </button>

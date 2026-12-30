@@ -1,9 +1,15 @@
 import { execFile, execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
+import type { Page } from '@playwright/test';
 import { expect, test } from './launch';
 
 const run = promisify(execFile);
+
+/** The demo opens in the office. Its mission stands above the activity there. */
+const openDemoMission = (page: Page) =>
+  page.locator('.office-side .rows').getByRole('button', { name: 'Password reset' }).click();
 
 test('first launch, demo, alert evidence and replay', async ({ desktop }, info) => {
   const { page } = desktop;
@@ -16,6 +22,7 @@ test('first launch, demo, alert evidence and replay', async ({ desktop }, info) 
   await shot('1-welcome');
   await page.getByRole('button', { name: 'Explore demo' }).click();
   await expect(page.locator('.demo-banner')).toContainText('Simulated data');
+  await openDemoMission(page);
   await expect(page.locator('.agent-node')).toHaveCount(4);
   await expect(page.locator('.workspace > header .badge')).toHaveText('Completed', {
     timeout: 20_000,
@@ -74,6 +81,7 @@ test('the network shows states, messages and stages from recorded events', async
   const question = page.locator('.preview, .caption', { hasText: 'Alex to Athena' });
 
   await page.getByRole('button', { name: 'Explore demo' }).click();
+  await openDemoMission(page);
   await expect(page.locator('.core')).toContainText('Add a password reset flow');
   await expect(page.locator('.rail')).toContainText('Simulated data');
   // Something moves while the mission runs, and nothing keeps moving once it has ended.
@@ -137,7 +145,217 @@ test('the network shows states, messages and stages from recorded events', async
   await expect(question).toContainText('How long should a reset link stay valid');
   await expect(page.locator('.courier i')).toHaveCount(0);
   expect(await endless()).toBe(0);
+
+  // Played again from here, the new mission opens on the same page.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.locator('.workspace > header .badge')).toHaveText('Running');
   expect(problems).toEqual([]);
+});
+
+test('the office shows the agents of a mission at work', async ({ desktop }, info) => {
+  const { page } = desktop;
+  const problems: string[] = [];
+  const loaded: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  page.on('request', (request) => loaded.push(request.url()));
+  const has3D = () => loaded.some((url) => /Scene-[^/]*\.js/.test(url));
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+  const counts = page.locator('.office-counts');
+  const panel = page.locator('.agent-panel');
+
+  // The 3D libraries are large, so the window does not wait for them before there is an office.
+  await expect(page.getByRole('heading', { name: 'Welcome to Missionglass' })).toBeVisible();
+  expect(has3D()).toBe(false);
+  await page.getByRole('button', { name: 'Explore demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Agent Alliance' })).toBeVisible();
+  await expect(page.locator('nav [aria-current="page"]')).toHaveText('Office');
+  await expect(counts).toContainText('4 agents');
+
+  // A computer without a graphics card, as in CI, may get the list at once.
+  const picture = page.locator('.office canvas');
+  await expect(picture.or(page.locator('.crew-list')).first()).toBeVisible();
+  if (await picture.isVisible()) {
+    expect(has3D()).toBe(true);
+    const names = page.locator('.office-tags');
+    for (const name of ['Alex', 'Athena', 'Nova', 'Sherlock', 'You'])
+      await expect(names.locator('li', { hasText: name })).toBeVisible();
+    // Agents visit each other in this mission, and their names make room for one another.
+    const covered = async () => {
+      const boxes = await names.locator('li').evaluateAll((tags) =>
+        tags.map((tag) => {
+          const { left, right, top, bottom } = tag.getBoundingClientRect();
+          return { left, right, top, bottom };
+        }),
+      );
+      return boxes.flatMap((a, i) =>
+        boxes
+          .slice(i + 1)
+          .filter(
+            (b) =>
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 6 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6,
+          ),
+      ).length;
+    };
+    for (let i = 0; i < 5; i++) await expect.poll(covered).toBe(0);
+    await shot('1-office');
+    await names.locator('button', { hasText: 'Athena' }).click();
+    await expect(panel.getByRole('heading', { name: 'Athena' })).toBeVisible();
+    await shot('2-agent');
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+
+    // Dragging moves the building, and with it the names. The way back is one button.
+    const whole = page.getByRole('button', { name: 'Whole office' });
+    const you = names.locator('li', { hasText: 'You' });
+    /** Waits until the camera stands still, and says how far it is from there to `from`. */
+    const settled = async (from = { x: 0, y: 0 }) => {
+      let place = (await you.boundingBox())!;
+      const moved = ({ x, y }: { x: number; y: number }) => Math.hypot(place.x - x, place.y - y);
+      const step = async () => {
+        const before = place;
+        await page.waitForTimeout(250);
+        place = (await you.boundingBox())!;
+        return moved(before);
+      };
+      await expect.poll(step).toBeLessThan(0.5);
+      return { place, distance: moved(from) };
+    };
+    await whole.click();
+    const home = (await settled()).place;
+    const { x, y, width, height } = (await picture.boundingBox())!;
+    const free = { x: x + width * 0.3, y: y + height * 0.9 };
+    for (const button of ['left', 'right'] as const) {
+      await page.mouse.move(free.x, free.y);
+      await page.mouse.down({ button });
+      await page.mouse.move(free.x + 120, free.y - 40, { steps: 5 });
+      await page.mouse.up({ button });
+      expect((await settled(home)).distance).toBeGreaterThan(40);
+      await whole.click();
+      expect((await settled(home)).distance).toBeLessThan(4);
+    }
+
+    await page.getByRole('button', { name: 'From above' }).click();
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await page.getByRole('button', { name: 'Whole office' }).click();
+    await shot('3-from-above');
+  }
+
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(picture).toHaveCount(0);
+  const rows = page.locator('.crew-list li');
+  await expect(rows.filter({ hasText: 'Completed' })).toHaveCount(4, { timeout: 20_000 });
+  await expect(counts).toContainText('0 active');
+  await page.getByRole('button', { name: 'Needs attention' }).click();
+  await expect(rows).toHaveText([/Athena/, /Sherlock/]);
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page.getByLabel('Department').selectOption('Development');
+  await expect(rows).toHaveText([/Nova/]);
+  await page.getByLabel('Department').selectOption('Every department');
+  await page.getByLabel('Search agents').fill('reviewer');
+  await rows.getByRole('button').click();
+  await expect(panel).toContainText('Code Reviewer');
+  await expect(panel).toContainText('From Nova');
+  await panel.getByRole('button', { name: 'Messages' }).click();
+  await expect(panel).toContainText('The reset link still has no expiry');
+  await shot('4-list');
+  await panel.getByRole('button', { name: 'Close' }).click();
+
+  // Each step in the office leads to the event that it was made from.
+  await page
+    .locator('.activity')
+    .getByRole('button', { name: /run_tests failed/ })
+    .click();
+  await expect(page.getByRole('button', { name: 'Timeline', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.inspector')).toContainText('1 of 6 tests failed');
+  // The way back shows the office as it was left.
+  await page.getByRole('button', { name: 'Office', exact: true }).click();
+  await expect(rows).toHaveText([/Sherlock/]);
+  // Played again from here, the office stays open and the agents go back to work.
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(rows.filter({ hasText: 'Completed' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Agent Alliance' })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('the office follows real events, and says when it is cut off', async ({ desktop }) => {
+  const { app, page } = desktop;
+  await page.getByRole('button', { name: 'Connect existing agents' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Night shift');
+  await page.getByText('Metadata and message text').click();
+  await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
+  const environment = await page.locator('.code pre').first().innerText();
+  const setting = (name: string) => new RegExp(`^${name}=(.+)$`, 'm').exec(environment)![1]!;
+  const send = async (eventType: string, agentId?: string, payload = {}, more = {}) => {
+    const response = await fetch(`${setting('MISSIONGLASS_ENDPOINT')}/v1/events`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${setting('MISSIONGLASS_API_KEY')}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        events: [
+          {
+            schemaVersion: '1.0',
+            eventId: randomUUID(),
+            occurredAt: new Date().toISOString(),
+            projectId: setting('MISSIONGLASS_PROJECT_ID'),
+            missionId: 'night',
+            eventType,
+            agentId,
+            payload,
+            ...more,
+          },
+        ],
+      }),
+    });
+    expect(response.status).toBe(202);
+  };
+
+  await page.getByRole('button', { name: 'Office', exact: true }).click();
+  await expect(page.getByText('Nobody is here yet')).toBeVisible();
+  const yesterday = {
+    missionId: 'yesterday',
+    occurredAt: new Date(Date.now() - 24 * 3600_000).toISOString(),
+  };
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  const row = page.locator('.crew-list li', { hasText: 'Guard' });
+  await send('mission.started', undefined, { goal: 'Paint the gate' }, yesterday);
+  await send('agent.registered', 'painter', { agentName: 'Painter', role: 'Helper' }, yesterday);
+  await send('mission.completed', undefined, {}, yesterday);
+  const rows = page.locator('.crew-list li');
+  await expect(rows).toHaveText([/Painter/]);
+  await send('mission.started', undefined, { goal: 'Watch the gate' });
+  await send('agent.registered', 'guard', { agentName: 'Guard', role: 'Security Engineer' });
+  await expect(row).toContainText('Starting');
+  // Whoever takes part in no current mission has gone home, unless someone wants to see everybody.
+  await expect(page.locator('.crew-list h2')).toHaveText(/Security/);
+  await page.getByLabel('Off duty (1)').check();
+  await expect(rows).toHaveText([/Guard/, /Painter/]);
+  await page.getByLabel('Off duty (1)').uncheck();
+  await expect(rows).toHaveText([/Guard/]);
+  await send('agent.tool.called', 'guard', { toolName: 'scan_ports', toolCallId: '1' });
+  await expect(row).toContainText('Using a tool');
+  await expect(row).toContainText('Running scan_ports');
+
+  const notice = page.getByText('Disconnected from the local server');
+  await app.evaluate(({ app: electron }) => {
+    const backend = electron.getAppMetrics().find((m) => m.name === 'Missionglass backend');
+    if (backend) process.kill(backend.pid, 'SIGKILL');
+  });
+  await expect(notice).toBeVisible();
+  await expect(row).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  // What happens after the connection is back is seen again.
+  await send('agent.tool.completed', 'guard', { toolName: 'scan_ports', toolCallId: '1' });
+  await expect(row).toContainText('Working');
+  await send('agent.failed', 'guard', { error: { code: 'E', message: 'The gate is open' } });
+  await expect(row).toContainText('Failed');
+  await expect(page.locator('.office-counts')).toContainText('1 needs attention');
 });
 
 test('an agent gets an identity, a profile and a team', async ({ desktop }) => {
@@ -312,8 +530,10 @@ test('real agent, live view, restart and deletion', async ({ desktop }, info) =>
   await page.getByRole('button', { name: 'Conversation', exact: true }).click();
   await expect(page.getByText('Write slugify(text).')).toBeVisible();
 
+  // The window starts with the office, and in it are the agents of the newest mission.
   page = await desktop.reopen();
-  await expect(page.getByRole('heading', { name: 'My agents' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Agent Alliance' })).toBeVisible();
+  await expect(page.locator('.office-counts')).toContainText('3 agents');
   await page.getByRole('button', { name: 'Connect agents' }).click();
   await expect(page.getByText('cannot be shown again')).toBeVisible();
   await expect(page.locator('.code pre').first()).not.toContainText('mgk_');
@@ -424,7 +644,7 @@ test('the app recovers when the backend process dies', async ({ desktop }) => {
   await page.getByRole('button', { name: 'Create project' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Survivor');
   await page.locator('dialog').getByRole('button', { name: 'Create project' }).click();
-  await expect(page.getByText('No missions yet')).toBeVisible();
+  await expect(page.getByText('Nobody is here yet')).toBeVisible();
   await expect(page.getByText('Local server running')).toBeVisible();
   const killed = await app.evaluate(({ app: electron }) => {
     const backend = electron.getAppMetrics().find((m) => m.name === 'Missionglass backend');

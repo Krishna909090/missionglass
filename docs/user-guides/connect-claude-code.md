@@ -21,6 +21,9 @@ extension. Notes need version 0.4.1.
 From then on each task opens by itself, next to your code. A session that is already open is included from its next
 step. Each folder has to be connected once.
 
+Up to version 0.4.2, the task itself opens. Later versions open the [office](agent-office.md), where Claude Code and
+its helpers sit at their desks. Click the task above the **Activity** to see everything below.
+
 ## What you see
 
 | In Claude Code                           | In Missionglass                                                                                  |

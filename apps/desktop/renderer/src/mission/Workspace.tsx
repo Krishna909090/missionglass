@@ -28,10 +28,11 @@ export function Workspace({ missionId }: { missionId: string }) {
     missionId,
     summary?.eventCount ?? 0,
   );
-  const [tab, setTab] = useState<Tab>('network');
-  const [selection, setSelection] = useState<Selection>(
-    route.alertId ? { kind: 'alert', id: route.alertId } : null,
-  );
+  const [tab, setTab] = useState<Tab>(route.tab ?? (route.eventId ? 'timeline' : 'network'));
+  const [selection, setSelection] = useState<Selection>(() => {
+    if (route.alertId) return { kind: 'alert', id: route.alertId };
+    return route.eventId ? { kind: 'event', id: route.eventId } : null;
+  });
   /** How many events are shown. null follows the live mission. */
   const [cursor, setCursor] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);

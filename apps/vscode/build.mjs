@@ -40,6 +40,8 @@ const [node] = await Promise.all([
   buildUi({
     configFile: false,
     root: 'webview',
+    // The page has another address in every editor, so parts that load later are found next to it.
+    base: './',
     logLevel: 'error',
     plugins: [react(), collect],
     build: {

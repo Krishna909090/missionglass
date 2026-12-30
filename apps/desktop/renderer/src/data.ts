@@ -22,6 +22,7 @@ import { api, paths, type Connection } from './api';
 
 export type Page =
   | 'overview'
+  | 'office'
   | 'missions'
   | 'mission'
   | 'agents'
@@ -35,13 +36,17 @@ export interface Route {
   projectId: string | null;
   missionId?: string;
   alertId?: string;
+  /** The event to show in the mission. */
+  eventId?: string;
+  /** The part of the mission to begin with, if not the network. */
+  tab?: 'timeline';
   agentId?: string;
   /** Opened by itself, so the next one that begins may take its place. */
   follow?: boolean;
 }
 /** Where someone waits for a mission, and where they do so before the first one. */
-const WAITING = new Set<Page>(['overview', 'connect']);
-const EMPTY = new Set<Page>(['missions', 'agents']);
+const WAITING = new Set<Page>(['connect']);
+const EMPTY = new Set<Page>(['overview', 'missions', 'agents']);
 
 export interface AppData {
   connection: Connection;
@@ -106,7 +111,7 @@ export function useAppData(): AppData {
   const [listings, setListings] = useState<AgentListing[]>([]);
   const [seen, setSeen] = useState<SeenAgent[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
-  const [route, setRoute] = useState<Route>({ page: 'overview', projectId: null });
+  const [route, setRoute] = useState<Route>({ page: 'office', projectId: null });
   const [freshKeys, setFreshKeys] = useState<Record<string, string>>({});
   const [claudeCode, setClaudeCode] = useState<string[]>([]);
 
@@ -260,7 +265,11 @@ export function useAppData(): AppData {
         const isFirst =
           shown === target.projectId && list.every((mission) => mission.id === target.missionId);
         setRoute((current) =>
-          current.follow || WAITING.has(current.page) || (isFirst && EMPTY.has(current.page))
+          current.follow ||
+          WAITING.has(current.page) ||
+          (isFirst && EMPTY.has(current.page)) ||
+          // Nobody has chosen a project yet. The office of a chosen one stays open.
+          (current.page === 'office' && !current.projectId)
             ? { projectId: current.projectId, ...target }
             : current,
         );

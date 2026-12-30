@@ -42,7 +42,8 @@ same function with only the first events, so replay and the live view cannot dis
 
 The network screen animates the events that have just been shown: new ones while it follows a mission, and
 the next one during replay. Loading a mission or jumping to a position animates nothing, because nothing
-happened at that moment. [Decision 9](decisions/0009-animated-network.md) has the details.
+happened at that moment. [Decision 9](decisions/0009-animated-network.md) has the details. The office shows
+the same events and states in 3D, see [decision 14](decisions/0014-agent-office.md).
 
 ## Identities
 

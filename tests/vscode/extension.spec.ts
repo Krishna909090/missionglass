@@ -72,10 +72,36 @@ test('nothing starts before the first use, and the demo says that it is simulate
   await sidebar(editor).click();
   await expect(page.getByRole('button', { name: 'Explore Demo' })).toBeVisible();
   await page.getByRole('button', { name: 'Explore Demo' }).click();
-  await expect(tab.locator('.agent-node')).toHaveCount(4);
+  await expect(tab.locator('.office-counts')).toContainText('4 agents');
   await expect(tab.locator('.demo-banner')).toContainText('Simulated data');
   await expect(view(editor, 'Missions')).toContainText('simulated · running');
   await page.screenshot({ path: info.outputPath('demo.png') });
+});
+
+test('the office opens in the tab and shows who is at work', async ({ editor }, info) => {
+  const { page, tab } = editor;
+  const problems: string[] = [];
+  page.on('console', (message) => {
+    // Only what the page itself reports. VS Code writes errors of its own.
+    if (message.type() === 'error' && /Content Security Policy|webview\//.test(message.text()))
+      problems.push(message.text());
+  });
+  await sidebar(editor).click();
+  await page.getByRole('button', { name: 'Explore Demo' }).click();
+  await expect(tab.getByRole('heading', { name: 'Agent Alliance' })).toBeVisible();
+  await expect(tab.locator('.office-counts')).toContainText('4 agents');
+  // The part that draws is a file of its own, which the tab has to be allowed to load.
+  const picture = tab.locator('.office canvas');
+  await expect(picture.or(tab.locator('.crew-list')).first()).toBeVisible();
+  await expect(tab.getByText('stopped drawing')).toHaveCount(0);
+  if (await picture.isVisible())
+    await expect(tab.locator('.office-tags li', { hasText: 'Nova' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('office.png') });
+  await tab.getByRole('button', { name: 'List', exact: true }).click();
+  await tab.locator('.crew-list button', { hasText: 'Alex' }).click();
+  await expect(tab.locator('.agent-panel')).toContainText('System Architect');
+  await page.screenshot({ path: info.outputPath('agent.png') });
+  expect(problems).toEqual([]);
 });
 
 test('a real agent shows up live, and an alert opens its evidence', async ({ editor }, info) => {
@@ -171,6 +197,9 @@ function claudeCode({ work }: Editor) {
   };
 }
 const SETTINGS = '.claude/settings.local.json';
+/** The task as the office names it. Choosing it opens everything that was recorded of it. */
+const task = ({ tab }: Editor, title: string) =>
+  tab.locator('.office-side .rows').getByRole('button', { name: title });
 
 test('one click connects Claude Code, and each task shows up by itself', async ({
   editor,
@@ -191,7 +220,12 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   expect(readFileSync(join(work, '.gitignore'), 'utf8')).toBe(`${SETTINGS}\n`);
 
   const claude = claudeCode(editor);
+  const atDesk = tab.locator('.office-tags li, .crew-list li', { hasText: 'Claude Code' });
   claude.begin('Fix the price of the tea');
+  await expect(tab.locator('.office-counts')).toContainText('1 agent');
+  await expect(atDesk).toBeVisible();
+  await page.screenshot({ path: info.outputPath('office.png') });
+  await task(editor, 'Fix the price of the tea').click();
   await expect(tab.locator('.workspace h1')).toHaveText('Fix the price of the tea');
   const why = 'I run the tests first, to see what is wrong.';
   const written = 'I run the **tests** first, to see what is `wrong`.';
@@ -221,9 +255,10 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   await expect(printed).toHaveText(/^tea 1\s.*… 12 more lines ….*\stea 20$/s);
   await page.screenshot({ path: info.outputPath('live.png') });
 
-  // The next task takes the place of the last one, unless the person has gone somewhere else.
+  // The office goes on to the next task, unless the person has gone somewhere else.
+  await tab.getByRole('button', { name: 'Office', exact: true }).click();
   claude.begin('Now add green tea');
-  await expect(tab.locator('.workspace h1')).toHaveText('Now add green tea');
+  await expect(task(editor, 'Now add green tea')).toBeVisible();
   await tab.getByRole('button', { name: 'Settings' }).click();
   claude.begin('Write a test for it');
   await expect(view(editor, 'Missions')).toContainText('Write a test for it');
@@ -246,9 +281,10 @@ test('one click connects Claude Code, and each task shows up by itself', async (
   await editor.command('File: New Untitled Text File');
   await page.keyboard.type('tea ');
   claude.begin('Look at the shop');
-  await expect(tab.locator('.workspace h1')).toHaveText('Look at the shop');
+  await expect(task(editor, 'Look at the shop')).toBeVisible();
   await page.keyboard.type('time');
   await expect(page.locator('.view-lines').first()).toHaveText('tea time');
+  await expect(atDesk).toBeVisible();
   await page.screenshot({ path: info.outputPath('beside.png') });
 
   const item = page.locator('.statusbar').getByRole('button', { name: 'Claude Code' });
@@ -285,8 +321,9 @@ test('Claude Code keeps its project, also with a new key or a new connection', a
   await expect(waits).toBeVisible();
   await expect(tab.getByRole('button', { name: 'Create agent' })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('waits.png') });
+  // Whoever waits on another page is taken to the office when the first task begins.
   claudeCode(editor).begin('Count the tea');
-  await expect(tab.locator('.workspace h1')).toHaveText('Count the tea');
+  await expect(task(editor, 'Count the tea')).toBeVisible();
 
   const item = page.locator('.statusbar').getByRole('button', { name: 'Claude Code' });
   await item.click();
@@ -297,7 +334,7 @@ test('Claude Code keeps its project, also with a new key or a new connection', a
   await dialog.getByRole('button', { name: 'Show Files and Commands' }).click();
   await expect.poll(settings).toContain('UserPromptSubmit');
   claudeCode(editor).begin('Count it again');
-  await expect(tab.locator('.workspace h1')).toHaveText('Count it again');
+  await expect(task(editor, 'Count it again')).toBeVisible();
   await expect(tab.locator('aside select option')).toHaveCount(1);
 });
 
@@ -343,6 +380,7 @@ test('it notices when Claude Code works in the open folder', async ({ editor }, 
   const { tab } = editor;
   const claude = claudeCode(editor);
   claude.begin('This is private');
+  await task(editor, 'Work in work').click();
   await expect(tab.locator('.workspace h1')).toHaveText('Work in work');
 
   // Whoever chose that is told why there is so little to read, and can change it on the spot.
@@ -362,6 +400,8 @@ test('it notices when Claude Code works in the open folder', async ({ editor }, 
   await tab.getByRole('button', { name: 'Timeline' }).click();
   await expect(tab.locator('.timeline .lines')).toHaveText(['echo shown']);
   claude.begin('Everything is kept now');
+  await tab.getByRole('button', { name: 'Office', exact: true }).click();
+  await task(editor, 'Everything is kept now').click();
   await expect(tab.locator('.workspace h1')).toHaveText('Everything is kept now');
   await expect(hint).toHaveCount(0);
 });

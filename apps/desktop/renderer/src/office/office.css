@@ -1,0 +1,531 @@
+/* The headquarters fill the window, and the panels lie over them. The colours in 3D are in scene/palette.ts. */
+.office {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.office-panel,
+.office[data-wide='true'] .office-side {
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  box-shadow: 0 18px 44px -26px rgb(0 0 0 / 0.75);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+.office-floor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    90% 80% at 42% 45%,
+    color-mix(in srgb, var(--panel) 75%, var(--blue) 6%),
+    var(--bg) 78%
+  );
+}
+.office-floor canvas {
+  outline: none;
+}
+.opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.office-floor .nobody {
+  position: absolute;
+  z-index: 2;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.office-floor .nobody.office-panel {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  width: min(420px, 90%);
+  padding: 16px 18px;
+}
+.nobody.office-panel p {
+  color: var(--ink-2);
+}
+.nobody.office-panel .empty {
+  padding: 0;
+}
+
+/* Title and filters */
+.office > header {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 404px);
+  padding: 10px 14px 11px 18px;
+}
+.office .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  width: 100%;
+}
+.office .title h1 {
+  font-size: 19px;
+  letter-spacing: 0.01em;
+}
+.office-counts {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.office > header .filters {
+  gap: 8px;
+}
+.office > header .filters input[type='search'] {
+  width: 128px;
+}
+.office > header :is(input, select, .segments button) {
+  padding-block: 4px;
+  font-size: 13px;
+}
+.office > header :is(input[type='search'], select, .segments) {
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+}
+.office > header .segments button {
+  padding-inline: 9px;
+  padding-block: 3px;
+}
+.office > header .notice {
+  width: 100%;
+}
+.toggles {
+  display: flex;
+  gap: 14px;
+  margin-left: auto;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.office-controls {
+  position: absolute;
+  z-index: 3;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.office-controls button {
+  min-width: 34px;
+  padding: 4px 11px;
+  border-color: transparent;
+  background: none;
+}
+.office-controls button:hover:not(:disabled),
+.office-controls button[aria-pressed='true'] {
+  background: var(--hover);
+}
+.office-controls button[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* Names over heads */
+.office-tags {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.office-tags li {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* A name that made room for another one points to the agent it belongs to. */
+.office-tags li[data-aside='true']::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--arrow, 0px));
+  border: 4px solid transparent;
+  border-top: 5px solid var(--ink-3);
+  transform: translateX(-50%);
+}
+/* Until the picture says where a name belongs. */
+.office-tags li:not([data-close]) {
+  visibility: hidden;
+}
+.office-tags button {
+  display: grid;
+  justify-items: center;
+  max-width: 200px;
+  padding: 3px 9px 4px;
+  border-color: color-mix(in srgb, var(--state, var(--ink-3)) 42%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: auto;
+}
+.office-tags button:hover:not(:disabled),
+.office-tags button[data-hovered],
+.office-tags button[aria-pressed='true'] {
+  border-color: var(--state, var(--ink-3));
+  background: var(--panel);
+}
+.office-tags button[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--state, var(--ink-3));
+}
+.office-tags li:has(:hover, :focus-visible, [data-hovered], [aria-pressed='true']) {
+  z-index: 99999 !important;
+}
+.office-tags strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.office-tags strong b {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--bg);
+  font-size: 10px;
+}
+.office-tags .sign {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--ink-2);
+  font-size: 11px;
+}
+.office-tags .sign span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.office-tags i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--state, var(--ink-3));
+}
+.office-tags svg {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: var(--state, var(--ink-3));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.office-tags [data-look='thinking'] svg {
+  stroke-width: 3.4;
+}
+.office-tags .hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11px;
+}
+/* An agent that nothing is heard from must not look like one that is resting. */
+.office-tags :is([data-look='quiet'], [data-look='absent']) {
+  border-style: dashed;
+}
+.office-tags [data-look='quiet'] {
+  border-color: var(--ink-3);
+}
+.office-tags [data-look='failed'] .sign {
+  color: var(--red);
+}
+.office-tags [data-look='blocked'] .sign,
+.commander [data-look='called'] .sign {
+  color: var(--amber);
+}
+.commander button {
+  --state: var(--blue);
+}
+.office-floor[data-names='false'] .office-tags strong,
+.office-floor[data-signs='false'] .office-tags .sign {
+  display: none;
+}
+/* From afar, many names would cover each other and the agents. Signs and warnings stay. */
+.office-tags[data-crowded='true']
+  li[data-close='false']
+  button:not([data-hovered], [aria-pressed='true'], [data-look='commander'], :focus-visible)
+  strong {
+  font-size: 0;
+}
+.office-tags[data-crowded='true']
+  li[data-close='false']
+  button:not([data-hovered], [aria-pressed='true']) {
+  gap: 0;
+}
+/* With both switched off the names are still there for the keyboard and for screen readers. */
+.office-floor[data-names='false'][data-signs='false'] .office-tags button:not([data-hovered]) {
+  opacity: 0;
+  pointer-events: none;
+}
+.office-floor[data-names='false'][data-signs='false'] .office-tags button:focus-visible {
+  opacity: 1;
+}
+.office-floor[data-names='false'][data-signs='false'] .office-tags strong {
+  display: block;
+}
+/* Seen from far away, a name and the sign of its state have to do. */
+.office-tags li[data-close='false'] button:not([data-hovered]) {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 130px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+.office-floor[data-names='true']
+  .office-tags
+  li[data-close='false']
+  button:not([data-hovered])
+  .sign {
+  order: -1;
+}
+.office-floor[data-names='true']
+  .office-tags
+  li[data-close='false']
+  button:not([data-hovered])
+  .sign
+  span {
+  display: none;
+}
+
+/* Activity, or the agent that is selected */
+.office-side {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 356px;
+  max-height: calc(100% - 32px);
+  padding: 16px 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.office-side > * {
+  flex: none;
+}
+.office-side > .rows {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.activity li + li {
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.activity button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+.activity time {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.activity button > span {
+  overflow-wrap: anywhere;
+}
+.activity .severity {
+  margin-right: 8px;
+}
+.activity small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.activity [data-tone='error'] > span {
+  color: var(--red);
+}
+.agent-panel header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+}
+.agent-panel header h2 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.agent-panel header p {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.agent-panel .actions button {
+  padding: 4px 11px;
+}
+.agent-panel .facts small {
+  display: block;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.agent-panel .line {
+  display: block;
+}
+.agent-panel .task {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  color: var(--ink);
+}
+.agent-panel details summary {
+  cursor: pointer;
+  color: var(--ink-2);
+}
+.agent-panel details .facts {
+  margin-top: 8px;
+}
+
+/* What the agent did over time, in the colours of its states */
+.states {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--hover);
+}
+.states span {
+  min-width: 2px;
+  background: color-mix(in srgb, var(--state, var(--ink-3)) 85%, transparent);
+}
+.states [data-state='idle'],
+.states [data-state='unknown'],
+.states [data-state='starting'] {
+  background: color-mix(in srgb, var(--ink-3) 35%, transparent);
+}
+.agent-panel figure {
+  display: grid;
+  gap: 5px;
+}
+.agent-panel figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Without the picture */
+.crew-list {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  height: 100%;
+  padding: 124px 404px 24px 24px;
+  overflow: auto;
+}
+.crew-list section {
+  display: grid;
+  gap: 6px;
+}
+.crew-list li + li {
+  border-top: 1px solid var(--line);
+}
+.crew-list li button {
+  display: grid;
+  grid-template-columns: auto minmax(110px, 2fr) 130px minmax(0, 3fr) 90px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+.crew-list li button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.crew-list .who {
+  display: grid;
+}
+.crew-list :is(.who small, .what, .when) {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crew-list .when {
+  text-align: right;
+}
+
+/* No room for panels over the picture, for example in a tab beside a chat. They stand around it. */
+.office[data-wide='false'] {
+  display: grid;
+  grid-template: auto minmax(280px, 1fr) minmax(170px, 34%) / minmax(0, 1fr);
+}
+.office[data-wide='false'] > :is(header, .office-side, .office-floor) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  max-height: none;
+}
+.office[data-wide='false'] > header {
+  order: -1;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: var(--panel);
+}
+.office[data-wide='false'] .office-side {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.office[data-wide='false'] .crew-list {
+  padding: 16px;
+}
+.office[data-wide='false'] .crew-list li button {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.office[data-wide='false'] .crew-list :is(.what, .when) {
+  display: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .office-panel,
+  .office .office-side {
+    background: var(--panel) !important;
+    backdrop-filter: none;
+  }
+}

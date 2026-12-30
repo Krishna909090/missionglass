@@ -16,6 +16,9 @@ See [known limits](#known-limits).
 - **Watch agents live.** Agents stand around the goal of their mission. Each shows the state it last
   reported: working, thinking, waiting, completed or failed. A message travels along its line from sender to
   receiver, with its text beside it. Nothing moves unless an event says so.
+- **See everyone at work.** The office shows each agent at a desk in its department, in 3D or as a list. Agents
+  type, think, walk over to hand work on, or raise a hand, and only when an event says so.
+  See [the guide](docs/user-guides/agent-office.md).
 - **Follow the work.** A new stage begins each time work is handed over. The bar above the network shows
   who worked in each stage and in which order.
 - **Give agents an identity.** A name, an avatar, a role, responsibilities and the model and tools you
@@ -40,7 +43,8 @@ pnpm install
 pnpm start      # build and open the app
 ```
 
-1. Choose **Explore demo**. It plays a simulated mission in its own workspace.
+1. Choose **Explore demo**. It plays a simulated mission in its own workspace, and the office shows the agents
+   at work.
 2. Choose **Connect existing agents** to create a project and get setup steps with your key filled in.
 
 ### In VS Code
